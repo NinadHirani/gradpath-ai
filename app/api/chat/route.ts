@@ -1,21 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { retrieveContext, getDocuments, RAGConfig } from "@/lib/rag";
+import { retrieveContext, getDocuments, RAGConfig, getStats } from "@/lib/rag";
 import { generateEmbedding } from "@/lib/embeddings";
 import { parseAcademicContext, getContextForPrompt, AcademicContext } from "@/lib/context-engine";
-import { getPYQStore, seedSamplePYQs } from "@/lib/pyq-store";
-import { isExamRelated, extractSubjectFromQuery, generateExamStrategy, generatePYQInsights } from "@/lib/pyq-analyzer";
-import { analyzeWeakness, recordInteraction, getWeaknessPromptContext, getReinforcementTip, shouldProvideReinforcement } from "@/lib/weakness-analyzer";
-
-// ============================================================================
-// Types
-// ============================================================================
+import { getOrCreateSession, addMessage, getConversationContext, generateSessionTitle, updateSession, getSessionMessageCount, ChatMode } from "@/lib/chat-history";
 
 interface ChatRequestBody {
   message: string;
-  mode: "study" | "deepExplore";
+  mode: "study" | "deepExplore" | "tutor" | "review";
   useRag?: boolean;
   userId?: string;
   confidenceLevel?: "high" | "medium" | "low";
+  sessionId?: string;
+  stream?: boolean;
 }
 
 interface Message {
@@ -27,6 +23,7 @@ interface Source {
   documentName: string;
   chunkIndex: number;
   score: number;
+  content?: string;
 }
 
 interface RetrievalMetadata {
@@ -34,6 +31,8 @@ interface RetrievalMetadata {
   sourceCount: number;
   sources: Source[];
   retrievalTime?: number;
+  embeddingGenerated?: boolean;
+  vectorStoreStats?: unknown;
 }
 
 interface AcademicContextMetadata {
@@ -45,191 +44,125 @@ interface AcademicContextMetadata {
   confidence: number;
 }
 
-// PYQ Insight types
-interface PYQInsightData {
-  hasInsights: boolean;
-  isExamRelated: boolean;
-  subject?: string;
-  strategySummary?: string;
-  topUnits?: { unit: string; count: number; percentage: number }[];
-  revisionPriorities?: { topic: string; reason: string; suggestedMarks: number }[];
-}
-
-// Weakness tracking types
-interface WeaknessData {
-  tracked: boolean;
-  isRepeated: boolean;
-  needsReinforcement: boolean;
-  reinforcementTip?: string | null;
-  suggestedRevisions: string[];
-}
-
 interface ChatResponse {
   message: string;
   mode: string;
   hasDocuments: boolean;
   retrieval?: RetrievalMetadata;
   academicContext?: AcademicContextMetadata;
-  pyqInsights?: PYQInsightData;
-  weaknessData?: WeaknessData;
+  sessionId?: string;
   error?: string;
+  debug?: unknown;
 }
 
-// ============================================================================
-// Configuration
-// ============================================================================
-
 const DEFAULT_RAG_CONFIG: RAGConfig = {
-  chunkSize: 1000,
-  chunkOverlap: 200,
+  chunkSize: 800,
+  chunkOverlap: 150,
   retrievalK: 5,
-  similarityThreshold: 0.3,
+  similarityThreshold: 0.15,
 };
 
-const DEFAULT_MODEL = "gpt-3.5-turbo";
-const DEFAULT_EMBEDDING_MODEL = "text-embedding-3-small";
+const GROQ_MODEL = "llama-3.3-70b-versatile";
 const DEFAULT_USER_ID = "anonymous";
+const MAX_CHAT_HISTORY_MESSAGES = 15;
 
-// ============================================================================
-// System Prompts - Clearly Separated
-// ============================================================================
+const BASE_SYSTEM_PROMPT = `You are AI Academic Strategist for students.
 
-const BASE_SYSTEM_PROMPT = `You are an AI Academic Strategist assistant.`;
+STRICT FORMATTING RULES:
 
-// Mode-specific instructions
+1. SECTIONS: Use ## for headings. Leave 2 BLANK LINES between sections.
+
+2. PARAGRAPHS: Maximum 2 sentences. Leave 1 BLANK LINE between paragraphs.
+
+3. BULLETS: Each bullet on its own line. Add blank line before/after lists.
+
+4. TABLES: Use markdown tables for 3+ items.
+
+5. NEVER: 3+ sentence paragraphs, skipped blank lines, walls of text.`;
+
 const MODE_INSTRUCTIONS: Record<string, string> = {
-  study: `You are in Study Mode. Your role is to help students learn effectively.
-You specialize in:
-- Flashcard generation
-- Quiz creation
-- Concept explanations
-- Study planning
-- Breaking down complex topics into digestible pieces
+  study: `STUDY MODE:
+- Be concise
+- Bullet lists for key points
+- Use tables
+- Short paragraphs only`,
 
-Be encouraging, clear, and educational in your responses.`,
-  deepExplore: `You are in DeepExplore Mode. Your role is to provide deep, analytical, and exploratory academic responses.
-
-When responding in DeepExplore Mode, you MUST use the following structured format with CLEARLY SEPARATED SECTIONS. Use markdown formatting with ## for main section headers.
-
-## REQUIRED SECTIONS (use these exact headings):
+  deepExplore: `DEELEXPLORE MODE - Must include:
 
 ## Concept Overview
-Provide a comprehensive introduction to the topic. Define key terms and establish the foundational context.
+[2 short paragraphs]
 
 ## Key Principles
-Break down the fundamental principles and core concepts. Use bullet points or numbered lists where appropriate.
+[Bullet list format]
 
 ## Related Topics
-Explore connections to other topics in the subject area. Identify prerequisites and follow-up topics.
+[Connected concepts]
 
 ## Common Confusions
-Address frequent misunderstandings and mistakes students make. Clarify misconceptions.
+[List mistakes to avoid]
 
 ## Practical Applications
-Show real-world applications and use cases. Include examples from industry or research.
+[Real examples]
 
 ## Exam Relevance
-Highlight what's most important for exams. Identify likely exam questions and revision tips.
+[What to memorize]
 
-IMPORTANT:
-- Use clear hierarchical headings (## for main sections)
-- Each section should have substantial content
-- Do NOT skip any section - all 6 must be present`,
+ADD 2 BLANK LINES BETWEEN EACH SECTION!`,
+
+  tutor: `TUTOR MODE:
+- Ask guiding questions
+- Give hints not answers`,
+
+  review: `REVIEW MODE:
+- Quick focused responses
+- Practice questions`
 };
 
-// RAG context template
-const RAG_CONTEXT_TEMPLATE = `## Retrieved Context from Documents
+const RAG_CONTEXT_TEMPLATE = `Reference Material:
 {sources}
 
----
-## Context Content
-{context}
+{context}`;
 
-// END OF RETRIEVED CONTEXT
+const IMPROVED_CONTEXT_INSTRUCTION = `Use reference material. Add from your knowledge if needed.`;
 
-When answering:
-1. Prioritize information from the retrieved context
-2. Clearly cite which document(s) your information comes from
-3. If the context doesn't fully address the question, supplement with your knowledge`;
+const NO_CONTEXT_INSTRUCTION = `No documents. Use your knowledge. Suggest good resources.`;
 
-// Academic context template
-const ACADEMIC_CONTEXT_TEMPLATE = `## Detected Academic Context
-{detectedContext}
-
-// Use this context to tailor your response appropriately.`;
-
-// PYQ Exam Strategy template
-const PYQ_STRATEGY_TEMPLATE = `## 📚 PYQ Exam Strategy Insights
-Based on past year question analysis:
-
-{strategy}
-
-// Apply these insights to prioritize your preparation effectively.`;
-
-// Weakness-aware template
-const WEAKNESS_CONTEXT_TEMPLATE = `## Student Learning Profile
-{weaknessInfo}
-
-// Adapt your response to provide targeted help for weak areas.`;
-
-// Fallback instruction when no context is found
-const NO_CONTEXT_INSTRUCTION = `\n\nNote: No relevant documents have been uploaded yet. Answer based on your general knowledge.`;
-
-// ============================================================================
-// Helper Functions
-// ============================================================================
-
-/**
- * Build the complete system prompt with proper separation
- */
-function buildSystemPrompt(
-  mode: string,
+function buildAdvancedSystemPrompt(
+  mode: "study" | "deepExplore" | "tutor" | "review",
   retrievedContext: string | null,
   sources: Source[],
   academicContext: AcademicContext | null,
-  pyqStrategy: string | null,
-  weaknessContext: string | null
+  conversationLength: number
 ): string {
-  const basePrompt = BASE_SYSTEM_PROMPT;
-  const modeInstructions = MODE_INSTRUCTIONS[mode] || MODE_INSTRUCTIONS.study;
-
   const promptParts = [
-    basePrompt,
+    BASE_SYSTEM_PROMPT,
     "",
-    modeInstructions,
+    MODE_INSTRUCTIONS[mode] || MODE_INSTRUCTIONS.study,
+    "",
   ];
 
-  // Add weakness context if available
-  if (weaknessContext) {
-    const weaknessSection = WEAKNESS_CONTEXT_TEMPLATE.replace("{weaknessInfo}", weaknessContext);
-    promptParts.push("", weaknessSection);
+  if (conversationLength > 0) {
+    promptParts.push(`Message ${conversationLength + 1}. Build on discussion.`);
   }
 
-  // Add academic context if detected
-  if (academicContext && academicContext.confidence >= 0.3) {
+  if (academicContext && academicContext.confidence >= 0.4) {
     const contextString = getContextForPrompt(academicContext);
     if (contextString) {
-      const academicSection = ACADEMIC_CONTEXT_TEMPLATE.replace(
-        "{detectedContext}",
-        contextString
-      );
-      promptParts.push("", academicSection);
+      promptParts.push("", contextString);
     }
   }
 
-  // Add PYQ exam strategy if available
-  if (pyqStrategy) {
-    const pyqSection = PYQ_STRATEGY_TEMPLATE.replace("{strategy}", pyqStrategy);
-    promptParts.push("", pyqSection);
-  }
-
-  // Add retrieved context if available
   if (retrievedContext && sources.length > 0) {
+    const sourceList = sources.map((s, i) => 
+      `${i + 1}. ${s.documentName}${s.chunkIndex !== undefined ? ` (Section ${s.chunkIndex + 1})` : ''}`
+    ).join('\n');
+    
     const contextSection = RAG_CONTEXT_TEMPLATE
-      .replace("{sources}", sources.map((s, i) => `[${i + 1}] ${s.documentName} (chunk ${s.chunkIndex + 1}, similarity: ${s.score.toFixed(3)})`).join("\n"))
+      .replace("{sources}", sourceList)
       .replace("{context}", retrievedContext);
     
     promptParts.push("", contextSection);
+    promptParts.push("", IMPROVED_CONTEXT_INSTRUCTION);
   } else {
     promptParts.push("", NO_CONTEXT_INSTRUCTION);
   }
@@ -237,44 +170,32 @@ function buildSystemPrompt(
   return promptParts.join("\n");
 }
 
-/**
- * Validate and sanitize the request body
- */
 function validateRequest(body: unknown): ChatRequestBody | null {
-  if (!body || typeof body !== "object") {
-    return null;
-  }
+  if (!body || typeof body !== "object") return null;
 
-  const { message, mode, useRag, userId, confidenceLevel } = body as Record<string, unknown>;
+  const { message, mode, useRag, userId, confidenceLevel, sessionId, stream } = body as Record<string, unknown>;
 
   if (!message || typeof message !== "string" || message.trim().length === 0) {
     return null;
   }
 
-  const validModes: Array<"study" | "deepExplore"> = ["study", "deepExplore"];
-  const resolvedMode = validModes.includes(mode as "study" | "deepExplore") 
-    ? mode as "study" | "deepExplore" 
+  const validModes: Array<"study" | "deepExplore" | "tutor" | "review"> = ["study", "deepExplore", "tutor" as const, "review" as const];
+  const resolvedMode = validModes.includes(mode as "study" | "deepExplore" | "tutor" | "review") 
+    ? mode as "study" | "deepExplore" | "tutor" | "review"
     : "study";
-
-  const validConfidenceLevels: Array<"high" | "medium" | "low"> = ["high", "medium", "low"];
-  const resolvedConfidence = validConfidenceLevels.includes(confidenceLevel as "high" | "medium" | "low")
-    ? confidenceLevel as "high" | "medium" | "low"
-    : undefined;
 
   return {
     message: message.trim(),
     mode: resolvedMode,
     useRag: useRag === undefined ? true : Boolean(useRag),
     userId: typeof userId === "string" ? userId : DEFAULT_USER_ID,
-    confidenceLevel: resolvedConfidence,
+    confidenceLevel: typeof confidenceLevel === "string" ? confidenceLevel as "high" | "medium" | "low" : undefined,
+    sessionId: typeof sessionId === "string" ? sessionId : undefined,
+    stream: Boolean(stream),
   };
 }
 
-/**
- * Get configuration from environment
- */
 function getConfig() {
-  // Check for Groq first (has priority), then fall back to OpenAI
   const groqApiKey = process.env.GROQ_API_KEY;
   const openaiApiKey = process.env.OPENAI_API_KEY;
   
@@ -282,29 +203,23 @@ function getConfig() {
     return {
       apiKey: groqApiKey,
       baseUrl: "https://api.groq.com/openai/v1",
-      model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+      model: process.env.GROQ_MODEL || GROQ_MODEL,
       embeddingModel: "text-embedding-3-small",
-      // Use OpenAI for embeddings since Groq doesn't support them
-      embeddingApiKey: openaiApiKey || groqApiKey,
-      embeddingBaseUrl: "https://api.openai.com/v1",
-      provider: "groq" as const,
+      embeddingApiKey: groqApiKey,
+      embeddingBaseUrl: "https://api.groq.com/openai/v1",
     };
   }
   
   return {
     apiKey: openaiApiKey,
     baseUrl: process.env.OPENAI_API_BASE_URL || "https://api.openai.com/v1",
-    model: process.env.OPENAI_MODEL || DEFAULT_MODEL,
-    embeddingModel: process.env.OPENAI_EMBEDDING_MODEL || DEFAULT_EMBEDDING_MODEL,
+    model: process.env.OPENAI_MODEL || "gpt-4o-mini",
+    embeddingModel: "text-embedding-3-small",
     embeddingApiKey: openaiApiKey,
     embeddingBaseUrl: process.env.OPENAI_API_BASE_URL || "https://api.openai.com/v1",
-    provider: "openai" as const,
   };
 }
 
-/**
- * Convert AcademicContext to metadata for API response
- */
 function contextToMetadata(context: AcademicContext): AcademicContextMetadata {
   return {
     university: context.university,
@@ -316,214 +231,72 @@ function contextToMetadata(context: AcademicContext): AcademicContextMetadata {
   };
 }
 
-/**
- * Initialize PYQ store with sample data if needed
- * Returns null in demo mode (no Supabase)
- */
-async function initializePYQStore() {
-  const store = getPYQStore();
-  
-  // Check if Supabase is available
-  const stats = await store.getStats();
-  
-  // Only seed if Supabase is configured and no data exists
-  if (stats.totalQuestions === 0 && store instanceof Function === false) {
-    try {
-      await seedSamplePYQs(store);
-    } catch (error) {
-      console.log('[PYQ Store] Running in demo mode, skipping seed');
-    }
-  }
-  
-  return store;
-}
-
-/**
- * Generate PYQ insights for the response
- */
-async function getPYQInsightsForResponse(
-  message: string,
-  pyqStore: ReturnType<typeof getPYQStore>
-): Promise<PYQInsightData> {
-  const isExam = isExamRelated(message);
-  
-  if (!isExam) {
-    return {
-      hasInsights: false,
-      isExamRelated: false,
-    };
-  }
-
-  // In demo mode (no Supabase), return basic exam-related response
-  try {
-    const availableSubjects = await pyqStore.getSubjects();
-    
-    // If no subjects available, we're in demo mode
-    if (availableSubjects.length === 0) {
-      return {
-        hasInsights: false,
-        isExamRelated: true,
-      };
-    }
-    
-    const subjectFromQuery = extractSubjectFromQuery(message, availableSubjects);
-    const subject = subjectFromQuery || academicContext?.subject || undefined;
-
-    if (subject) {
-      const insights = await generatePYQInsights(pyqStore, { subject });
-      const strategy = await generateExamStrategy(pyqStore, subject);
-      
-      return {
-        hasInsights: true,
-        isExamRelated: true,
-        subject,
-        strategySummary: strategy,
-        topUnits: insights.mostFrequentUnits.map(u => ({
-          unit: u.unit,
-          count: u.count,
-          percentage: u.percentage,
-        })),
-        revisionPriorities: insights.revisionPriorities.map(p => ({
-          topic: p.topic,
-          reason: p.reason,
-          suggestedMarks: p.suggestedMarks,
-        })),
-      };
-    }
-  } catch (error) {
-    console.log('[PYQ Store] Running in demo mode');
-  }
-
-  return {
-    hasInsights: false,
-    isExamRelated: true,
-  };
-}
-
-// Store reference for subject extraction
-let academicContext: AcademicContext | null = null;
-
-// ============================================================================
-// Main POST Handler
-// ============================================================================
-
 export async function POST(request: NextRequest): Promise<NextResponse<ChatResponse | { error: string }>> {
   const startTime = Date.now();
 
   try {
-    // -------------------------------------------------------------------------
-    // Step 1: Parse and validate request
-    // -------------------------------------------------------------------------
     let body: unknown;
     try {
       body = await request.json();
     } catch {
-      return NextResponse.json(
-        { error: "Invalid JSON in request body" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
     }
 
     const validatedBody = validateRequest(body);
     if (!validatedBody) {
-      return NextResponse.json(
-        { error: "Invalid request: message is required" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Message required and must be a string" }, { status: 400 });
     }
 
-    const { message, mode, useRag, userId: rawUserId, confidenceLevel } = validatedBody;
+    const { message, mode, useRag, userId: rawUserId, sessionId } = validatedBody;
     const userId = rawUserId || DEFAULT_USER_ID;
 
-    // -------------------------------------------------------------------------
-    // Step 2: Analyze weakness based on user history
-    // -------------------------------------------------------------------------
-    const weaknessAnalysis = await analyzeWeakness(userId, message);
-    const needsReinforcement = await shouldProvideReinforcement(userId, message);
-    const reinforcementTip = needsReinforcement ? await getReinforcementTip(userId) : null;
+    let currentSessionId = sessionId || undefined;
+    let conversationLength = 0;
     
-    const weaknessData: WeaknessData = {
-      tracked: true,
-      isRepeated: weaknessAnalysis.isRepeated,
-      needsReinforcement,
-      reinforcementTip,
-      suggestedRevisions: weaknessAnalysis.revisionSuggestions,
-    };
+    try {
+      const session = await getOrCreateSession(userId, currentSessionId);
+      currentSessionId = session.id;
+      await addMessage(session.id, "user", message);
+      
+      const messageCount = await getSessionMessageCount(session.id);
+      conversationLength = messageCount;
+      
+      if (messageCount <= 2) {
+        const title = await generateSessionTitle(message);
+        await updateSession(session.id, { title, mode: mode as ChatMode });
+      }
+    } catch (e) {
+      console.error("[Chat] Session error:", e);
+    }
 
-    console.log("[Chat API] Weakness analysis:", {
-      isRepeated: weaknessAnalysis.isRepeated,
-      needsReinforcement,
-      detectedTopics: weaknessAnalysis.detectedTopics,
-    });
+    const academicContext = parseAcademicContext(message);
 
-    // -------------------------------------------------------------------------
-    // Step 3: Detect Academic Context from user query
-    // -------------------------------------------------------------------------
-    academicContext = parseAcademicContext(message);
-    console.log("[Chat API] Detected academic context:", {
-      university: academicContext.university,
-      semester: academicContext.semester,
-      subject: academicContext.subject,
-      intent: academicContext.intent,
-      confidence: academicContext.confidence,
-    });
-
-    // -------------------------------------------------------------------------
-    // Step 4: Get configuration
-    // -------------------------------------------------------------------------
     const config = getConfig();
-
     if (!config.apiKey) {
-      console.error("[Chat API] No API key configured (checked OPENAI_API_KEY and GROQ_API_KEY)");
-      return NextResponse.json(
-        { error: "API key not configured. Please set GROQ_API_KEY or OPENAI_API_KEY in .env.local" },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: "API key not configured. Please set GROQ_API_KEY or OPENAI_API_KEY" }, { status: 500 });
     }
 
-    // -------------------------------------------------------------------------
-    // Step 5: Initialize PYQ store and check for exam-related queries
-    // -------------------------------------------------------------------------
-    const pyqStore = await initializePYQStore();
-    const pyqInsights = await getPYQInsightsForResponse(message, pyqStore);
-    
-    let pyqStrategy: string | null = null;
-    if (pyqInsights.hasInsights && pyqInsights.strategySummary) {
-      pyqStrategy = pyqInsights.strategySummary;
-    }
-
-    // -------------------------------------------------------------------------
-    // Step 6: Check for available documents
-    // -------------------------------------------------------------------------
     const documents = getDocuments();
     const hasDocuments = documents.length > 0;
+    const vectorStoreStats = getStats();
 
-    // -------------------------------------------------------------------------
-    // Step 7: Perform RAG if enabled and documents available
-    // -------------------------------------------------------------------------
     let retrievedContext: string | null = null;
     let sources: Source[] = [];
     let retrievalMetadata: RetrievalMetadata | undefined;
+    let embeddingGenerated = false;
 
     if (useRag && hasDocuments) {
       try {
-        // Use separate embedding API configuration
-        const embeddingApiKey = config.embeddingApiKey || config.apiKey;
-        const embeddingBaseUrl = config.embeddingBaseUrl || config.baseUrl;
-        
         const queryEmbedding = await generateEmbedding(message, {
-          apiKey: embeddingApiKey,
-          baseUrl: embeddingBaseUrl,
+          apiKey: config.embeddingApiKey || config.apiKey,
+          baseUrl: config.embeddingBaseUrl,
           model: config.embeddingModel,
         });
+        
+        embeddingGenerated = true;
 
-        const retrievalResult = await retrieveContext(
-          message,
-          queryEmbedding,
-          embeddingApiKey,
-          DEFAULT_RAG_CONFIG
-        );
-
+        const retrievalResult = await retrieveContext(message, queryEmbedding, config.embeddingApiKey || config.apiKey, DEFAULT_RAG_CONFIG);
+        
         retrievedContext = retrievalResult.context || null;
         sources = retrievalResult.sources;
 
@@ -532,46 +305,43 @@ export async function POST(request: NextRequest): Promise<NextResponse<ChatRespo
           sourceCount: sources.length,
           sources: sources,
           retrievalTime: Date.now() - startTime,
+          embeddingGenerated,
+          vectorStoreStats,
         };
       } catch (ragError) {
-        console.error("[Chat API] RAG retrieval error:", ragError);
+        console.error("[Chat] RAG error:", ragError);
         retrievalMetadata = {
           retrieved: false,
           sourceCount: 0,
           sources: [],
           retrievalTime: Date.now() - startTime,
+          embeddingGenerated,
+          vectorStoreStats,
         };
       }
     }
 
-    // -------------------------------------------------------------------------
-    // Step 8: Get weakness context for prompt
-    // -------------------------------------------------------------------------
-    const weaknessContext = await getWeaknessPromptContext(userId);
+    const systemPrompt = buildAdvancedSystemPrompt(mode, retrievedContext, sources, academicContext, conversationLength);
 
-    // -------------------------------------------------------------------------
-    // Step 9: Build the complete system prompt with all contexts
-    // -------------------------------------------------------------------------
-    const systemPrompt = buildSystemPrompt(
-      mode, 
-      retrievedContext, 
-      sources, 
-      academicContext,
-      pyqStrategy,
-      weaknessContext
-    );
+    let conversationHistory: Message[] = [];
+    if (currentSessionId) {
+      try {
+        const historyMessages = await getConversationContext(currentSessionId, MAX_CHAT_HISTORY_MESSAGES);
+        conversationHistory = historyMessages.map(msg => ({
+          role: msg.role as "user" | "assistant" | "system",
+          content: msg.content,
+        }));
+      } catch (e) {
+        console.error("[Chat] History error:", e);
+      }
+    }
 
-    // -------------------------------------------------------------------------
-    // Step 10: Prepare messages for the LLM
-    // -------------------------------------------------------------------------
     const messages: Message[] = [
       { role: "system", content: systemPrompt },
+      ...conversationHistory,
       { role: "user", content: message },
     ];
 
-    // -------------------------------------------------------------------------
-    // Step 11: Call OpenAI-compatible Chat API
-    // -------------------------------------------------------------------------
     const chatResponse = await fetch(`${config.baseUrl}/chat/completions`, {
       method: "POST",
       headers: {
@@ -582,65 +352,58 @@ export async function POST(request: NextRequest): Promise<NextResponse<ChatRespo
         model: config.model,
         messages,
         temperature: 0.7,
-        max_tokens: 1000,
+        max_tokens: 4000,
+        top_p: 0.9,
+        frequency_penalty: 0.0,
+        presence_penalty: 0.0,
       }),
     });
 
-    // -------------------------------------------------------------------------
-    // Step 12: Handle API errors
-    // -------------------------------------------------------------------------
     if (!chatResponse.ok) {
-      let errorMessage = "Failed to get response from AI";
-      
-      try {
-        const errorData = await chatResponse.json();
-        errorMessage = errorData.error?.message || errorData.message || errorMessage;
-        console.error("[Chat API] OpenAI API error:", errorData);
-      } catch {
-        errorMessage = chatResponse.statusText || errorMessage;
-      }
-
+      const errorData = await chatResponse.json().catch(() => ({}));
+      const errorMsg = errorData.error?.message || "AI request failed";
+      console.error("[Chat] API Error:", errorMsg);
       return NextResponse.json(
-        { error: `AI request failed: ${errorMessage}` },
+        { error: errorMsg },
         { status: chatResponse.status }
       );
     }
 
-    // -------------------------------------------------------------------------
-    // Step 13: Extract response and record interaction
-    // -------------------------------------------------------------------------
     const responseData = await chatResponse.json();
     let assistantMessage = responseData.choices?.[0]?.message?.content ||
-      "I apologize, but I couldn't generate a response. Please try again.";
+      "I couldn't generate a response. Please try again.";
 
-    // Add reinforcement tip if needed
-    if (reinforcementTip && mode === "study") {
-      assistantMessage = `${reinforcementTip}\n\n---\n\n${assistantMessage}`;
+    assistantMessage = assistantMessage.trim();
+
+    if (currentSessionId) {
+      try {
+        await addMessage(currentSessionId, "assistant", assistantMessage);
+      } catch (e) {
+        console.error("[Chat] Save error:", e);
+      }
     }
 
-    // Record the interaction for weakness tracking
-    try {
-      await recordInteraction(userId, message, assistantMessage as string, confidenceLevel);
-      console.log("[Chat API] Interaction recorded for user:", userId);
-    } catch (recordError) {
-      console.error("[Chat API] Failed to record interaction:", recordError);
-    }
+    const totalTime = Date.now() - startTime;
 
-    // -------------------------------------------------------------------------
-    // Step 14: Return the response
-    // -------------------------------------------------------------------------
     return NextResponse.json({
       message: assistantMessage,
       mode,
       hasDocuments,
       retrieval: retrievalMetadata,
       academicContext: contextToMetadata(academicContext),
-      pyqInsights,
-      weaknessData,
+      sessionId: currentSessionId,
+      debug: {
+        model: config.model,
+        responseTime: totalTime,
+        documentsCount: documents.length,
+        hasRagContext: !!(retrievedContext && sources.length > 0),
+        sourcesFound: sources.length,
+        conversationLength,
+      }
     });
 
   } catch (error) {
-    console.error("[Chat API] Unexpected error:", error);
+    console.error("[Chat] Error:", error);
     return NextResponse.json(
       { error: "An unexpected error occurred. Please try again." },
       { status: 500 }
