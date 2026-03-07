@@ -56,7 +56,6 @@ interface Message {
   sources?: SourceInfo[];
   hasDocuments?: boolean;
   toolResult?: ToolResultInfo;
-  isBriefing?: boolean;
 }
 
 interface Section {
@@ -299,42 +298,6 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
   useEffect(() => {
     fetchPastChats();
   }, []);
-
-  const fetchDailyBriefing = useCallback(async () => {
-    try {
-      const response = await fetch("/api/mentor/daily-briefing", {
-        method: "GET",
-      });
-
-      if (!response.ok) return;
-      const data = await response.json();
-      if (!data?.briefing || typeof data.briefing !== "string") return;
-
-      setMessages((prev) => {
-        const isStillFreshSession =
-          prev.length === 1 && (prev[0].id === "welcome" || prev[0].id === "daily-briefing");
-        if (!isStillFreshSession) return prev;
-
-        return [
-          {
-            id: "daily-briefing",
-            role: "assistant",
-            content: data.briefing,
-            timestamp: new Date(),
-            isBriefing: true,
-          },
-        ];
-      });
-    } catch {
-      // Keep default welcome state if briefing fetch fails.
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!sessionId) {
-      void fetchDailyBriefing();
-    }
-  }, [sessionId, fetchDailyBriefing]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
