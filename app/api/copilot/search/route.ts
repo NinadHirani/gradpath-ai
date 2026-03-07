@@ -5,9 +5,16 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { runFullPipeline } from "@/lib/copilot-engine";
+import { runFullPipeline, saveActiveRoadmap } from "@/lib/copilot-engine";
+import { DEFAULT_USER_ID } from "@/lib/config";
 
 export const maxDuration = 90; // Allow up to 90s for the full pipeline
+
+function debugLog(...args: unknown[]) {
+  if (process.env.NODE_ENV !== "production") {
+    console.log(...args);
+  }
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -21,13 +28,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    console.log(`[Copilot/Search] Pipeline started for: "${query}"`);
+    debugLog(`[Copilot/Search] Pipeline started for: "${query}"`);
     const startTime = Date.now();
 
     const { syllabus, roadmap } = await runFullPipeline(query);
 
+    await saveActiveRoadmap(DEFAULT_USER_ID, roadmap, syllabus.subject);
+
     const elapsed = Date.now() - startTime;
-    console.log(
+    debugLog(
       `[Copilot/Search] Pipeline completed in ${elapsed}ms — ${syllabus.totalTopics} topics across ${syllabus.units.length} units, ${roadmap.totalEstimatedHours}h estimated`
     );
 

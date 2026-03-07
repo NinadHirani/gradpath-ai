@@ -35,8 +35,17 @@ interface ToolResultInfo {
   tool: string;
   label: string;
   emoji: string;
-  data?: any;
+  data?: unknown;
   error?: string;
+}
+
+type TopicExpansionState = TopicExpansion | { loading: true } | { _failed: true };
+
+interface HistoryApiMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  createdAt: string;
 }
 
 interface Message {
@@ -47,6 +56,7 @@ interface Message {
   sources?: SourceInfo[];
   hasDocuments?: boolean;
   toolResult?: ToolResultInfo;
+  isBriefing?: boolean;
 }
 
 interface Section {
@@ -87,81 +97,96 @@ const sectionIcons: Record<string, string> = {
 function parseMarkdown(content: string): string {
   let html = content;
 
-  // Mermaid diagrams - preserve as pre-formatted code block
-  html = html.replace(/```mermaid\n?([\s\S]*?)```/g, '<pre class="mermaid-diagram"><code class="language-mermaid">$1</code></pre>');
+  // Mermaid diagrams
+  html = html.replace(
+    /```mermaid\n?([\s\S]*?)```/g,
+    '<pre class="mermaid-diagram"><code class="language-mermaid">$1</code></pre>'
+  );
 
-  // Regular code blocks
-  html = html.replace(/```(\w*)\n?([\s\S]*?)```/g, '<pre><code>$2</code></pre>');
+  // Code blocks (with language tag)
+  html = html.replace(
+    /```(\w*)\n?([\s\S]*?)```/g,
+    '<pre><code class="language-$1">$2</code></pre>'
+  );
 
   // Inline code
   html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+  // Block LaTeX
+  html = html.replace(/\$\$([\s\S]*?)\$\$/g, '<div class="latex-block">\\[$1\\]</div>');
+  // Inline LaTeX
+  html = html.replace(/\$([^$\n]+?)\$/g, '<span class="latex-inline">\\($1\\)</span>');
+
+  // Blockquotes
+  html = html.replace(/^&gt; (.+)$/gm, '<blockquote>$1</blockquote>');
+  html = html.replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>');
+  html = html.replace(/<\/blockquote>\n<blockquote>/g, '\n');
 
   // Headers
   html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
   html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
   html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
 
-  // Bold
+  // Bold/italic
+  html = html.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
   html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)/g, '<em>$1</em>');
 
-  // Markdown tables - convert to HTML table
+  // Markdown tables
   const tableRegex = /(\|.+\|)\n(\|[-:\s|]+\|)\n((?:\|.+\|\n?)+)/g;
   html = html.replace(tableRegex, (match) => {
     const rows = match.trim().split('\n');
     if (rows.length < 2) return match;
 
-    let tableHtml = '<table>';
-
-    // Header row
     const headerCells = rows[0].split('|').filter(c => c.trim());
-    tableHtml += '<thead><tr>';
+    let tableHtml = '<div class="table-wrapper"><table><thead><tr>';
     for (const cell of headerCells) {
       tableHtml += `<th>${cell.trim()}</th>`;
     }
-    tableHtml += '</tr></thead>';
-
-    // Body rows (skip separator)
-    tableHtml += '<tbody>';
+    tableHtml += '</tr></thead><tbody>';
     for (let i = 2; i < rows.length; i++) {
       const cells = rows[i].split('|').filter(c => c.trim());
+      if (cells.length === 0) continue;
       tableHtml += '<tr>';
       for (const cell of cells) {
         tableHtml += `<td>${cell.trim()}</td>`;
       }
       tableHtml += '</tr>';
     }
-    tableHtml += '</tbody></table>';
+    tableHtml += '</tbody></table></div>';
 
     return tableHtml;
   });
 
-  // Bullet points
-  html = html.replace(/^• (.+)$/gm, '<li>$1</li>');
-  html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
-  html = html.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+  // Ordered and unordered lists
+  html = html.replace(/^\d+\. (.+)$/gm, '<oli>$1</oli>');
+  html = html.replace(/^[•\-\*] (.+)$/gm, '<uli>$1</uli>');
 
-  // Wrap consecutive <li> elements in <ul>
-  html = html.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
+  html = html.replace(/(<uli>[\s\S]*?<\/uli>\n?)+/g, (match) => {
+    const items = match.trim().replace(/<uli>(.*?)<\/uli>/g, '<li>$1</li>');
+    return `<ul>${items}</ul>`;
+  });
 
-  // Line breaks
+  html = html.replace(/(<oli>[\s\S]*?<\/oli>\n?)+/g, (match) => {
+    const items = match.trim().replace(/<oli>(.*?)<\/oli>/g, '<li>$1</li>');
+    return `<ol>${items}</ol>`;
+  });
+
+  // Paragraphs and line breaks
   html = html.replace(/\n\n/g, '</p><p>');
   html = html.replace(/\n/g, '<br/>');
-
-  // Wrap in paragraph
   html = '<p>' + html + '</p>';
 
-  // Clean up
+  // Clean up wrappers around block elements
+  const blockTags = ['h1', 'h2', 'h3', 'pre', 'table', 'ul', 'ol', 'blockquote', 'div'];
+  blockTags.forEach((tag) => {
+    html = html.replace(new RegExp(`<p>(<${tag}[\\s>])`, 'g'), '$1');
+    html = html.replace(new RegExp(`(<\\/${tag}>)<\\/p>`, 'g'), '$1');
+  });
+
   html = html.replace(/<p><\/p>/g, '');
   html = html.replace(/<p><br\/>/g, '<p>');
   html = html.replace(/<br\/><\/p>/g, '</p>');
-  html = html.replace(/<p>(<h[123]>)/g, '$1');
-  html = html.replace(/(<\/h[123]>)<\/p>/g, '$1');
-  html = html.replace(/<p>(<pre)/g, '$1');
-  html = html.replace(/(<\/pre>)<\/p>/g, '$1');
-  html = html.replace(/<p>(<table)/g, '$1');
-  html = html.replace(/(<\/table>)<\/p>/g, '$1');
-  html = html.replace(/<p>(<ul>)/g, '$1');
-  html = html.replace(/(<\/ul>)<\/p>/g, '$1');
 
   return html;
 }
@@ -267,13 +292,108 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
   const [showAllChats, setShowAllChats] = useState(false);
   const [showDocList, setShowDocList] = useState(false);
   const [showMentorPopup, setShowMentorPopup] = useState(false);
-  const [expandedTopics, setExpandedTopics] = useState<Record<string, TopicExpansion | any>>({});
+  const [expandedTopics, setExpandedTopics] = useState<Record<string, TopicExpansionState>>({});
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Fetch past chats on mount
   useEffect(() => {
     fetchPastChats();
   }, []);
+
+  const fetchDailyBriefing = useCallback(async () => {
+    try {
+      const response = await fetch("/api/mentor/daily-briefing", {
+        method: "GET",
+      });
+
+      if (!response.ok) return;
+      const data = await response.json();
+      if (!data?.briefing || typeof data.briefing !== "string") return;
+
+      setMessages((prev) => {
+        const isStillFreshSession =
+          prev.length === 1 && (prev[0].id === "welcome" || prev[0].id === "daily-briefing");
+        if (!isStillFreshSession) return prev;
+
+        return [
+          {
+            id: "daily-briefing",
+            role: "assistant",
+            content: data.briefing,
+            timestamp: new Date(),
+            isBriefing: true,
+          },
+        ];
+      });
+    } catch {
+      // Keep default welcome state if briefing fetch fails.
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!sessionId) {
+      void fetchDailyBriefing();
+    }
+  }, [sessionId, fetchDailyBriefing]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    type RenderMathInElementFn = (
+      element: Element,
+      options: {
+        delimiters: Array<{ left: string; right: string; display: boolean }>;
+        throwOnError: boolean;
+      }
+    ) => void;
+
+    const renderMathInElement = (
+      window as Window & { renderMathInElement?: RenderMathInElementFn }
+    ).renderMathInElement;
+
+    if (!renderMathInElement) return;
+
+    const contentEl = document.querySelector(".chat-messages");
+    if (!contentEl) return;
+
+    renderMathInElement(contentEl, {
+      delimiters: [
+        { left: "\\(", right: "\\)", display: false },
+        { left: "\\[", right: "\\]", display: true },
+      ],
+      throwOnError: false,
+    });
+  }, [messages]);
+
+  const handleDeleteSession = async (e: React.MouseEvent, targetSessionId: string) => {
+    e.stopPropagation();
+    try {
+      const response = await fetch(
+        `/api/chat/sessions?sessionId=${encodeURIComponent(targetSessionId)}&userId=${encodeURIComponent(DEFAULT_USER_ID)}`,
+        { method: "DELETE" }
+      );
+
+      if (!response.ok) {
+        return;
+      }
+
+      setPastChats((prev) => prev.filter((chat) => chat.id !== targetSessionId));
+
+      if (sessionId === targetSessionId) {
+        setSessionId(null);
+        setMessages([
+          {
+            id: "welcome",
+            role: "assistant",
+            content: "welcome",
+            timestamp: new Date(),
+          },
+        ]);
+      }
+    } catch (error) {
+      console.error("[ChatPanel] Error deleting session:", error);
+    }
+  };
 
   const fetchPastChats = async () => {
     try {
@@ -310,7 +430,7 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
       const data = await response.json();
 
       if (data.success && data.messages && data.messages.length > 0) {
-        const loadedMessages: Message[] = data.messages.map((msg: any) => ({
+        const loadedMessages: Message[] = (data.messages as HistoryApiMessage[]).map((msg) => ({
           id: msg.id,
           role: msg.role as "user" | "assistant",
           content: msg.content,
@@ -342,7 +462,12 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
   };
 
   const handleExpandTopic = useCallback(async (topic: RoadmapTopic, subject: string) => {
-    if (expandedTopics[topic.id] && !(expandedTopics[topic.id] as any)?.loading) return;
+    const existingExpansion = expandedTopics[topic.id];
+    const isLoading =
+      Boolean(existingExpansion) &&
+      "loading" in existingExpansion &&
+      existingExpansion.loading === true;
+    if (existingExpansion && !isLoading) return;
 
     setExpandedTopics((prev) => ({
       ...prev,
@@ -371,7 +496,7 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
           [topic.id]: { _failed: true },
         }));
       }
-    } catch (err) {
+    } catch {
       setExpandedTopics((prev) => ({
         ...prev,
         [topic.id]: { _failed: true },
@@ -551,6 +676,13 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
                             <span className="past-chat-title">{chat.title}</span>
                             <span className="past-chat-date">{formatChatDate(chat.updatedAt)}</span>
                           </div>
+                          <button
+                            className="past-chat-delete-btn"
+                            title="Delete this conversation"
+                            onClick={(e) => handleDeleteSession(e, chat.id)}
+                          >
+                            🗑️
+                          </button>
                         </div>
                       ))}
                       {pastChats.length > 3 && (

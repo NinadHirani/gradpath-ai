@@ -162,6 +162,24 @@ export default function CareerPage() {
   const readiness = READINESS_DATA[selectedRole];
   const color     = getColor(readiness.percentage);
 
+  useEffect(() => {
+    const requiredSkills = [...readiness.matchedSkills, ...readiness.missingSkills];
+    const alignedSubjects = requiredSkills.slice(0, 4);
+
+    void fetch("/api/career/profile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        targetRole: selectedRole,
+        requiredSkills,
+        gapSkills: readiness.missingSkills,
+        alignedSubjects,
+      }),
+    }).catch(() => {
+      // Non-blocking persistence for chat context.
+    });
+  }, [selectedRole, readiness]);
+
   const fadeIn = (delay = 0) => ({
     opacity:    visible ? 1 : 0,
     transform:  visible ? "translateY(0)" : "translateY(12px)",

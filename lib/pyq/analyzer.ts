@@ -13,7 +13,7 @@ import {
   RevisionPriority,
   PYQStats,
   QuestionType,
-} from "./pyq-store";
+} from "./store";
 
 // ============================================================================
 // Configuration
@@ -105,6 +105,36 @@ export async function analyzeTopics(store: PYQStore, filters?: { subject?: strin
       years: Array.from(data.years).sort((a, b) => a - b),
     }))
     .sort((a, b) => b.count - a.count);
+}
+
+export async function getTopicFrequencies(
+  store: PYQStore,
+  subject?: string
+): Promise<Array<{ topic: string; frequency: number; percentage: number }>> {
+  const questions = subject
+    ? await store.getFiltered({ subject })
+    : await store.getAll();
+
+  if (questions.length === 0) return [];
+
+  const counts = new Map<string, number>();
+  for (const q of questions) {
+    const key = q.topic.trim();
+    if (!key) continue;
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+
+  const total = questions.length;
+  return Array.from(counts.entries())
+    .map(([topic, frequency]) => ({
+      topic,
+      frequency,
+      percentage: Math.round((frequency / total) * 1000) / 10,
+    }))
+    .sort((a, b) => {
+      if (b.frequency !== a.frequency) return b.frequency - a.frequency;
+      return a.topic.localeCompare(b.topic);
+    });
 }
 
 /**

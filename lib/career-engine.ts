@@ -1,4 +1,7 @@
 import { getStudentProfile } from './student-memory';
+import { supabase } from './supabase';
+import { getUserProfile, updateUserProfile } from './user-profile-json';
+import { saveUserInsights } from './dashboard-store';
 
 export const CAREER_MAP: Record<string, string[]> = {
     "Software Engineer": ["Data Structures", "Algorithms", "Operating Systems", "Computer Networks", "Database Management Systems", "Object Oriented Programming"],
@@ -11,6 +14,14 @@ export const CAREER_MAP: Record<string, string[]> = {
 };
 
 export const getCareerRoles = () => Object.keys(CAREER_MAP);
+
+export interface CareerProfile {
+    targetRole: string;
+    requiredSkills: string[];
+    gapSkills: string[];
+    alignedSubjects: string[];
+    updatedAt: string;
+}
 
 export async function calculateCareerReadiness(userId: string, targetRole: string) {
     const requiredTopics = CAREER_MAP[targetRole] || [];
@@ -48,4 +59,99 @@ export async function calculateCareerReadiness(userId: string, targetRole: strin
         matchedSkills,
         targetRole
     };
+}
+
+export async function saveCareerProfile(
+    userId: string,
+    profile: {
+        targetRole: string;
+        requiredSkills: string[];
+        gapSkills: string[];
+        alignedSubjects: string[];
+    }
+): Promise<void> {
+    if (!userId || !profile?.targetRole) return;
+
+    const payload = {
+        user_id: userId,
+        target_role: profile.targetRole,
+        required_skills: profile.requiredSkills,
+        gap_skills: profile.gapSkills,
+        aligned_subjects: profile.alignedSubjects,
+        updated_at: new Date().toISOString(),
+    };
+
+    try {
+        const { error } = await supabase.from('career_profiles').upsert(payload);
+        if (error) throw error;
+    } catch {
+        const userProfile = getUserProfile(userId);
+        updateUserProfile(userId, {
+            ...userProfile,
+            preferences: {
+                ...(userProfile.preferences || {}),
+                careerProfile: {
+                    targetRole: profile.targetRole,
+                    requiredSkills: profile.requiredSkills,
+                    gapSkills: profile.gapSkills,
+                    alignedSubjects: profile.alignedSubjects,
+                    updatedAt: new Date().toISOString(),
+                },
+            },
+        });
+    }
+
+    await saveUserInsights(userId, {
+        targetRole: profile.targetRole,
+        alignedSubjects: profile.alignedSubjects,
+        gapSkills: profile.gapSkills,
+    });
+}
+
+export async function getCareerProfile(userId: string): Promise<CareerProfile | null> {
+    if (!userId) return null;
+
+    try {
+        const { data, error } = await supabase
+            .from('career_profiles')
+            .select('target_role,required_skills,gap_skills,aligned_subjects,updated_at')
+            .eq('user_id', userId)
+            .order('updated_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+        if (!error && data) {
+            const row = data as {
+                target_role?: string;
+                required_skills?: string[];
+                gap_skills?: string[];
+                aligned_subjects?: string[];
+                updated_at?: string;
+            };
+            return {
+                targetRole: row.target_role || "",
+                requiredSkills: row.required_skills || [],
+                gapSkills: row.gap_skills || [],
+                alignedSubjects: row.aligned_subjects || [],
+                updatedAt: row.updated_at || new Date(0).toISOString(),
+            };
+        }
+    } catch {
+        // Fallback below.
+    }
+
+    try {
+        const profile = getUserProfile(userId);
+        const stored = profile.preferences?.careerProfile as CareerProfile | undefined;
+        if (!stored?.targetRole) return null;
+        return {
+            targetRole: stored.targetRole,
+            requiredSkills: stored.requiredSkills || [],
+            gapSkills: stored.gapSkills || [],
+            alignedSubjects: stored.alignedSubjects || [],
+            updatedAt: stored.updatedAt || new Date(0).toISOString(),
+        };
+    } catch {
+        return null;
+    }
 }

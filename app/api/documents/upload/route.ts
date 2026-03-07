@@ -15,6 +15,12 @@ import { randomUUID } from "crypto";
 
 const BUCKET_NAME = "documents";
 
+function debugLog(...args: unknown[]) {
+  if (process.env.NODE_ENV !== "production") {
+    console.log(...args);
+  }
+}
+
 /**
  * Get API configuration for embeddings
  * Uses Groq or OpenAI-compatible API only.
@@ -198,7 +204,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const fileType = file.type || "application/octet-stream";
     const fileName = file.name;
 
-    console.log(`[Upload] Processing: ${fileName} (${file.size} bytes)`);
+    debugLog(`[Upload] Processing: ${fileName} (${file.size} bytes)`);
 
     // Generate document ID (proper UUID for Supabase compatibility)
     const documentId = randomUUID();
@@ -259,7 +265,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       });
     }
 
-    console.log(`[Upload] Extracted ${processedDoc.content.length} characters`);
+    debugLog(`[Upload] Extracted ${processedDoc.content.length} characters`);
 
     // Get embedding configuration
     const { apiKey, baseUrl, model } = getEmbeddingConfig();
@@ -297,7 +303,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     await updateDocumentStatus(documentId, chunkCount);
 
     const processingTime = Date.now() - startTime;
-    console.log(`[Upload] Done! ${chunkCount} chunks in ${processingTime}ms`);
+    debugLog(`[Upload] Done! ${chunkCount} chunks in ${processingTime}ms`);
 
     return NextResponse.json({
       success: true,

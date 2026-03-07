@@ -67,7 +67,17 @@ async function extractRawText(paper: UploadedPaper): Promise<string> {
     return ocrImageWithGroq(paper.base64, paper.mimeType);
   }
 
-  const processed = await processDocumentFile(randomUUID(), paper.fileName, buffer, paper.mimeType);
+  const arrayBuffer = buffer.buffer.slice(
+    buffer.byteOffset,
+    buffer.byteOffset + buffer.byteLength
+  ) as ArrayBuffer;
+
+  const processed = await processDocumentFile(
+    randomUUID(),
+    paper.fileName,
+    arrayBuffer,
+    paper.mimeType
+  );
   if ("error" in processed) {
     throw new Error(processed.error);
   }

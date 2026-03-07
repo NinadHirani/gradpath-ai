@@ -21,6 +21,23 @@ export interface Embedding {
 const embeddingCache = new Map<string, number[]>();
 const MAX_CACHE_SIZE = 2000;
 
+function isExplicitFallbackBaseUrl(baseUrl?: string): boolean {
+  if (!baseUrl) return false;
+  const normalized = baseUrl.trim().toLowerCase();
+  if (!normalized) return false;
+  return (
+    normalized.includes("localhost") ||
+    normalized.includes("127.0.0.1") ||
+    normalized.includes("ollama")
+  );
+}
+
+function getErrorStatusCode(error: unknown): number | null {
+  if (!error || typeof error !== "object") return null;
+  const status = (error as { status?: unknown }).status;
+  return typeof status === "number" ? status : null;
+}
+
 /**
  * Generate embeddings using Groq API (FAST)
  */
@@ -71,7 +88,7 @@ async function generateWithGroq(
         throw new Error('Groq API request timed out');
       }
       // If it's a 429 from fetch throwing, handle similarly
-      if (error && typeof (error as any).status === 'number' && (error as any).status === 429) {
+      if (getErrorStatusCode(error) === 429) {
         console.warn(`[Embeddings] Groq rate limit error caught. Rotating key and retrying (attempt ${attempt + 1})`);
         groqKeyManager.rotateKey();
         attempt++;
@@ -201,11 +218,11 @@ export async function generateEmbeddings(
     }
   }
 
-  // Optional explicit fallback endpoint (no implicit localhost defaults)
-  if (baseUrl && baseUrl.trim().length > 0) {
+  // Optional explicit fallback endpoint (no implicit provider URL fallbacks)
+  if (isExplicitFallbackBaseUrl(baseUrl)) {
     console.log(`[Embeddings] Using explicit fallback endpoint for ${uncachedTexts.length} texts`);
     try {
-      embeddings = await generateWithOllama(uncachedTexts, baseUrl, model);
+      embeddings = await generateWithOllama(uncachedTexts, baseUrl!, model);
 
       // Cache new embeddings
       let embIndex = 0;
@@ -340,14 +357,16 @@ export async function generateEmbedding(
       embeddingCache.set(cacheKey, embedding);
       return embedding;
     } catch {
-      console.warn("[Embeddings] Groq failed, trying Ollama");
+      if (isExplicitFallbackBaseUrl(baseUrl)) {
+        console.warn("[Embeddings] Groq failed, trying explicit fallback endpoint");
+      }
     }
   }
 
   // Optional explicit fallback endpoint
-  if (baseUrl && baseUrl.trim().length > 0) {
+  if (isExplicitFallbackBaseUrl(baseUrl)) {
     try {
-      const response = await fetch(`${baseUrl}/api/embeddings`, {
+      const response = await fetch(`${baseUrl!}/api/embeddings`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ model, prompt: text }),

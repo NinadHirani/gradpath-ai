@@ -7,6 +7,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDocuments, deleteDocument, getStats } from "@/lib/rag";
 import { resolveRequestUserId } from "@/lib/request-auth";
 
+function debugLog(...args: unknown[]) {
+  if (process.env.NODE_ENV !== "production") {
+    console.log(...args);
+  }
+}
+
 interface Document {
   id: string;
   name: string;
@@ -75,7 +81,7 @@ export async function DELETE(request: NextRequest): Promise<NextResponse> {
       );
     }
 
-    console.log(`[Documents] Deleting document: ${documentId}`);
+    debugLog(`[Documents] Deleting document: ${documentId}`);
 
     await deleteDocument(documentId);
 

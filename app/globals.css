@@ -588,8 +588,31 @@ body::before {
   transition: all 0.15s ease;
 }
 
+.past-chat-delete-btn {
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  opacity: 0;
+  font-size: 0.875rem;
+  padding: 2px 6px;
+  border-radius: 6px;
+  transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
+  flex-shrink: 0;
+}
+
 .past-chat-item:hover {
   background: var(--bg-tertiary);
+}
+
+.past-chat-item:hover .past-chat-delete-btn {
+  opacity: 1;
+}
+
+.past-chat-delete-btn:hover {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
 }
 
 .past-chat-item.active {
@@ -1177,11 +1200,22 @@ body::before {
   color: var(--text-primary);
 }
 
+.markdown-content h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 1.25rem 0 0.5rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
 .markdown-content h2 {
   font-size: 1.125rem;
   font-weight: 600;
   color: var(--text-primary);
-  margin: 1rem 0 0.5rem;
+  margin: 1.25rem 0 0.5rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .markdown-content h3 {
@@ -1196,13 +1230,64 @@ body::before {
   padding-left: 1.25rem;
 }
 
+.markdown-content ol {
+  margin: 0.5rem 0;
+  padding-left: 1.5rem;
+  list-style-type: decimal;
+}
+
 .markdown-content li {
   margin: 0.25rem 0;
-  color: var(--text-secondary);
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+
+.markdown-content li strong {
+  color: var(--text-primary);
+  font-weight: 600;
 }
 
 .markdown-content p {
-  margin: 0.5rem 0;
+  margin: 0.6rem 0;
+  line-height: 1.7;
+}
+
+.markdown-content em {
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.markdown-content blockquote {
+  border-left: 3px solid var(--accent-blue);
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.75rem 0.5rem 1rem;
+  background: var(--bg-elevated);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.markdown-content .table-wrapper {
+  overflow-x: auto;
+  margin: 0.75rem 0;
+  border-radius: var(--radius-md);
+}
+
+.markdown-content .table-wrapper table {
+  margin: 0;
+}
+
+.markdown-content .latex-block {
+  overflow-x: auto;
+  margin: 0.75rem 0;
+  padding: 0.5rem;
+  background: var(--bg-elevated);
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+
+.markdown-content .latex-inline {
+  font-style: italic;
 }
 
 .markdown-content table {

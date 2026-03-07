@@ -239,7 +239,15 @@ export default function SandboxPage() {
   const [constraints,        setConstraints]        = useState<ConstraintsState>({ bullets: true, sentences: 5, hints: true, rubric: true });
   const [builtPrompt,        setBuiltPrompt]        = useState("");
   const [editingPrompt,      setEditingPrompt]      = useState<string | null>(null);
-  const [favorites,          setFavorites]          = useState<string[]>([]);
+  const [favorites,          setFavorites]          = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const saved = window.localStorage.getItem("sandbox_favorite_prompts");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
 
   const [labStatus, setLabStatus] = useState<"checking" | "online" | "offline">("checking");
   const [labStatusMessage, setLabStatusMessage] = useState("");
@@ -341,6 +349,14 @@ export default function SandboxPage() {
     }
   }, [labBackend]);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("sandbox_favorite_prompts", JSON.stringify(favorites));
+    } catch {
+      // no-op when localStorage is unavailable
+    }
+  }, [favorites]);
+
   const con = <K extends keyof ConstraintsState>(key: K, val: ConstraintsState[K]) =>
     setConstraints((c) => ({ ...c, [key]: val }));
 
@@ -394,7 +410,7 @@ export default function SandboxPage() {
 
         {/* ── Tabs ── */}
         <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
-          {[,["study","🎯","Study"],["about","📖","About"]].map(([id, icon, label]) => (
+          {[["study", "🎯", "Study"], ["about", "📖", "About"]].map(([id, icon, label]) => (
             <button key={id} onClick={() => setActiveTab(id)} style={pillBtn(activeTab === id, { bg: "#EEF2FF", border: "#C7D2FE", text: "#4F46E5" })}>
               {icon} {label}
             </button>
@@ -518,9 +534,25 @@ export default function SandboxPage() {
             {/* Favorites */}
             {favorites.length > 0 && (
               <div style={card({ padding: "20px" })}>
-                <h3 style={{ fontSize: 13, fontWeight: 800, color: "#0F172A", marginBottom: 12, display: "flex", alignItems: "center", gap: 6 }}>
-                  <span style={{ color: "#7C3AED" }}><IconStar size={14}/></span> Saved Prompts
-                </h3>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12, gap: 8 }}>
+                  <h3 style={{ fontSize: 13, fontWeight: 800, color: "#0F172A", display: "flex", alignItems: "center", gap: 6 }}>
+                    <span style={{ color: "#7C3AED" }}><IconStar size={14}/></span> Saved Prompts
+                  </h3>
+                  <button
+                    onClick={() => setFavorites([])}
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 600,
+                      color: "#94A3B8",
+                      background: "transparent",
+                      border: "none",
+                      cursor: "pointer",
+                    }}
+                    title="Clear all favorites"
+                  >
+                    Clear all
+                  </button>
+                </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   {favorites.map((fp, i) => (
                     <div key={i} style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 10, padding: "12px 14px" }}>

@@ -9,6 +9,12 @@ import type { RoadmapTopic } from "@/lib/copilot-types";
 
 export const maxDuration = 60;
 
+function debugLog(...args: unknown[]) {
+  if (process.env.NODE_ENV !== "production") {
+    console.log(...args);
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -25,7 +31,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    console.log(`[Copilot/Expand] Expanding topic: "${topic.name}" (${subject})`);
+    debugLog(`[Copilot/Expand] Expanding topic: "${topic.name}" (${subject})`);
     const startTime = Date.now();
 
     const expansion = await expandTopic(topic, subject, university || "Unknown");
@@ -42,7 +48,7 @@ export async function POST(req: NextRequest) {
     // ... then remap back
 
     const elapsed = Date.now() - startTime;
-    console.log(
+    debugLog(
       `[Copilot/Expand] Topic expanded in ${elapsed}ms — ${expansion.articles.length} articles, ${expansion.youtubeResources.length} videos`
     );
 

@@ -12,6 +12,7 @@ export interface ChatSession {
   userId: string;
   title: string;
   mode: ChatMode;
+  metadata?: Record<string, unknown>;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -84,6 +85,7 @@ export async function createSession(
     user_id: userId,
     title: title || 'New Chat',
     mode,
+    metadata: {},
   };
 
   if (client) {
@@ -105,6 +107,7 @@ export async function createSession(
           userId: data.user_id,
           title: data.title,
           mode: data.mode,
+          metadata: (data.metadata as Record<string, unknown> | null) || {},
           createdAt: new Date(data.created_at),
           updatedAt: new Date(data.updated_at),
         };
@@ -122,6 +125,7 @@ export async function createSession(
     userId,
     title: title || 'New Chat',
     mode,
+    metadata: {},
     createdAt: new Date(),
     updatedAt: new Date(),
   };
@@ -151,6 +155,7 @@ export async function getSession(sessionId: string): Promise<ChatSession | null>
           userId: data.user_id,
           title: data.title,
           mode: data.mode,
+          metadata: (data.metadata as Record<string, unknown> | null) || {},
           createdAt: new Date(data.created_at),
           updatedAt: new Date(data.updated_at),
         };
@@ -208,7 +213,7 @@ export async function getUserSessions(
 
 export async function updateSession(
   sessionId: string,
-  updates: { title?: string; mode?: ChatMode }
+  updates: { title?: string; mode?: ChatMode; metadata?: Record<string, unknown> }
 ): Promise<ChatSession | null> {
   const client = getClient();
 
@@ -218,6 +223,7 @@ export async function updateSession(
   
   if (updates.title) updateData.title = updates.title;
   if (updates.mode) updateData.mode = updates.mode;
+  if (updates.metadata) updateData.metadata = updates.metadata;
 
   if (client) {
     const { data, error } = await client
@@ -234,6 +240,7 @@ export async function updateSession(
       userId: data.user_id,
       title: data.title,
       mode: data.mode,
+      metadata: (data.metadata as Record<string, unknown> | null) || {},
       createdAt: new Date(data.created_at),
       updatedAt: new Date(data.updated_at),
     };
@@ -243,6 +250,7 @@ export async function updateSession(
   if (session) {
     if (updates.title) session.title = updates.title;
     if (updates.mode) session.mode = updates.mode;
+    if (updates.metadata) session.metadata = updates.metadata;
     session.updatedAt = new Date();
     return session;
   }
@@ -415,7 +423,7 @@ export async function deleteMessage(messageId: string): Promise<boolean> {
     return true;
   }
 
-  for (const [sessionId, messages] of inMemoryMessages.entries()) {
+  for (const [, messages] of inMemoryMessages.entries()) {
     const index = messages.findIndex(m => m.id === messageId);
     if (index !== -1) {
       messages.splice(index, 1);
@@ -485,7 +493,7 @@ export async function getSessionMessageCount(sessionId: string): Promise<number>
       } else {
         return count || 0;
       }
-    } catch (e) {
+    } catch {
       markSupabaseUnavailable();
     }
   }

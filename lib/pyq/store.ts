@@ -3,7 +3,7 @@
  * Uses Supabase PostgreSQL for persistent storage
  */
 
-import { supabase } from './supabase';
+import { supabase } from "../supabase";
 
 // ============================================================================
 // Types & Interfaces
@@ -646,27 +646,29 @@ export class PYQStore {
     }
 
     return data.map((row: Record<string, unknown>) => ({
-      id: row.id,
-      subject: row.subject,
-      canonicalQuestion: row.canonical_question,
-      normalizedQuestion: row.normalized_question,
-      unit: row.unit || "General",
-      topic: row.topic || "General",
-      marks: row.marks || 5,
-      askedCount: row.asked_count || 1,
-      firstAskedYear: row.first_asked_year || 0,
-      lastAskedYear: row.last_asked_year || 0,
-      askedYears: Array.isArray(row.asked_years) ? row.asked_years : [],
+      id: typeof row.id === "string" ? row.id : undefined,
+      subject: String(row.subject || "General"),
+      canonicalQuestion: String(row.canonical_question || ""),
+      normalizedQuestion: String(row.normalized_question || ""),
+      unit: String(row.unit || "General"),
+      topic: String(row.topic || "General"),
+      marks: Number(row.marks) || 5,
+      askedCount: Number(row.asked_count) || 1,
+      firstAskedYear: Number(row.first_asked_year) || 0,
+      lastAskedYear: Number(row.last_asked_year) || 0,
+      askedYears: Array.isArray(row.asked_years)
+        ? row.asked_years.map((year) => Number(year)).filter((year) => Number.isFinite(year))
+        : [],
       matchType: row.match_type === "semantic" ? "semantic" : "exact",
-      frequencyLabel: row.frequency_label || "Single",
+      frequencyLabel: String(row.frequency_label || "Single"),
       occurrences: Array.isArray(row.pyq_question_occurrences)
         ? row.pyq_question_occurrences.map((occ: Record<string, unknown>) => ({
-            pyqId: occ.pyq_id,
-            year: occ.year,
-            marks: occ.marks,
-            unit: occ.unit,
-            topic: occ.topic,
-            questionText: occ.question_text,
+            pyqId: typeof occ.pyq_id === "string" ? occ.pyq_id : undefined,
+            year: Number(occ.year) || 0,
+            marks: Number(occ.marks) || 0,
+            unit: String(occ.unit || "General"),
+            topic: String(occ.topic || "General"),
+            questionText: String(occ.question_text || ""),
           }))
         : [],
     }));
@@ -717,17 +719,19 @@ export class PYQStore {
     }
 
     return data.map((row: Record<string, unknown>) => ({
-      id: row.id,
-      groupId: row.group_id,
-      question: row.question,
-      answer: row.answer,
-      marks: row.marks,
+      id: typeof row.id === "string" ? row.id : undefined,
+      groupId: String(row.group_id || ""),
+      question: String(row.question || ""),
+      answer: String(row.answer || ""),
+      marks: Number(row.marks) || 0,
       targetPages: Number(row.target_pages) || 0,
-      askedCount: row.asked_count,
-      askedYears: Array.isArray(row.asked_years) ? row.asked_years : [],
-      figureHint: row.figure_hint,
-      tableHint: row.table_hint,
-      sourceGrounded: row.source_grounded ?? true,
+      askedCount: Number(row.asked_count) || 0,
+      askedYears: Array.isArray(row.asked_years)
+        ? row.asked_years.map((year) => Number(year)).filter((year) => Number.isFinite(year))
+        : [],
+      figureHint: typeof row.figure_hint === "string" ? row.figure_hint : null,
+      tableHint: typeof row.table_hint === "string" ? row.table_hint : null,
+      sourceGrounded: typeof row.source_grounded === "boolean" ? row.source_grounded : true,
     }));
   }
 

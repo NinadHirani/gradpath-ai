@@ -15,6 +15,13 @@ export interface SRSItem {
     next_review_date: string;
 }
 
+function isMissingSrsTableError(error: unknown): boolean {
+    if (!error || typeof error !== 'object') return false;
+    const code = (error as { code?: string }).code;
+    const message = (error as { message?: string }).message || '';
+    return code === 'PGRST205' || message.includes("public.srs_items");
+}
+
 /**
  * Process review feedback and calculate the next review interval using SM-2
  * @param userId - User ID
@@ -42,6 +49,11 @@ export async function processReviewFeedback(
             .eq('user_id', userId)
             .eq('topic_id', topicId)
             .single();
+
+        if (error && isMissingSrsTableError(error)) {
+            // In local/dev setups without SRS migrations, skip persistence gracefully.
+            return null;
+        }
 
         let repetition = existingItem ? existingItem.repetition : 0;
         let easeFactor = existingItem ? existingItem.ease_factor : 2.5;
@@ -96,7 +108,9 @@ export async function processReviewFeedback(
 
         return srsData;
     } catch (error) {
-        console.error('Error processing review feedback:', error);
+        if (!isMissingSrsTableError(error)) {
+            console.error('Error processing review feedback:', error);
+        }
         return null;
     }
 }
@@ -115,11 +129,19 @@ export async function getDueReviews(userId: string) {
             .lte('next_review_date', today)
             .order('next_review_date', { ascending: true });
 
-        if (error) throw error;
+        if (error) {
+            if (isMissingSrsTableError(error)) {
+                // Treat missing table as no due reviews instead of noisy runtime errors.
+                return [];
+            }
+            throw error;
+        }
 
         return data as SRSItem[];
     } catch (error) {
-        console.error('Error getting due reviews:', error);
+        if (!isMissingSrsTableError(error)) {
+            console.error('Error getting due reviews:', error);
+        }
         return [];
     }
 }

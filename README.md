@@ -6,7 +6,7 @@
 
 ## 🌐 Live Demo
 
-**Live URL:** http://localhost:3000
+**Live URL:** Add your deployed URL here (local development uses `http://localhost:3000`).
 
 ---
 
@@ -46,11 +46,11 @@ We are building an AI Academic Strategist — a system that doesn't just answer 
 
 ## 🛠️ Tech Stack
 
-- **Frontend:** Next.js 14, React, TypeScript, Tailwind CSS
-- **AI:** OpenAI GPT, Claude, Gemini
+- **Frontend:** Next.js 16, React, TypeScript, Tailwind CSS
+- **AI:** Groq + OpenRouter fallback (OpenAI-compatible APIs)
 - **RAG:** Retrieval Augmented Generation
 - **Database:** Supabase (PostgreSQL)
-- **Vector Store:** Pinecone / Weaviate
+- **Vector Store:** Supabase-backed / in-memory retrieval pipeline
 
 ---
 
@@ -85,9 +85,10 @@ npm run dev
 ## 📝 Environment Variables
 
 ```env
-OPENAI_API_KEY=your_openai_key
-SUPABASE_URL=your_supabase_url
-SUPABASE_ANON_KEY=your_supabase_anon_key
+GROQ_API_KEY=your_groq_key
+OPENROUTER_API_KEY=your_openrouter_key
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
 ---

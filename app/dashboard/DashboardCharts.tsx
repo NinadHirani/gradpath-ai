@@ -139,6 +139,8 @@ interface DashboardChartsProps {
   topicsDelta?: number;
   velocityPct?: number;
   velocityTrend?: string;
+  isLoading?: boolean;
+  errorMessage?: string;
 }
 
 // ── Main ─────────────────────────────────────────────────────────────────────
@@ -150,6 +152,8 @@ export default function DashboardPreview({
   topicsDelta,
   velocityPct,
   velocityTrend,
+  isLoading = false,
+  errorMessage,
 }: DashboardChartsProps) {
   const [tooltip,   setTooltip]   = useState<string | null>(null);
   const [animScore, setAnimScore] = useState<number>(0);
@@ -215,6 +219,16 @@ export default function DashboardPreview({
 
   return (
     <div style={{ fontFamily: "'Plus Jakarta Sans','Segoe UI',sans-serif", background: "#F1F5F9", minHeight: "100vh", padding: "32px 24px" }}>
+      {isLoading && (
+        <div style={{ maxWidth: 960, margin: "0 auto 16px", background: "#fff", border: "1px solid #E2E8F0", borderRadius: 12, padding: "12px 16px", color: "#475569" }}>
+          Loading dashboard analytics...
+        </div>
+      )}
+      {errorMessage && (
+        <div style={{ maxWidth: 960, margin: "0 auto 16px", background: "#FEF2F2", border: "1px solid #FCA5A5", borderRadius: 12, padding: "12px 16px", color: "#B91C1C" }}>
+          {errorMessage}
+        </div>
+      )}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         * { box-sizing: border-box; margin: 0; padding: 0; }

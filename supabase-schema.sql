@@ -39,6 +39,25 @@ CREATE INDEX IF NOT EXISTS idx_user_profiles_user_id ON user_profiles(user_id);
 CREATE INDEX IF NOT EXISTS idx_user_interactions_user_id ON user_interactions(user_id);
 CREATE INDEX IF NOT EXISTS idx_user_interactions_created_at ON user_interactions(created_at DESC);
 
+-- Unified per-user intelligence snapshots from dashboard/career/copilot/onboarding.
+CREATE TABLE IF NOT EXISTS user_insights (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id TEXT NOT NULL UNIQUE,
+  learning_velocity TEXT,
+  retention_score INTEGER,
+  most_studied_subject TEXT,
+  weakest_subject TEXT,
+  target_role TEXT,
+  aligned_subjects TEXT[] DEFAULT '{}',
+  gap_skills TEXT[] DEFAULT '{}',
+  active_roadmap_subject TEXT,
+  active_roadmap_unit INTEGER,
+  active_roadmap_total_units INTEGER,
+  next_exam_date TEXT,
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_user_insights_user_id ON user_insights(user_id);
+
 -- =============================================
 -- PYQ (Previous Year Questions)
 -- =============================================
@@ -254,9 +273,13 @@ CREATE TABLE IF NOT EXISTS chat_sessions (
   user_id TEXT NOT NULL,
   title TEXT DEFAULT 'New Chat',
   mode TEXT DEFAULT 'study',
+  metadata JSONB DEFAULT '{}',
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
+
+ALTER TABLE IF EXISTS chat_sessions
+ADD COLUMN IF NOT EXISTS metadata JSONB DEFAULT '{}';
 
 -- Chat messages table
 CREATE TABLE IF NOT EXISTS chat_messages (

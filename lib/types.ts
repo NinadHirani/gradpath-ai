@@ -32,3 +32,13 @@ export type SandboxStudyMode =
   | "compare-contrast"
   | "case-study"
   | "step-by-step";
+
+export interface SupabaseStudentProfile {
+  userId: string;
+  weakAreas: string[];
+  strongAreas: string[];
+  learningPatterns?: {
+    difficultConcepts?: string[];
+    [key: string]: unknown;
+  };
+}

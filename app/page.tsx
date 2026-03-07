@@ -1,15 +1,18 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import ModeSwitcher from "./components/ModeSwitcher";
 import ChatPanel from "./components/ChatPanel";
 import FileUpload from "./components/FileUpload";
+import ErrorBoundary from "./components/ErrorBoundary";
 import { QuizModule } from "./components/interactive/QuizModule";
 import { FlashcardModule } from "./components/interactive/FlashcardModule";
 import { deleteAllDocuments } from "@/lib/documents";
 import type { ChatMode, UploadedDocument } from "@/lib/types";
 
 export default function Home() {
+  const router = useRouter();
   const [activeMode, setActiveMode] = useState<ChatMode>("study");
   const [documents, setDocuments] = useState<UploadedDocument[]>([]);
   const [showUpload, setShowUpload] = useState(false);
@@ -19,6 +22,13 @@ export default function Home() {
   const [activeStudyType, setActiveStudyType] = useState<'quiz' | 'flashcards' | null>(null);
   const [studyData, setStudyData] = useState<any>(null);
   const [isGeneratingStudy, setIsGeneratingStudy] = useState(false);
+
+  useEffect(() => {
+    const done = window.localStorage.getItem("onboarding_done");
+    if (!done) {
+      router.push("/onboarding");
+    }
+  }, [router]);
 
   // Auto-load existing documents on mount
   useEffect(() => {
@@ -178,12 +188,15 @@ export default function Home() {
         </div>
       )}
 
-      <ChatPanel
-        activeMode={activeMode}
-        documents={documents}
-        onRequestUpload={handleRequestUpload}
-        onClearDocuments={handleClearDocuments}
-      />
+      <ErrorBoundary>
+        <ChatPanel
+          activeMode={activeMode}
+          documents={documents}
+          onRequestUpload={handleRequestUpload}
+          onClearDocuments={handleClearDocuments}
+          onDocumentsChange={handleDocumentsChange}
+        />
+      </ErrorBoundary>
     </main>
   );
 }

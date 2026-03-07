@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 
 export default function Header() {
   return (
@@ -11,12 +12,13 @@ export default function Header() {
           <span className="logo-text">AI Academic Strategist</span>
         </div>
         <nav className="nav-links">
-          <a href="/" className="nav-link">Home</a>
-          <a href="/dashboard" className="nav-link">📈 Dashboard</a>
-          <a href="/career" className="nav-link">💼 Career</a>
-          <a href="/pyq" className="nav-link">📋 Past Papers</a>
-          <a href="/copilot" className="nav-link nav-link-copilot">🎓 Academic Copilot</a>
-          <a href="/sandbox" className="nav-link nav-link-sandbox">🧪 Mini GPT Lab</a>
+          <Link href="/" className="nav-link">Home</Link>
+          <Link href="/dashboard" className="nav-link">📈 Dashboard</Link>
+          <Link href="/career" className="nav-link">💼 Career</Link>
+          <Link href="/pyq" className="nav-link">📋 Past Papers</Link>
+          <Link href="/copilot" className="nav-link nav-link-copilot">🎓 Academic Copilot</Link>
+          <Link href="/sandbox" className="nav-link nav-link-sandbox">🧪 Mini GPT Lab</Link>
+          <Link href="/about" className="nav-link">About</Link>
         </nav>
       </div>
     </header>
