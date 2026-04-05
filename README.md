@@ -6,7 +6,9 @@
 
 ## 🌐 Live Demo
 
-**Live URL:** Add your deployed URL here (local development uses `http://localhost:3000`).
+**Live URL:** https://ai-academic-strategist.vercel.app
+
+> Local dev: http://localhost:3000
 
 ---
 
@@ -21,36 +23,49 @@ We are building an AI Academic Strategist — a system that doesn't just answer 
 ## ✨ Features
 
 ### 📚 Study Mode
-- Doubt solving (syllabus-aware)
-- Concept explanations
-- Smart summaries
-- Flashcard generation
-- Quiz/Test creation
-- Revision guidance
+- Doubt solving with syllabus-aware context
+- Concept explanations calibrated to your document uploads
+- Smart summaries, flashcard generation, quiz creation
+- Weakness tracking — AI adapts based on your learning patterns
 
 ### 🌐 DeepExplore Mode
-- Concept breakdown
-- Related topics
-- Historical evolution
-- Common confusions
-- Debates & limitations
-- Practical applications
+- Full concept breakdown (history, applications, debates)
+- Related topics and common confusions
+- Research-depth exploration of any subject
 
-### 🎯 Exam Strategy Intelligence
-- PYQ pattern analysis
-- Topic frequency detection
-- Marks weightage insights
-- High-priority unit suggestions
+### 📋 PYQ Analyzer (Past Year Questions)
+- Upload PDF past papers → automatic question extraction
+- Topic frequency analysis — see what's asked most
+- Marks weightage by unit
+- AI-generated model answers for top topics
+- Export analysis as structured data
+
+### 🤖 AI Copilot
+- Resource discovery (videos, papers, references)
+- Project idea generation
+- Smart search across your documents
+
+### 🧪 Sandbox
+- Guided study session builder with 8 study modes
+- Save and reuse favorite prompts
+- Mini GPT Lab (experimental)
+
+### 📊 Dashboard
+- Learning analytics and progress charts
+- Weak area visualization
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Frontend:** Next.js 16, React, TypeScript, Tailwind CSS
-- **AI:** Groq + OpenRouter fallback (OpenAI-compatible APIs)
-- **RAG:** Retrieval Augmented Generation
+- **Frontend:** Next.js 16, React 19, TypeScript, Tailwind CSS v4
+- **AI / LLM:** Groq — LLaMA 3.3 70B Versatile
+- **Embeddings:** OpenAI text-embedding-ada-002
+- **RAG:** Custom in-memory vector store + Supabase pgvector persistence
 - **Database:** Supabase (PostgreSQL)
-- **Vector Store:** Supabase-backed / in-memory retrieval pipeline
+- **PDF Processing:** pdf-parse, pdfjs-dist, mammoth (DOCX)
+- **Charts:** Recharts
+- **Deployment:** Vercel
 
 ---
 
@@ -70,7 +85,7 @@ npm install
 3. Set up environment variables:
 ```bash
 cp .env.example .env.local
-# Add your API keys (OpenAI, Supabase, etc.)
+# Add your API keys (Groq, OpenAI, Supabase, etc.)
 ```
 
 4. Run the development server:
@@ -78,27 +93,60 @@ cp .env.example .env.local
 npm run dev
 ```
 
-5. Open [http://localhost:3000](http://localhost:3001)
+5. Open [http://localhost:3000](http://localhost:3000)
 
 ---
 
 ## 📝 Environment Variables
 
+Copy `.env.example` to `.env.local` and fill in your values:
+
 ```env
-GROQ_API_KEY=your_groq_key
-OPENROUTER_API_KEY=your_openrouter_key
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+# Groq API (primary LLM)
+GROQ_API_KEY=your_groq_api_key
+
+# OpenAI API (for embeddings)
+OPENAI_API_KEY=your_openai_api_key
+
+# Supabase
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+
+# Optional: override default model
+GROQ_MODEL=llama-3.3-70b-versatile
 ```
 
 ---
 
-## 🎯 Target Market
+## 🗄️ Database Setup
 
-- University students (GTU / Engineering)
-- Exam preparation segments
-- Coaching institutes
-- Private tutors
+1. Create a Supabase project at https://supabase.com
+2. Run the schema SQL:
+
+```bash
+# In Supabase SQL editor, run:
+cat supabase-schema.sql
+```
+
+3. Enable pgvector extension in Supabase:
+   - Go to Database → Extensions → enable `vector`
+
+4. Run the RLS fix scripts if you encounter permission errors:
+```bash
+# Run in Supabase SQL editor:
+cat fix-rls.sql
+cat fix-chat-rls.sql
+```
+
+---
+
+## 🔧 Dev Notes
+
+- **Debug Panel:** Visit `/debug` in development to inspect pipeline health, documents, and vector store
+- **Lint:** `npm run lint` (ESLint — exclude `.vercel/` from checks)
+- **Type check:** `npx tsc --noEmit`
+- **Groq model:** Override via `GROQ_MODEL` env var (default: `llama-3.3-70b-versatile`)
 
 ---
 
