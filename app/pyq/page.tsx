@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import styles from "./page.module.css";
 
 type UploadedPaper = {
@@ -439,8 +440,43 @@ export default function PyqPage() {
 
         {analysis && (
           <div className={styles.topGap}>
-            <h3>Optional Analytics</h3>
-            <p>Top Topics: {analysis.mostImportantTopics.slice(0, 5).map((t) => `${t.topic} (${t.frequency})`).join(" | ") || "-"}</p>
+            <h3>Topic Frequency Analysis</h3>
+            <div className={styles.tableWrap}>
+              <table className={styles.dataTable}>
+                <thead>
+                  <tr>
+                    <th>Topic</th>
+                    <th>Times Asked</th>
+                    <th>Average Marks</th>
+                    <th>Priority</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {analysis.mostImportantTopics.map((t) => (
+                    <tr key={t.topic}>
+                      <td>{t.topic}</td>
+                      <td>{t.frequency}</td>
+                      <td>{t.averageMarks.toFixed(1)}</td>
+                      <td>
+                        <span className={t.frequency >= 5 ? styles.priorityHigh : t.frequency >= 3 ? styles.priorityMed : styles.priorityLow}>
+                          {t.frequency >= 5 ? "🔴 High" : t.frequency >= 3 ? "🟡 Medium" : "🟢 Low"}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <h3 className={styles.topGap}>Marks Distribution</h3>
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={analysis.mostImportantTopics.slice(0, 10)} margin={{ top: 20, right: 30, left: 0, bottom: 20 }}>
+                <XAxis dataKey="topic" tick={{ fontSize: 11 }} angle={-30} textAnchor="end" interval={0} />
+                <YAxis />
+                <Tooltip />
+                <Bar dataKey="frequency" fill="#6366f1" name="Times Asked" />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
         )}
 

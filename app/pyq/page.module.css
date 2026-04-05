@@ -85,3 +85,7 @@
 .preWrap {
   white-space: pre-wrap;
 }
+
+.priorityHigh { color: #ef4444; font-weight: 600; }
+.priorityMed { color: #f59e0b; font-weight: 600; }
+.priorityLow { color: #22c55e; font-weight: 600; }

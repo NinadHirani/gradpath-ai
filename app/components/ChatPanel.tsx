@@ -13,7 +13,8 @@ import { formatChatDate } from "@/lib/utils";
 interface ChatSession {
   id: string;
   title: string;
-  mode: ChatMode;
+  mode: string;
+  createdAt: string;
   updatedAt: string;
 }
 
@@ -35,7 +36,7 @@ interface ToolResultInfo {
   tool: string;
   label: string;
   emoji: string;
-  data?: unknown;
+  data?: any;
   error?: string;
 }
 
