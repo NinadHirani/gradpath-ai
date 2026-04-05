@@ -21,7 +21,6 @@
 /build
 
 # misc
-.DS_Store
 *.pem
 
 # debug
@@ -30,14 +29,17 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# Environment secrets
+.env
+.env.local
+.env*.local
+passwords.txt
 
 # local data storage
 /data/
 
-# vercel
-.vercel
+# Vercel build output (never commit)
+.vercel/
 
 # typescript
 *.tsbuildinfo
@@ -45,3 +47,7 @@ next-env.d.ts
 
 # Vector store file-based persistence
 .vector-store-cache/
+
+# Local OS junk
+.DS_Store
+Thumbs.db
