@@ -25,7 +25,6 @@ class GroqKeyManager {
         if (multi) {
             this.keys = multi.split(',').map(k => k.trim()).filter(Boolean);
         }
-        // Ensure at least one key exists (fallback to single key)
         const single = process.env.GROQ_API_KEY;
         if (this.keys.length === 0 && single) {
             this.keys = [single];
