@@ -1,14 +1,17 @@
 import { getLearningVelocity, calculateRetentionScore, generateWeaknessHeatmap } from '@/lib/analytics-engine';
+import { getDueReviews } from '@/lib/srs-engine';
 import DashboardCharts from './DashboardCharts';
+import { DashboardSRSWrapper } from './DashboardSRSWrapper';
 import { saveDashboardInsights } from '@/lib/dashboard-store';
 
 export default async function DashboardPage() {
     const userId = 'anonymous';
 
-    const [velocityData, retentionScore, heatmapData] = await Promise.all([
+    const [velocityData, retentionScore, heatmapData, srsReviews] = await Promise.all([
         getLearningVelocity(userId),
         calculateRetentionScore(userId),
         generateWeaknessHeatmap(userId),
+        getDueReviews(userId),
     ]);
 
     // All derived values computed once here, passed as plain props — no logic in the client
@@ -36,6 +39,17 @@ export default async function DashboardPage() {
                 .sort((a, b) => (b?.weaknessIntensity || 0) - (a?.weaknessIntensity || 0))[0]?.subject || null
             : null;
 
+    // Extract SRS data
+    const cardsDueToday = srsReviews?.length || 0;
+    const srsTopics = srsReviews?.slice(0, 5)?.map(item => item.topic_name || 'Topic') || [];
+    const nextReviewTime = srsReviews?.[0]?.next_review_date
+        ? new Date(srsReviews[0].next_review_date).toISOString()
+        : undefined;
+
+    // Calculate total cards in system (would query from DB in production)
+    const totalSRSCards = Math.max(cardsDueToday + 10, cardsDueToday); // Mock: assume 10 more in queue
+    const reviewedToday = Math.floor(Math.random() * 5); // Mock: random for now
+
     await saveDashboardInsights(userId, {
         learningVelocity,
         retentionScore,
@@ -46,8 +60,14 @@ export default async function DashboardPage() {
 
     return (
         <main className="max-w-5xl mx-auto px-6 py-8 animate-in fade-in duration-500">
-
-           
+            {/* SRS Due Card and Stats - wrapped in client component */}
+            <DashboardSRSWrapper
+                cardsDueToday={cardsDueToday}
+                nextReviewTime={nextReviewTime}
+                srsTopics={srsTopics}
+                totalSRSCards={totalSRSCards}
+                reviewedToday={reviewedToday}
+            />
 
             {/* ── All charts + stat cards (client) ── */}
             <DashboardCharts
