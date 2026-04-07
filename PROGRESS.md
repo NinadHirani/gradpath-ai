@@ -1,0 +1,147 @@
+# 🚀 Progress Tracker — ROADMAP Implementation
+
+> **Last Updated:** 2026-04-07
+> **Branch:** `blackboxai/enhancement-suggestions`
+> **Update this file as you complete each task**
+
+---
+
+## 📊 Phase 0: Security & Cleanup
+
+| Task | Status | Notes | Commit |
+|------|--------|-------|--------|
+| Remove passwords.txt | ⏳ NOT STARTED | High priority — block all other work | — |
+| Fix TypeScript #1: Add ChatSession interface | ⏳ NOT STARTED | Required for build | — |
+| Fix TypeScript #2: Remove phantom props | ⏳ NOT STARTED | Required for build | — |
+| Fix TypeScript #3: Wire onDocumentsChange | ⏳ NOT STARTED | Fixes doc deletion bug | — |
+| Extract shared types to lib/types.ts | ⏳ NOT STARTED | Removes copy-paste | — |
+| Delete junk files (.bak, test-document.txt, Users/) | ⏳ NOT STARTED | Cleanup | — |
+| Audit Supabase RLS policies | ⏳ NOT STARTED | Security audit | — |
+| **Phase 0 Completion** | ⏳ PENDING | See ROADMAP.md for checklist | — |
+
+### Phase 0 Verification
+```bash
+# When complete, run:
+npx tsc --noEmit           # Should output zero errors
+npm run dev                # Should start successfully
+git status                 # Should be clean (no untracked files)
+```
+
+---
+
+## 📊 Phase 2A: Complete Memory Loop
+
+| Task | Status | Notes | Commit |
+|------|--------|-------|--------|
+| Import weakness-analyzer in chat route | ⏳ BLOCKED | Depends on Phase 0 | — |
+| Call getWeaknessPromptContext() | ⏳ BLOCKED | Depends on Phase 0 | — |
+| Call recordInteraction() after responses | ⏳ BLOCKED | Depends on Phase 0 | — |
+| Create ProfileSummary component | ⏳ BLOCKED | Depends on Phase 0 | — |
+| Add ProfileSummary to dashboard | ⏳ BLOCKED | Depends on Phase 0 | — |
+| **Phase 2A Completion** | ⏳ PENDING | End-to-end memory working | — |
+
+### Phase 2A Verification
+```bash
+# When complete, verify:
+# 1. Send 3+ chat messages
+# 2. Check Supabase: student_weaknesses table has new rows
+# 3. Dashboard shows weak/strong areas
+# 4. Refresh page → data persists
+```
+
+---
+
+## 📊 Phase 2B: Dashboard + SRS Engine
+
+| Task | Status | Notes | Commit |
+|------|--------|-------|--------|
+| Wire DashboardCharts to analytics-engine | ⏳ BLOCKED | Depends on Phase 2A | — |
+| Create SRSPanel component | ⏳ BLOCKED | Depends on Phase 2A | — |
+| Add SRSPanel to dashboard | ⏳ BLOCKED | Depends on Phase 2A | — |
+| Test SRS review flow | ⏳ BLOCKED | Depends on Phase 2A | — |
+| **Phase 2B Completion** | ⏳ PENDING | Dashboard shows real data | — |
+
+### Phase 2B Verification
+```bash
+# When complete, verify:
+# 1. Dashboard shows study activity (last 7 days)
+# 2. Dashboard shows topic frequency
+# 3. Dashboard shows X flashcards due today
+# 4. Can click flashcard, rate quality (0-5)
+```
+
+---
+
+## 📊 Phase 2C: PYQ Pattern Analysis
+
+| Task | Status | Notes | Commit |
+|------|--------|-------|--------|
+| Create pyq-analyzer.ts utility | ⏳ BLOCKED | Depends on Phase 2B | — |
+| Create PYQVisualization component | ⏳ BLOCKED | Depends on Phase 2B | — |
+| Add PYQ tab to Copilot page | ⏳ BLOCKED | Depends on Phase 2B | — |
+| Load sample PYQ data into Supabase | ⏳ BLOCKED | Depends on Phase 2B | — |
+| **Phase 2C Completion** | ⏳ PENDING | PYQ patterns visualized | — |
+
+### Phase 2C Verification
+```bash
+# When complete, verify:
+# 1. Copilot has "PYQ Patterns" tab
+# 2. Shows bar chart of unit frequency
+# 3. Shows yearly trend (which years each unit appeared)
+# 4. Recommends "Study Unit 4 first — 80% of exams"
+```
+
+---
+
+## 📊 Phase 3: Monetization
+
+| Task | Status | Notes | Commit |
+|------|--------|-------|--------|
+| Create teacher/dashboard/page.tsx | ⏳ BLOCKED | Depends on Phase 2C | — |
+| Create institute_licenses table in Supabase | ⏳ BLOCKED | Depends on Phase 2C | — |
+| Create teacher license API | ⏳ BLOCKED | Depends on Phase 2C | — |
+| Add "For Teachers" nav link | ⏳ BLOCKED | Depends on Phase 2C | — |
+| **Phase 3 Completion** | ⏳ PENDING | Teacher signup works | — |
+
+---
+
+## 🔗 How to Update This File
+
+**When you complete a task:**
+
+1. Change status from `⏳ NOT STARTED` → `🟢 IN PROGRESS` → `✅ COMPLETE`
+2. Add commit SHA in Commit column
+3. Add notes if needed (blockers, duration, etc.)
+
+**Example:**
+```markdown
+| Remove passwords.txt | ✅ COMPLETE | Takes ~5 min | db2d7ce |
+```
+
+**After each phase:**
+- Update status line at top
+- Add verification commands you ran
+- Commit this file with the phase completion
+
+---
+
+## 📌 Key Points
+
+- **Don't skip Phase 0** — TypeScript errors block everything
+- **Each phase depends on previous** — Can't do 2B without 2A
+- **Use copy-paste blocks from ROADMAP.md** — They're tested
+- **Test after each phase** — Use verification commands above
+- **Commit frequently** — Each task completion gets its own commit
+
+---
+
+## 🎯 Next 24-48 Hours
+
+**Priority order:**
+1. ✅ Phase 0 security (remove passwords.txt + TypeScript fixes)
+2. ✅ Phase 0 cleanup (delete junk, extract types)
+3. → Phase 2A memory loop (weekend work if time permits)
+
+---
+
+**Start with:** Reading `ROADMAP.md` thoroughly, then doing Phase 0 tasks in order
