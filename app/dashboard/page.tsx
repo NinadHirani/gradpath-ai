@@ -1,17 +1,21 @@
 import { getLearningVelocity, calculateRetentionScore, generateWeaknessHeatmap } from '@/lib/analytics-engine';
 import { getDueReviews } from '@/lib/srs-engine';
+import { getPYQPatterns } from '@/lib/pyq-patterns';
+import { preparePYQInsight } from '@/lib/pyq-visualization';
 import DashboardCharts from './DashboardCharts';
 import { DashboardSRSWrapper } from './DashboardSRSWrapper';
+import { PYQInsights } from './PYQInsights';
 import { saveDashboardInsights } from '@/lib/dashboard-store';
 
 export default async function DashboardPage() {
     const userId = 'anonymous';
 
-    const [velocityData, retentionScore, heatmapData, srsReviews] = await Promise.all([
+    const [velocityData, retentionScore, heatmapData, srsReviews, pyqData] = await Promise.all([
         getLearningVelocity(userId),
         calculateRetentionScore(userId),
         generateWeaknessHeatmap(userId),
         getDueReviews(userId),
+        getPYQPatterns(userId),
     ]);
 
     // All derived values computed once here, passed as plain props — no logic in the client
@@ -50,6 +54,9 @@ export default async function DashboardPage() {
     const totalSRSCards = Math.max(cardsDueToday + 10, cardsDueToday); // Mock: assume 10 more in queue
     const reviewedToday = Math.floor(Math.random() * 5); // Mock: random for now
 
+    // Prepare PYQ insight
+    const pyqInsight = preparePYQInsight(pyqData?.patterns || [], pyqData?.totalExams || 5);
+
     await saveDashboardInsights(userId, {
         learningVelocity,
         retentionScore,
@@ -68,6 +75,11 @@ export default async function DashboardPage() {
                 totalSRSCards={totalSRSCards}
                 reviewedToday={reviewedToday}
             />
+
+            {/* PYQ Insights - Shows high-ROI topics from past exams */}
+            <section className="mb-8">
+                <PYQInsights insight={pyqInsight} />
+            </section>
 
             {/* ── All charts + stat cards (client) ── */}
             <DashboardCharts
