@@ -4,6 +4,7 @@ import { getPYQPatterns } from '@/lib/pyq-patterns';
 import { preparePYQInsight } from '@/lib/pyq-visualization';
 import DashboardCharts from './DashboardCharts';
 import { DashboardSRSWrapper } from './DashboardSRSWrapper';
+import { DashboardProfileWrapper } from './DashboardProfileWrapper';
 import { PYQInsights } from './PYQInsights';
 import { saveDashboardInsights } from '@/lib/dashboard-store';
 
@@ -67,6 +68,9 @@ export default async function DashboardPage() {
 
     return (
         <main className="max-w-5xl mx-auto px-6 py-8 animate-in fade-in duration-500">
+            {/* AI Learning Profile - shows detected strengths/weaknesses with edit option */}
+            <DashboardProfileWrapper userId="anonymous" />
+
             {/* SRS Due Card and Stats - wrapped in client component */}
             <DashboardSRSWrapper
                 cardsDueToday={cardsDueToday}

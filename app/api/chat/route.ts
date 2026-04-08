@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getOrCreateSession, addMessage, getConversationContext, generateSessionTitle, updateSession, getSessionMessageCount, ChatMode } from "@/lib/chat-history";
 import { getUserProfile, updateUserProfile, extractFactsFromMessage, getProfileForPrompt } from "@/lib/user-profile-json";
+import { extractWeaknesses, extractStrengths, updateProfileWithSignals } from "@/lib/profile-updater-v2";
 import { resolveRequestUserId } from "@/lib/request-auth";
 import { DEFAULT_USER_ID, GROQ_MODEL } from "@/lib/config";
 import {
@@ -460,62 +461,35 @@ export async function POST(request: NextRequest): Promise<NextResponse<ChatRespo
       }
     }
 
-    // Auto-update user profile from conversation (JSON file persistence)
+    // Auto-update user profile from conversation (enhanced signal extraction)
     try {
-      debugLog('[Chat] Processing message for facts:', message);
+      debugLog('[Chat] Processing message for learning signals...');
+
+      // Extract personal facts (name, university, etc.)
       const extractedFacts = extractFactsFromMessage(message);
       debugLog('[Chat] Extracted facts:', extractedFacts);
 
-      // Extract learning signals from the conversation
-      const learningUpdates: Record<string, any> = { ...extractedFacts };
+      // Extract learning signals with confidence scoring
+      const weaknessSignals = extractWeaknesses(message);
+      const strengthSignals = extractStrengths(message);
+      debugLog('[Chat] Weakness signals:', weaknessSignals.map(s => ({ topic: s.topic, confidence: s.confidence })));
+      debugLog('[Chat] Strength signals:', strengthSignals.map(s => ({ topic: s.topic, confidence: s.confidence })));
 
-      // Detect confusion patterns (weak areas)
-      if (
-        message.toLowerCase().includes("don't understand") ||
-        message.toLowerCase().includes("confused") ||
-        message.toLowerCase().includes("stuck") ||
-        message.toLowerCase().includes("help me with")
-      ) {
-        // Extract topic from message
-        const topicMatch = message.match(/(?:help me with|confused about|stuck on)\s+([^.]+)/i);
-        if (topicMatch) {
-          const topic = topicMatch[1].trim();
-          const currentProfile = getUserProfile(userId);
-          const weakAreas = currentProfile.weakAreas || [];
-          if (!weakAreas.includes(topic) && weakAreas.length < 10) {
-            learningUpdates.weakAreas = [...weakAreas, topic];
-            debugLog('[Chat] Added weak area:', topic);
-          }
-        }
-      }
+      // Combine all signals
+      const allSignals = [...weaknessSignals, ...strengthSignals];
 
-      // Detect confidence/strength patterns
-      if (
-        message.toLowerCase().includes("i know") ||
-        message.toLowerCase().includes("i'm good at") ||
-        message.toLowerCase().includes("i understand")
-      ) {
-        const topicMatch = message.match(/(?:i know|i'm good at|i understand)\s+([^.]+)/i);
-        if (topicMatch) {
-          const topic = topicMatch[1].trim();
-          const currentProfile = getUserProfile(userId);
-          const strongAreas = currentProfile.strongAreas || [];
-          if (!strongAreas.includes(topic) && strongAreas.length < 10) {
-            learningUpdates.strongAreas = [...strongAreas, topic];
-            debugLog('[Chat] Added strong area:', topic);
-          }
-        }
-      }
+      // Update profile with signals
+      let updatedProfile = updateProfileWithSignals(userId, allSignals);
+      debugLog('[Chat] Updated weak areas:', updatedProfile.weakAreas);
+      debugLog('[Chat] Updated strong areas:', updatedProfile.strongAreas);
 
-      if (Object.keys(learningUpdates).length > 0) {
-        const currentProfile = getUserProfile(userId);
-        debugLog('[Chat] Current profile:', currentProfile);
-
-        const updatedProfile = updateUserProfile(userId, {
-          ...currentProfile,
-          ...learningUpdates,
+      // Also apply personal facts if found
+      if (Object.keys(extractedFacts).length > 0) {
+        updatedProfile = updateUserProfile(userId, {
+          ...updatedProfile,
+          ...extractedFacts,
         });
-        debugLog('[Chat] Updated profile:', updatedProfile);
+        debugLog('[Chat] Applied personal facts:', extractedFacts);
       }
     } catch (e) {
       console.error("[Chat] Profile update error:", e);
