@@ -1,13 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 interface EditGoalsModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (goals: { examDate?: string; studyHoursPerDay?: number }) => void;
+  onSave?: (goals: { examDate?: string; studyHoursPerDay?: number }) => void;
+  onSaved?: () => void;
   initialExamDate?: string;
   initialStudyHours?: number;
+  userId?: string;
 }
 
 /**
@@ -18,34 +20,62 @@ export function EditGoalsModal({
   isOpen,
   onClose,
   onSave,
+  onSaved,
   initialExamDate,
   initialStudyHours = 2,
+  userId = "anonymous",
 }: EditGoalsModalProps) {
   const [examDate, setExamDate] = useState(initialExamDate || "");
   const [studyHours, setStudyHours] = useState(initialStudyHours.toString());
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    setExamDate(initialExamDate || "");
+    setStudyHours(initialStudyHours?.toString() || "2");
+  }, [initialExamDate, initialStudyHours, isOpen]);
 
   if (!isOpen) return null;
 
   const handleSave = async () => {
     setSaving(true);
+    setError("");
+
     try {
-      onSave({
+      const goals = {
         examDate: examDate || undefined,
         studyHoursPerDay: studyHours ? parseInt(studyHours) : undefined,
+      };
+
+      // Save to profile API
+      const response = await fetch(`/api/profile`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId,
+          profile: {
+            preferences: {
+              examDate: goals.examDate,
+              dailyStudyHours: goals.studyHoursPerDay,
+            }
+          },
+        }),
       });
+
+      if (!response.ok) {
+        throw new Error("Failed to save goals");
+      }
+
+      onSave?.(goals);
+      onSaved?.();
       onClose();
+    } catch (err) {
+      console.error("Save error:", err);
+      setError("Failed to save goals");
     } finally {
       setSaving(false);
     }
   };
-
-  // Calculate days until exam
-  const daysUntilExam = examDate
-    ? Math.ceil(
-        (new Date(examDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)
-      )
-    : null;
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -63,14 +93,9 @@ export function EditGoalsModal({
             onChange={(e) => setExamDate(e.target.value)}
             className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
-          {daysUntilExam !== null && daysUntilExam > 0 && (
+          {examDate && (
             <p className="text-xs text-slate-500 mt-1">
-              📅 {daysUntilExam} days away
-            </p>
-          )}
-          {daysUntilExam !== null && daysUntilExam <= 0 && (
-            <p className="text-xs text-amber-600 mt-1">
-              ⚠️ Exam date has passed
+              📅 {Math.max(0, Math.ceil((new Date(examDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)))} days away
             </p>
           )}
         </div>
@@ -94,29 +119,32 @@ export function EditGoalsModal({
           </div>
           <div className="mt-2 p-3 bg-blue-50 rounded-lg">
             <p className="text-xs text-slate-600">
-              💡 At {studyHours} hours/day for {Math.max(1, daysUntilExam || 30)} days,
-              you'll cover ~
-              <span className="font-semibold">
-                {Math.floor(parseFloat(studyHours) * Math.max(1, daysUntilExam || 30) * 0.5)}
-              </span>
-              {" "}topics
+              💡 At {studyHours} hours/day for ~30 days,
+              you'll cover approximately <span className="font-semibold">{Math.floor(parseFloat(studyHours) * 30 * 0.5)}</span> topics
             </p>
           </div>
         </div>
 
         {/* Learning Velocity Info */}
         <div className="mb-6 p-4 bg-indigo-50 border border-indigo-200 rounded-lg">
-          <p className="text-xs text-slate-600 mb-2">
-            <span className="font-semibold">Learning Pace:</span> If you maintain {studyHours}{" "}
-            hours/day focus, the AI will recommend topics based on your velocity.
+          <p className="text-xs text-slate-600">
+            <span className="font-semibold">💡 Tip:</span> We'll use this to recommend topics personalized to your pace.
           </p>
         </div>
+
+        {/* Error message */}
+        {error && (
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+            <p className="text-xs text-red-600">{error}</p>
+          </div>
+        )}
 
         {/* Action Buttons */}
         <div className="flex gap-3">
           <button
             onClick={onClose}
-            className="flex-1 px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg font-medium transition"
+            disabled={saving}
+            className="flex-1 px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg font-medium transition disabled:opacity-50"
           >
             Cancel
           </button>

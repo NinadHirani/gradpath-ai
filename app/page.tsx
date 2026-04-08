@@ -23,12 +23,18 @@ export default function Home() {
   const [studyData, setStudyData] = useState<any>(null);
   const [isGeneratingStudy, setIsGeneratingStudy] = useState(false);
 
+  // Onboarding State
+  const [showOnboardingBanner, setShowOnboardingBanner] = useState(false);
+
   useEffect(() => {
     const done = window.localStorage.getItem("onboarding_done");
-    if (!done) {
-      router.push("/onboarding");
+    const deferred = window.localStorage.getItem("onboarding_deferred");
+
+    // Show banner if onboarding is incomplete and user hasn't deferred
+    if (!done && !deferred) {
+      setShowOnboardingBanner(true);
     }
-  }, [router]);
+  }, []);
 
   // Auto-load existing documents on mount
   useEffect(() => {
@@ -110,6 +116,36 @@ export default function Home() {
         activeMode={activeMode}
         onModeChange={setActiveMode}
       />
+
+      {/* Onboarding Banner - Optional Completion Prompt */}
+      {showOnboardingBanner && (
+        <div className="mb-6 rounded-lg border-2 border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50 p-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <span className="text-2xl">👤</span>
+            <div>
+              <p className="font-semibold text-slate-900">Complete your profile</p>
+              <p className="text-sm text-slate-600">2 min setup to get personalized study recommendations</p>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <button
+              onClick={() => router.push("/onboarding")}
+              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-sm font-medium"
+            >
+              Start Setup
+            </button>
+            <button
+              onClick={() => {
+                window.localStorage.setItem("onboarding_deferred", "true");
+                setShowOnboardingBanner(false);
+              }}
+              className="px-4 py-2 border border-slate-300 hover:bg-white text-slate-700 rounded-md text-sm"
+            >
+              Skip for now
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="quick-access-grid">
         <a href="/dashboard" className="feature-card card-premium">

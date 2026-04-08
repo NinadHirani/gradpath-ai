@@ -2,8 +2,30 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { RoadmapPreviewModal } from "./RoadmapPreviewModal";
+import type { RoadmapUnit } from "@/lib/roadmap-preview";
 
 const DEFAULT_SUBJECTS = ["DBMS", "Operating Systems", "Computer Networks", "Data Structures"];
+
+// Subject-specific follow-up questions
+const SUBJECT_FOLLOW_UPS: Record<string, { question: string; options: string[] }> = {
+  "DBMS": {
+    question: "How comfortable are you with DBMS concepts?",
+    options: ["Beginner (0-1 years)", "Intermediate (1-2 years)", "Advanced (2+ years)"]
+  },
+  "Operating Systems": {
+    question: "Experience with OS concepts?",
+    options: ["Just learning", "Some experience", "Well-versed"]
+  },
+  "Computer Networks": {
+    question: "Networking knowledge level?",
+    options: ["Beginner", "Intermediate", "Advanced"]
+  },
+  "Data Structures": {
+    question: "Data structures familiarity?",
+    options: ["Just started", "Moderate", "Very comfortable"]
+  },
+};
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -15,6 +37,9 @@ export default function OnboardingPage() {
   const [nextExamDate, setNextExamDate] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [subjectConfidence, setSubjectConfidence] = useState<Record<string, string>>({});
+  const [showRoadmapModal, setShowRoadmapModal] = useState(false);
+  const [learningPreference, setLearningPreference] = useState<string>("");
 
   const addSubject = (value: string) => {
     const clean = value.trim();
@@ -51,6 +76,7 @@ export default function OnboardingPage() {
       }
 
       window.localStorage.setItem("onboarding_done", "true");
+      window.localStorage.removeItem("onboarding_deferred");
       router.push("/");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to complete onboarding");
@@ -59,12 +85,69 @@ export default function OnboardingPage() {
     }
   };
 
+  const handleRoadmapConfirm = async () => {
+    await submit();
+  };
+
+  const handleSkip = () => {
+    // Save partial data
+    window.localStorage.setItem("onboarding_deferred", "true");
+    window.localStorage.setItem("onboarding_step", String(step));
+    window.localStorage.setItem("onboarding_data", JSON.stringify({
+      name,
+      subjects,
+      nextExamDate,
+    }));
+    router.push("/");
+  };
+
   return (
     <main className="max-w-2xl mx-auto px-6 py-12">
       <h1 className="text-2xl font-bold mb-2">Quick setup</h1>
       <p className="text-sm text-muted-foreground mb-8">
         This helps your study buddy personalize answers from session one.
       </p>
+
+      {/* Progress Indicators */}
+      <div className="mb-8 flex gap-2 items-center">
+        {/* Step 1 Badge */}
+        <div className={`px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2 ${
+          step > 1 ? 'bg-green-100 text-green-800' : step === 1 ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-600'
+        }`}>
+          <span>{step > 1 ? '✓' : '👤'}</span>
+          About You
+        </div>
+
+        {/* Arrow */}
+        <span className="text-slate-400">→</span>
+
+        {/* Step 2 Badge */}
+        <div className={`px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2 ${
+          step > 2 ? 'bg-green-100 text-green-800' : step === 2 ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-600'
+        }`}>
+          <span>{step > 2 ? '✓' : '📚'}</span>
+          Subjects
+        </div>
+
+        {/* Arrow */}
+        <span className="text-slate-400">→</span>
+
+        {/* Step 3 Badge */}
+        <div className={`px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2 ${
+          step === 3 ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-600'
+        }`}>
+          <span>📅</span>
+          Exam Date
+        </div>
+      </div>
+
+      {/* Progress Bar */}
+      <div className="mb-8 w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+        <div
+          className="bg-blue-600 h-full transition-all duration-300"
+          style={{ width: `${(step / 3) * 100}%` }}
+        ></div>
+      </div>
 
       <div className="space-y-6">
         {step === 1 && (
@@ -95,6 +178,14 @@ export default function OnboardingPage() {
             >
               Continue
             </button>
+            {step === 1 && (
+              <button
+                className="px-4 py-2 border border-slate-300 text-slate-700 rounded-md hover:bg-slate-50"
+                onClick={handleSkip}
+              >
+                Skip for now
+              </button>
+            )}
           </section>
         )}
 
@@ -141,12 +232,54 @@ export default function OnboardingPage() {
                 </button>
               ))}
             </div>
+
+            {/* Adaptive Follow-up Questions */}
+            {subjects.length > 0 && (
+              <div className="p-4 bg-blue-50 rounded-lg border border-blue-200 space-y-4">
+                <p className="text-sm font-medium text-blue-900">⚡ Quick check on your background:</p>
+                {subjects.map((subject) => {
+                  const followUp = SUBJECT_FOLLOW_UPS[subject];
+                  if (!followUp) return null;
+
+                  return (
+                    <div key={subject} className="space-y-2">
+                      <label className="block text-sm font-medium">{followUp.question}</label>
+                      <div className="flex gap-2 flex-wrap">
+                        {followUp.options.map((option) => (
+                          <button
+                            key={option}
+                            type="button"
+                            className={`px-3 py-1 rounded-md text-sm transition-all ${
+                              subjectConfidence[subject] === option
+                                ? "bg-blue-600 text-white"
+                                : "bg-white border border-slate-300 hover:border-blue-400 hover:bg-blue-50"
+                            }`}
+                            onClick={() =>
+                              setSubjectConfidence((prev) => ({ ...prev, [subject]: option }))
+                            }
+                          >
+                            {option}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
             <div className="flex gap-3">
               <button className="px-3 py-2 border rounded-md" onClick={() => setStep(1)}>
                 Back
               </button>
               <button className="btn-premium" disabled={!canNextStep2} onClick={() => setStep(3)}>
                 Continue
+              </button>
+              <button
+                className="px-3 py-2 border border-slate-300 text-slate-700 rounded-md hover:bg-slate-50"
+                onClick={handleSkip}
+              >
+                Skip
               </button>
             </div>
           </section>
@@ -166,12 +299,28 @@ export default function OnboardingPage() {
               <button className="px-3 py-2 border rounded-md" onClick={() => setStep(2)} disabled={saving}>
                 Back
               </button>
-              <button className="btn-premium" onClick={submit} disabled={saving}>
-                {saving ? "Finishing..." : "Finish setup"}
+              <button className="btn-premium" onClick={() => setShowRoadmapModal(true)} disabled={saving}>
+                {saving ? "Finishing..." : "Preview roadmap"}
+              </button>
+              <button
+                className="px-3 py-2 border border-slate-300 text-slate-700 rounded-md hover:bg-slate-50 disabled:opacity-50"
+                onClick={handleSkip}
+                disabled={saving}
+              >
+                Skip
               </button>
             </div>
           </section>
         )}
+
+        {/* Roadmap Preview Modal */}
+        <RoadmapPreviewModal
+          isOpen={showRoadmapModal}
+          subjects={subjects}
+          examDate={nextExamDate}
+          onClose={() => setShowRoadmapModal(false)}
+          onConfirm={handleRoadmapConfirm}
+        />
       </div>
     </main>
   );

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ProfileSummary } from "./ProfileSummary";
 import { ProfileEditor } from "./ProfileEditor";
 import { EditGoalsModal } from "./EditGoalsModal";
+import type { UserProfileData } from "@/lib/user-profile-json";
 
 interface DashboardProfileWrapperProps {
   userId?: string;
@@ -17,17 +18,35 @@ interface DashboardProfileWrapperProps {
 export function DashboardProfileWrapper({ userId = "anonymous" }: DashboardProfileWrapperProps) {
   const [editMode, setEditMode] = useState(false);
   const [goalsModalOpen, setGoalsModalOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [profile, setProfile] = useState<UserProfileData | null>(null);
+
+  useEffect(() => {
+    // Load profile to get initial goals
+    const loadProfile = async () => {
+      try {
+        const response = await fetch(`/api/profile?userId=${userId}`);
+        if (response.ok) {
+          const data = await response.json();
+          setProfile(data);
+        }
+      } catch (error) {
+        console.error("Failed to load profile:", error);
+      }
+    };
+    loadProfile();
+  }, [userId]);
 
   const handleProfileSaved = () => {
     setEditMode(false);
-    // Trigger refresh of ProfileSummary
-    window.location.reload();
+    // Trigger re-render of ProfileSummary by changing key
+    setRefreshKey(prev => prev + 1);
   };
 
-  const handleGoalsSaved = (goals: { examDate?: string; studyHoursPerDay?: number }) => {
-    console.log("Goals saved:", goals);
-    // TODO: Save to profile once DB is set up
+  const handleGoalsSaved = () => {
     setGoalsModalOpen(false);
+    // Refresh profile data
+    setRefreshKey(prev => prev + 1);
   };
 
   return (
@@ -65,13 +84,16 @@ export function DashboardProfileWrapper({ userId = "anonymous" }: DashboardProfi
                 </button>
               </div>
             </div>
-            <ProfileSummary userId={userId} />
+            <ProfileSummary key={refreshKey} userId={userId} />
           </section>
 
           <EditGoalsModal
             isOpen={goalsModalOpen}
             onClose={() => setGoalsModalOpen(false)}
-            onSave={handleGoalsSaved}
+            onSaved={handleGoalsSaved}
+            initialExamDate={profile?.preferences?.examDate}
+            initialStudyHours={profile?.preferences?.dailyStudyHours}
+            userId={userId}
           />
         </>
       )}
