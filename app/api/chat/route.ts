@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getOrCreateSession, addMessage, getConversationContext, generateSessionTitle, updateSession, getSessionMessageCount, ChatMode } from "@/lib/chat-history";
-import { getUserProfile, updateUserProfile, extractFactsFromMessage } from "@/lib/user-profile-json";
+import { getUserProfile, updateUserProfile, extractFactsFromMessage, getProfileForPrompt } from "@/lib/user-profile-json";
 import { resolveRequestUserId } from "@/lib/request-auth";
 import { DEFAULT_USER_ID, GROQ_MODEL } from "@/lib/config";
 import {
@@ -236,6 +236,10 @@ export async function POST(request: NextRequest): Promise<NextResponse<ChatRespo
       systemPrompt += "\n\n" + generateDailyBriefing(intelligence);
     }
 
+    // Inject user profile into system prompt for context awareness
+    const userProfileContext = getProfileForPrompt(userId);
+    systemPrompt += "\n\n" + userProfileContext;
+
     // Step 2: Fetch conversation history BEFORE saving the new user message
     // This prevents the current message from appearing twice
     let conversationHistory: Message[] = [];
@@ -462,13 +466,54 @@ export async function POST(request: NextRequest): Promise<NextResponse<ChatRespo
       const extractedFacts = extractFactsFromMessage(message);
       debugLog('[Chat] Extracted facts:', extractedFacts);
 
-      if (Object.keys(extractedFacts).length > 0) {
+      // Extract learning signals from the conversation
+      const learningUpdates: Record<string, any> = { ...extractedFacts };
+
+      // Detect confusion patterns (weak areas)
+      if (
+        message.toLowerCase().includes("don't understand") ||
+        message.toLowerCase().includes("confused") ||
+        message.toLowerCase().includes("stuck") ||
+        message.toLowerCase().includes("help me with")
+      ) {
+        // Extract topic from message
+        const topicMatch = message.match(/(?:help me with|confused about|stuck on)\s+([^.]+)/i);
+        if (topicMatch) {
+          const topic = topicMatch[1].trim();
+          const currentProfile = getUserProfile(userId);
+          const weakAreas = currentProfile.weakAreas || [];
+          if (!weakAreas.includes(topic) && weakAreas.length < 10) {
+            learningUpdates.weakAreas = [...weakAreas, topic];
+            debugLog('[Chat] Added weak area:', topic);
+          }
+        }
+      }
+
+      // Detect confidence/strength patterns
+      if (
+        message.toLowerCase().includes("i know") ||
+        message.toLowerCase().includes("i'm good at") ||
+        message.toLowerCase().includes("i understand")
+      ) {
+        const topicMatch = message.match(/(?:i know|i'm good at|i understand)\s+([^.]+)/i);
+        if (topicMatch) {
+          const topic = topicMatch[1].trim();
+          const currentProfile = getUserProfile(userId);
+          const strongAreas = currentProfile.strongAreas || [];
+          if (!strongAreas.includes(topic) && strongAreas.length < 10) {
+            learningUpdates.strongAreas = [...strongAreas, topic];
+            debugLog('[Chat] Added strong area:', topic);
+          }
+        }
+      }
+
+      if (Object.keys(learningUpdates).length > 0) {
         const currentProfile = getUserProfile(userId);
         debugLog('[Chat] Current profile:', currentProfile);
 
         const updatedProfile = updateUserProfile(userId, {
           ...currentProfile,
-          ...extractedFacts,
+          ...learningUpdates,
         });
         debugLog('[Chat] Updated profile:', updatedProfile);
       }
