@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Check } from 'lucide-react';
 
 export default function PricingPage() {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
@@ -12,7 +11,7 @@ export default function PricingPage() {
       name: 'Free',
       description: 'For trying out',
       price: 0,
-      cycle: 'monthly',
+      cycle: 'monthly' as const,
       limits: [
         { label: 'Chat messages/day', value: '5' },
         { label: 'Document uploads/day', value: '2' },
@@ -56,7 +55,7 @@ export default function PricingPage() {
       name: 'Pro (Institute)',
       description: 'For education institutions',
       price: null,
-      cycle: 'yearly',
+      cycle: 'yearly' as const,
       monthly: '₹500-1000 per student/year',
       limits: [
         { label: 'Students enrolled', value: 'Unlimited' },
@@ -81,200 +80,165 @@ export default function PricingPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">Simple, Transparent Pricing</h1>
-          <p className="text-xl text-gray-600 mb-8">
-            Choose the plan that fits your learning journey
-          </p>
+    <main className="pricing-page">
+      {/* Header */}
+      <section className="pricing-header">
+        <div className="about-hero-glow" />
+        <h1 className="pricing-title">Simple, Transparent Pricing</h1>
+        <p className="pricing-subtitle">Choose the plan that fits your learning journey</p>
 
-          {/* Billing Toggle */}
-          <div className="flex items-center justify-center gap-4 mb-8">
-            <span className={`text-sm font-medium ${billingCycle === 'monthly' ? 'text-gray-900' : 'text-gray-500'}`}>
-              Monthly
-            </span>
-            <button
-              onClick={() => setBillingCycle(billingCycle === 'monthly' ? 'annual' : 'monthly')}
-              className={`relative inline-flex h-8 w-14 items-center rounded-full transition-colors ${
-                billingCycle === 'annual' ? 'bg-blue-600' : 'bg-gray-300'
-              }`}
-            >
-              <span
-                className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${
-                  billingCycle === 'annual' ? 'translate-x-7' : 'translate-x-1'
-                }`}
-              />
-            </button>
-            <span className={`text-sm font-medium ${billingCycle === 'annual' ? 'text-gray-900' : 'text-gray-500'}`}>
-              Annual
-              <span className="ml-2 text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">Save 15%</span>
-            </span>
-          </div>
+        {/* Billing Toggle */}
+        <div className="pricing-toggle">
+          <span className={`pricing-toggle-label ${billingCycle === 'monthly' ? 'active' : ''}`}>
+            Monthly
+          </span>
+          <button
+            onClick={() => setBillingCycle(billingCycle === 'monthly' ? 'annual' : 'monthly')}
+            className="pricing-toggle-switch"
+            aria-label="Toggle billing cycle"
+          >
+            <span className={`pricing-toggle-knob ${billingCycle === 'annual' ? 'annual' : ''}`} />
+          </button>
+          <span className={`pricing-toggle-label ${billingCycle === 'annual' ? 'active' : ''}`}>
+            Annual
+            <span className="pricing-save-badge">Save 15%</span>
+          </span>
         </div>
+      </section>
 
-        {/* Pricing Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-6">
-          {plans.map((plan, idx) => (
-            <div
-              key={idx}
-              className={`relative rounded-2xl transition-all duration-300 ${
-                plan.highlighted
-                  ? 'md:scale-105 ring-2 ring-blue-600 shadow-2xl bg-white'
-                  : 'bg-white shadow-lg hover:shadow-xl'
-              }`}
-            >
-              {/* Badge */}
-              {plan.highlighted && (
-                <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                  <span className="bg-blue-600 text-white px-4 py-1 rounded-full text-sm font-semibold">
-                    Most Popular
-                  </span>
-                </div>
-              )}
+      {/* Pricing Cards */}
+      <div className="pricing-cards">
+        {plans.map((plan, idx) => (
+          <div
+            key={idx}
+            className={`pricing-card card-premium ${plan.highlighted ? 'pricing-card-highlighted' : ''}`}
+          >
+            {/* Badge */}
+            {plan.highlighted && (
+              <div className="pricing-popular-badge">
+                <span>Most Popular</span>
+              </div>
+            )}
 
-              {plan.discount && (
-                <div className="absolute top-4 right-4">
-                  <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-semibold">
-                    {plan.discount}
-                  </span>
-                </div>
-              )}
+            {plan.discount && (
+              <div className="pricing-discount-badge">
+                <span>{plan.discount}</span>
+              </div>
+            )}
 
-              <div className="p-8">
-                {/* Plan Name & Description */}
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">{plan.name}</h3>
-                <p className="text-gray-500 text-sm mb-6">{plan.description}</p>
+            <div className="pricing-card-body">
+              <h3 className="pricing-plan-name">{plan.name}</h3>
+              <p className="pricing-plan-desc">{plan.description}</p>
 
-                {/* Price */}
-                <div className="mb-6">
-                  {plan.price !== null ? (
-                    <div>
-                      <span className="text-5xl font-bold text-gray-900">₹{plan.price}</span>
-                      <span className="text-gray-500 ml-2">/{plan.cycle === 'monthly' ? 'month' : 'year'}</span>
-                    </div>
-                  ) : (
-                    <div>
-                      <p className="text-lg font-semibold text-gray-900">{plan.monthly}</p>
-                      <p className="text-sm text-gray-500">(Bulk pricing for institutions)</p>
-                    </div>
-                  )}
-                </div>
-
-                {/* CTA Button */}
-                {plan.cta === 'Subscribe Now' ? (
-                  <Link href="/subscribe" className="w-full">
-                    <button
-                      disabled={plan.ctaDisabled}
-                      className={`w-full py-3 px-4 rounded-lg font-semibold transition-colors mb-8 ${
-                        plan.highlighted
-                          ? 'bg-blue-600 text-white hover:bg-blue-700'
-                          : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
-                      } ${plan.ctaDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
-                    >
-                      {plan.cta}
-                    </button>
-                  </Link>
-                ) : plan.cta === 'Contact Sales' ? (
-                  <a href="mailto:contact@gtuaic.com" className="w-full">
-                    <button
-                      disabled={plan.ctaDisabled}
-                      className={`w-full py-3 px-4 rounded-lg font-semibold transition-colors mb-8 ${
-                        plan.highlighted
-                          ? 'bg-blue-600 text-white hover:bg-blue-700'
-                          : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
-                      } ${plan.ctaDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
-                    >
-                      {plan.cta}
-                    </button>
-                  </a>
+              {/* Price */}
+              <div className="pricing-price">
+                {plan.price !== null ? (
+                  <>
+                    <span className="pricing-amount">₹{plan.price}</span>
+                    <span className="pricing-period">/{plan.cycle === 'monthly' ? 'month' : 'year'}</span>
+                  </>
                 ) : (
+                  <>
+                    <span className="pricing-custom">{plan.monthly}</span>
+                    <span className="pricing-custom-sub">(Bulk pricing for institutions)</span>
+                  </>
+                )}
+              </div>
+
+              {/* CTA Button */}
+              {plan.cta === 'Subscribe Now' ? (
+                <Link href="/subscribe" className="pricing-cta-link">
                   <button
                     disabled={plan.ctaDisabled}
-                    className={`w-full py-3 px-4 rounded-lg font-semibold transition-colors mb-8 ${
-                      plan.highlighted
-                        ? 'bg-blue-600 text-white hover:bg-blue-700'
-                        : 'bg-gray-100 text-gray-900 hover:bg-gray-200'
-                    } ${plan.ctaDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    className={`pricing-cta-btn ${plan.highlighted ? 'btn-premium' : 'pricing-cta-secondary'} ${plan.ctaDisabled ? 'pricing-cta-disabled' : ''}`}
                   >
                     {plan.cta}
                   </button>
-                )}
+                </Link>
+              ) : plan.cta === 'Contact Sales' ? (
+                <a href="mailto:contact@gtuaic.com" className="pricing-cta-link">
+                  <button className="pricing-cta-btn pricing-cta-secondary">
+                    {plan.cta}
+                  </button>
+                </a>
+              ) : (
+                <button
+                  disabled={plan.ctaDisabled}
+                  className={`pricing-cta-btn pricing-cta-secondary ${plan.ctaDisabled ? 'pricing-cta-disabled' : ''}`}
+                >
+                  {plan.cta}
+                </button>
+              )}
 
-                {/* Divider */}
-                <div className="border-t border-gray-200 my-6" />
+              <div className="pricing-divider" />
 
-                {/* Limits */}
-                <div className="mb-6">
-                  <h4 className="text-sm font-semibold text-gray-900 mb-4">Daily Limits</h4>
-                  <ul className="space-y-3">
-                    {plan.limits.map((limit, i) => (
-                      <li key={i} className="text-sm text-gray-600 flex justify-between">
-                        <span>{limit.label}</span>
-                        <span className="font-semibold text-gray-900">{limit.value}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Features */}
-                <div>
-                  <h4 className="text-sm font-semibold text-gray-900 mb-4">Features</h4>
-                  <ul className="space-y-3">
-                    {plan.features.map((feature, i) => (
-                      <li key={i} className="flex items-center text-sm text-gray-600">
-                        <Check className="w-5 h-5 text-green-500 mr-3 flex-shrink-0" />
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+              {/* Limits */}
+              <div className="pricing-limits">
+                <h4>Daily Limits</h4>
+                <ul>
+                  {plan.limits.map((limit, i) => (
+                    <li key={i}>
+                      <span>{limit.label}</span>
+                      <span className="pricing-limit-value">{limit.value}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
+
+              {/* Features */}
+              <div className="pricing-features">
+                <h4>Features</h4>
+                <ul>
+                  {plan.features.map((feature, i) => (
+                    <li key={i}>
+                      <span className="pricing-check">✓</span>
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* FAQ Section */}
+      <section className="pricing-faq">
+        <h2 className="pricing-faq-title">Frequently Asked Questions</h2>
+
+        <div className="pricing-faq-list">
+          {[
+            {
+              q: 'Can I cancel my subscription anytime?',
+              a: 'Yes, you can cancel your Premium subscription anytime. No questions asked.',
+            },
+            {
+              q: 'What happens if I downgrade?',
+              a: 'Your remaining balance will be credited to your Free tier. Daily limits reset the next day.',
+            },
+            {
+              q: 'Do you offer refunds?',
+              a: "If you're not satisfied within 7 days, we offer a full refund. No hassle.",
+            },
+            {
+              q: 'Is there a student discount?',
+              a: 'Yes! Show your college ID and get 30% off annually. Contact: contact@gtuaic.com',
+            },
+          ].map((faq, i) => (
+            <div key={i} className="pricing-faq-item card-premium">
+              <h3>{faq.q}</h3>
+              <p>{faq.a}</p>
             </div>
           ))}
         </div>
+      </section>
 
-        {/* FAQ Section */}
-        <div className="mt-16 max-w-3xl mx-auto">
-          <h2 className="text-3xl font-bold text-gray-900 text-center mb-8">Frequently Asked Questions</h2>
-
-          <div className="space-y-6">
-            {[
-              {
-                q: 'Can I cancel my subscription anytime?',
-                a: 'Yes, you can cancel your Premium subscription anytime. No questions asked.',
-              },
-              {
-                q: 'What happens if I downgrade?',
-                a: 'Your remaining balance will be credited to your Free tier. Daily limits reset the next day.',
-              },
-              {
-                q: 'Do you offer refunds?',
-                a: 'If you\'re not satisfied within 7 days, we offer a full refund. No hassle.',
-              },
-              {
-                q: 'Is there a student discount?',
-                a: 'Yes! Show your college ID and get 30% off annually. Contact: contact@gtuaic.com',
-              },
-            ].map((faq, i) => (
-              <div key={i} className="bg-white rounded-lg p-6 shadow-sm">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">{faq.q}</h3>
-                <p className="text-gray-600">{faq.a}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Back to Dashboard */}
-        <div className="mt-12 text-center">
-          <Link href="/">
-            <button className="text-blue-600 hover:text-blue-700 font-semibold">
-              ← Back to Dashboard
-            </button>
-          </Link>
-        </div>
+      {/* Back to Dashboard */}
+      <div className="pricing-back">
+        <Link href="/" className="about-cta-secondary">
+          ← Back to Dashboard
+        </Link>
       </div>
-    </div>
+    </main>
   );
 }

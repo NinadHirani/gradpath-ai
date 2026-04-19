@@ -107,9 +107,17 @@ export default function Home() {
 
   return (
     <main className="main-content container-premium section-spacing">
-      <div className="hero-section">
+      <div className="hero-section hero-enhanced">
+        <div className="hero-glow-orb" />
         <h1 className="hero-title">AI Academic Strategist</h1>
-        <p className="hero-subtitle">Study smarter. Explore deeper.</p>
+        <p className="hero-subtitle">Study smarter. Explore deeper. Retain longer.</p>
+        <div className="hero-stats-row">
+          <span className="hero-stat">🧠 Adaptive Memory</span>
+          <span className="hero-stat-divider">·</span>
+          <span className="hero-stat">📊 Smart Analytics</span>
+          <span className="hero-stat-divider">·</span>
+          <span className="hero-stat">🔄 Spaced Repetition</span>
+        </div>
       </div>
 
       <ModeSwitcher
@@ -117,20 +125,21 @@ export default function Home() {
         onModeChange={setActiveMode}
       />
 
-      {/* Onboarding Banner - Optional Completion Prompt */}
+      {/* Onboarding Banner */}
       {showOnboardingBanner && (
-        <div className="mb-6 rounded-lg border-2 border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50 p-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="text-2xl">👤</span>
-            <div>
-              <p className="font-semibold text-slate-900">Complete your profile</p>
-              <p className="text-sm text-slate-600">2 min setup to get personalized study recommendations</p>
+        <div className="onboarding-banner card-premium">
+          <div className="onboarding-banner-content">
+            <span className="onboarding-banner-icon">👤</span>
+            <div className="onboarding-banner-text">
+              <p className="onboarding-banner-title">Complete your profile</p>
+              <p className="onboarding-banner-desc">2 min setup to get personalized study recommendations</p>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="onboarding-banner-actions">
             <button
               onClick={() => router.push("/onboarding")}
-              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-sm font-medium"
+              className="btn-premium"
+              style={{ padding: "0.5rem 1rem", fontSize: "0.85rem" }}
             >
               Start Setup
             </button>
@@ -139,7 +148,7 @@ export default function Home() {
                 window.localStorage.setItem("onboarding_deferred", "true");
                 setShowOnboardingBanner(false);
               }}
-              className="px-4 py-2 border border-slate-300 hover:bg-white text-slate-700 rounded-md text-sm"
+              className="header-btn"
             >
               Skip for now
             </button>
