@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { href: "/pyq-analysis", label: "PYQ Patterns", icon: "📊" },
   { href: "/copilot", label: "Academic Copilot", icon: "🎓", special: "copilot" },
   { href: "/sandbox", label: "Mini GPT Lab", icon: "🧪", special: "sandbox" },
+  { href: "/teacher/dashboard", label: "For Teachers", icon: "👨‍🏫" },
   { href: "/pricing", label: "Pricing", icon: "💎" },
   { href: "/about", label: "About", icon: "" },
 ];

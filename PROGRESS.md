@@ -97,11 +97,11 @@ git status                 # Should be clean (no untracked files)
 
 | Task | Status | Notes | Commit |
 |------|--------|-------|--------|
-| Create teacher/dashboard/page.tsx | ⏳ BLOCKED | Depends on Phase 2C | — |
-| Create institute_licenses table in Supabase | ⏳ BLOCKED | Depends on Phase 2C | — |
-| Create teacher license API | ⏳ BLOCKED | Depends on Phase 2C | — |
-| Add "For Teachers" nav link | ⏳ BLOCKED | Depends on Phase 2C | — |
-| **Phase 3 Completion** | ⏳ PENDING | Teacher signup works | — |
+| Add `institute_licenses` table in Supabase | ✅ COMPLETE | Added to schema | pending |
+| Create teacher signup API | ✅ COMPLETE | Created route | pending |
+| Create Teacher Dashboard | ✅ COMPLETE | Created page | pending |
+| Add "For Teachers" nav link | ✅ COMPLETE | Added to Header | pending |
+| **Phase 3 Completion** | ✅ COMPLETE | Teacher infrastructure ready | pending |
 
 ---
 

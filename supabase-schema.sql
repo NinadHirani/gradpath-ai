@@ -382,3 +382,17 @@ VALUES
   ('temp-dev-user', 'GTU-CS-DSA', 2020, 'Unit 4', 'Trees', 15),
   ('temp-dev-user', 'GTU-CS-DSA', 2019, 'Unit 1', 'Arrays', 10)
 ON CONFLICT DO NOTHING;
+
+-- =============================================
+-- TEACHER LICENSES (Used for Monetization)
+-- =============================================
+
+CREATE TABLE IF NOT EXISTS institute_licenses (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  institute_name TEXT NOT NULL,
+  contact_email TEXT NOT NULL,
+  license_type TEXT DEFAULT 'trial',
+  seats INTEGER DEFAULT 30,
+  created_at TIMESTAMP DEFAULT NOW(),
+  expires_at TIMESTAMP
+);
