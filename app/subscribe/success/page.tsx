@@ -23,10 +23,10 @@ function SubscribeSuccessContent() {
 
   if (!subscriptionId) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 flex items-center justify-center px-4">
+      <div className="flex min-h-screen items-center justify-center px-4">
         <div className="text-center">
-          <p className="text-gray-600">Subscription details were not found.</p>
-          <Link href="/pricing" className="mt-4 inline-block text-green-700 font-medium">
+          <p className="text-[var(--text-secondary)]">Subscription details were not found.</p>
+          <Link href="/pricing" className="mt-4 inline-block font-medium text-[var(--accent-blue)]">
             Back to pricing
           </Link>
         </div>
@@ -35,68 +35,63 @@ function SubscribeSuccessContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md mx-auto bg-white rounded-xl shadow-lg p-8">
-        {/* Success Icon */}
+    <div className="min-h-screen px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-md rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-8 shadow-[var(--shadow-lg)]">
         <div className="text-center mb-6">
-          <CheckCircle2 className="w-16 h-16 text-green-600 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-gray-900">Payment Successful!</h1>
+          <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-[var(--accent-green)]" />
+          <h1 className="text-3xl font-bold text-[var(--text-primary)]">Payment Successful!</h1>
         </div>
 
-        {/* Confirmation Message */}
-        <div className="bg-green-50 border border-green-200 rounded-lg p-6 mb-8 text-center">
-          <p className="text-gray-700 mb-4">
+        <div className="mb-8 rounded-[10px] border border-[rgba(34,197,94,0.35)] bg-[rgba(34,197,94,0.1)] p-6 text-center">
+          <p className="mb-4 text-[var(--text-secondary)]">
             Your Premium subscription is now active. Welcome to unlimited learning!
           </p>
-          <p className="text-sm text-green-700 font-semibold">
+          <p className="text-sm font-semibold text-[var(--accent-green)]">
             Subscription ID: {subscriptionId}
           </p>
         </div>
 
         <div className="mb-8">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">What&apos;s Next?</h3>
-          <ul className="space-y-3 text-sm text-gray-700">
+          <h3 className="mb-4 text-lg font-semibold text-[var(--text-primary)]">What&apos;s Next?</h3>
+          <ul className="space-y-3 text-sm text-[var(--text-secondary)]">
             <li className="flex items-start">
-              <span className="text-green-600 font-bold mr-3">✓</span>
+              <span className="mr-3 font-bold text-[var(--accent-green)]">✓</span>
               <span>Unlimited chat messages - Ask anything anytime</span>
             </li>
             <li className="flex items-start">
-              <span className="text-green-600 font-bold mr-3">✓</span>
+              <span className="mr-3 font-bold text-[var(--accent-green)]">✓</span>
               <span>Unlimited document uploads - Upload all PDFs you need</span>
             </li>
             <li className="flex items-start">
-              <span className="text-green-600 font-bold mr-3">✓</span>
+              <span className="mr-3 font-bold text-[var(--accent-green)]">✓</span>
               <span>Advanced analytics - Track your progress in detail</span>
             </li>
             <li className="flex items-start">
-              <span className="text-green-600 font-bold mr-3">✓</span>
+              <span className="mr-3 font-bold text-[var(--accent-green)]">✓</span>
               <span>Priority support - Get help within 24 hours</span>
             </li>
           </ul>
         </div>
 
-        {/* Buttons */}
         <div className="space-y-3">
           <Link href="/" className="w-full block">
-            <button className="w-full py-3 px-4 rounded-lg font-semibold bg-green-600 text-white hover:bg-green-700 transition-colors">
+            <button className="w-full rounded-[6px] bg-[var(--accent-blue)] px-4 py-3 font-semibold text-white transition-colors hover:brightness-110">
               Go to Dashboard
             </button>
           </Link>
 
           <Link href="/dashboard" className="w-full block">
-            <button className="w-full py-3 px-4 rounded-lg font-semibold bg-gray-100 text-gray-900 hover:bg-gray-200 transition-colors">
+            <button className="w-full rounded-[6px] border border-[var(--border-subtle)] px-4 py-3 font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]">
               View Analytics
             </button>
           </Link>
         </div>
 
-        {/* Email Confirmation */}
-        <p className="text-xs text-gray-500 text-center mt-8">
+        <p className="mt-8 text-center text-xs text-[var(--text-tertiary)]">
           A confirmation email has been sent to your registered email address.
         </p>
 
-        {/* Unsubscribe Info */}
-        <p className="text-xs text-gray-500 text-center mt-4">
+        <p className="mt-4 text-center text-xs text-[var(--text-tertiary)]">
           Need to cancel? You can anytime from your account settings. No questions asked.
         </p>
       </div>
@@ -108,10 +103,10 @@ export default function SubscribeSuccessPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 flex items-center justify-center px-4">
+        <div className="flex min-h-screen items-center justify-center px-4">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
-            <p className="text-gray-600">Processing your subscription...</p>
+            <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2 border-[var(--accent-green)]"></div>
+            <p className="text-[var(--text-secondary)]">Processing your subscription...</p>
           </div>
         </div>
       }

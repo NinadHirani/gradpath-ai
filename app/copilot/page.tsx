@@ -270,18 +270,18 @@ export default function CopilotPage() {
       {/* Project Modal */}
       {(isGeneratingProject || activeProject) && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-card border shadow-2xl max-w-2xl w-full rounded-2xl p-8 relative animate-in zoom-in duration-300">
+          <div className="relative w-full max-w-2xl animate-in rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-8 shadow-2xl zoom-in duration-300">
             <button
               onClick={() => { setActiveProject(null); setIsGeneratingProject(false); }}
-              className="absolute top-4 right-4 text-muted-foreground hover:text-foreground p-2"
-            >✕</button>
+              className="absolute right-4 top-4 p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            >Close</button>
 
             {isGeneratingProject ? (
               <div className="py-12 flex flex-col items-center">
-                <div className="animate-spin w-12 h-12 border-4 border-primary border-t-transparent rounded-full mb-6"></div>
-                <h3 className="text-xl font-bold">Designing Your Project...</h3>
-                <p className="text-muted-foreground text-center mt-2">
-                  We're mapping theoretical concepts to a hands-on technical challenge.
+                <div className="mb-6 h-12 w-12 animate-spin rounded-full border-4 border-[var(--accent-blue)] border-t-transparent"></div>
+                <h3 className="text-xl font-bold text-[var(--text-primary)]">Designing Your Project...</h3>
+                <p className="mt-2 text-center text-[var(--text-secondary)]">
+                  We&apos;re mapping theoretical concepts to a hands-on technical challenge.
                 </p>
               </div>
             ) : (
@@ -291,32 +291,32 @@ export default function CopilotPage() {
                   <div>
                     <h2 className="text-2xl font-bold">{activeProject.title}</h2>
                     <div className="flex gap-2 mt-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary px-2 py-0.5 rounded">
+                      <span className="rounded bg-[rgba(16,163,249,0.14)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--accent-blue)]">
                         {activeProject.difficulty}
                       </span>
-                      <span className="text-[10px] font-bold uppercase tracking-wider bg-muted text-muted-foreground px-2 py-0.5 rounded">
+                      <span className="rounded bg-[var(--bg-tertiary)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                         {activeProject.estimatedHours} Hours
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <p className="text-muted-foreground leading-relaxed">
+                <p className="leading-relaxed text-[var(--text-secondary)]">
                   {activeProject.description}
                 </p>
 
                 <div className="grid grid-cols-2 gap-6">
                   <div>
-                    <h4 className="font-bold text-sm mb-3 uppercase tracking-wider text-primary">Tech Stack</h4>
+                    <h4 className="mb-3 text-sm font-bold uppercase tracking-wider text-[var(--accent-blue)]">Tech Stack</h4>
                     <div className="flex flex-wrap gap-1.5">
                       {activeProject.techStack.map((s: string) => (
-                        <span key={s} className="text-xs bg-muted px-2 py-1 rounded border">{s}</span>
+                        <span key={s} className="rounded border border-[var(--border-subtle)] bg-[var(--bg-tertiary)] px-2 py-1 text-xs text-[var(--text-secondary)]">{s}</span>
                       ))}
                     </div>
                   </div>
                   <div>
-                    <h4 className="font-bold text-sm mb-3 uppercase tracking-wider text-primary">Key Learning</h4>
-                    <ul className="text-xs space-y-1 text-muted-foreground">
+                    <h4 className="mb-3 text-sm font-bold uppercase tracking-wider text-[var(--accent-blue)]">Key Learning</h4>
+                    <ul className="space-y-1 text-xs text-[var(--text-secondary)]">
                       {activeProject.learningObjectives.map((o: string) => (
                         <li key={o}>• {o}</li>
                       ))}
@@ -324,15 +324,15 @@ export default function CopilotPage() {
                   </div>
                 </div>
 
-                <div className="pt-4 border-t">
-                  <h4 className="font-bold text-sm mb-4 uppercase tracking-wider text-primary">Implementation Steps</h4>
+                <div className="border-t border-[var(--border-subtle)] pt-4">
+                  <h4 className="mb-4 text-sm font-bold uppercase tracking-wider text-[var(--accent-blue)]">Implementation Steps</h4>
                   <div className="space-y-3">
                     {activeProject.steps.map((step: string, i: number) => (
                       <div key={i} className="flex gap-3 items-start">
-                        <span className="flex-shrink-0 w-5 h-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-[10px] font-bold mt-0.5">
+                        <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[var(--accent-blue)] text-[10px] font-bold text-white">
                           {i + 1}
                         </span>
-                        <p className="text-sm">{step}</p>
+                        <p className="text-sm text-[var(--text-secondary)]">{step}</p>
                       </div>
                     ))}
                   </div>

@@ -27,13 +27,12 @@ export function CreditPaywall({
   const featureName = featureNames[featureType] || 'features';
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl p-8 max-w-md w-full mx-4 animate-in fade-in zoom-in-95">
-        {/* Header */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+      <div className="mx-4 w-full max-w-md animate-in fade-in zoom-in-95 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-8 shadow-xl">
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 mb-4">
+          <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-[10px] bg-[rgba(16,163,249,0.14)]">
             <svg
-              className="w-6 h-6 text-blue-600"
+              className="h-6 w-6 text-[var(--accent-blue)]"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -46,51 +45,47 @@ export function CreditPaywall({
               />
             </svg>
           </div>
-          <h2 className="text-2xl font-bold text-gray-900">Daily Limit Reached</h2>
+          <h2 className="text-2xl font-bold text-[var(--text-primary)]">Daily Limit Reached</h2>
         </div>
 
-        {/* Message */}
-        <p className="text-gray-600 text-center mb-8 leading-relaxed">
+        <p className="mb-8 text-center leading-relaxed text-[var(--text-secondary)]">
           {reason ||
             `You've used your daily limit of ${featureName}. Upgrade to Premium for unlimited access.`}
         </p>
 
-        {/* Free Tier Features */}
-        <div className="bg-gray-50 rounded-lg p-4 mb-8">
-          <p className="text-sm font-semibold text-gray-700 mb-3">Your Free Tier Limits:</p>
-          <ul className="space-y-2 text-sm text-gray-600">
+        <div className="mb-8 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-4">
+          <p className="mb-3 text-sm font-semibold text-[var(--text-primary)]">Your Free Tier Limits:</p>
+          <ul className="space-y-2 text-sm text-[var(--text-secondary)]">
             <li className="flex items-center">
-              <span className="text-blue-600 mr-2">•</span>
+              <span className="mr-2 text-[var(--accent-blue)]">•</span>
               5 chat messages/day
             </li>
             <li className="flex items-center">
-              <span className="text-blue-600 mr-2">•</span>
+              <span className="mr-2 text-[var(--accent-blue)]">•</span>
               2 document uploads/day
             </li>
             <li className="flex items-center">
-              <span className="text-blue-600 mr-2">•</span>
+              <span className="mr-2 text-[var(--accent-blue)]">•</span>
               1 roadmap/day
             </li>
           </ul>
         </div>
 
-        {/* Buttons */}
         <div className="space-y-3">
           <Link href="/pricing" className="block">
-            <button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition-colors duration-200">
-              Upgrade to Premium ✨
+            <button className="w-full rounded-[6px] bg-[var(--accent-blue)] py-3 font-semibold text-white transition-colors duration-200 hover:brightness-110">
+              Upgrade to Premium
             </button>
           </Link>
           <button
             onClick={onClose}
-            className="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-3 rounded-lg transition-colors duration-200"
+            className="w-full rounded-[6px] border border-[var(--border-subtle)] py-3 font-semibold text-[var(--text-secondary)] transition-colors duration-200 hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]"
           >
             Maybe Later
           </button>
         </div>
 
-        {/* Footer */}
-        <p className="text-xs text-gray-500 text-center mt-6">
+        <p className="mt-6 text-center text-xs text-[var(--text-tertiary)]">
           Premium: <span className="font-semibold">₹99/month</span> for unlimited everything
         </p>
       </div>

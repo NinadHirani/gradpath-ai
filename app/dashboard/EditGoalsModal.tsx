@@ -78,31 +78,29 @@ export function EditGoalsModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-xl p-8 max-w-md w-full mx-4">
-        <h2 className="text-2xl font-bold text-slate-900 mb-6">Set Learning Goals</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+      <div className="mx-4 w-full max-w-md rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-8 shadow-xl">
+        <h2 className="mb-6 text-2xl font-bold text-[var(--text-primary)]">Set Learning Goals</h2>
 
-        {/* Exam Date */}
         <div className="mb-6">
-          <label className="block text-sm font-medium text-slate-700 mb-2">
+          <label className="mb-2 block text-sm font-medium text-[var(--text-secondary)]">
             Exam Date
           </label>
           <input
             type="date"
             value={examDate}
             onChange={(e) => setExamDate(e.target.value)}
-            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-input)] px-4 py-2 text-[var(--text-primary)] outline-none transition focus:border-[var(--accent-blue)] focus:shadow-[0_0_0_3px_rgba(16,163,249,0.12)]"
           />
           {examDate && (
-            <p className="text-xs text-slate-500 mt-1">
-              📅 {Math.max(0, Math.ceil((new Date(examDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)))} days away
+            <p className="mt-1 text-xs text-[var(--text-tertiary)]">
+              {Math.max(0, Math.ceil((new Date(examDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)))} days away
             </p>
           )}
         </div>
 
-        {/* Study Hours Per Day */}
         <div className="mb-6">
-          <label className="block text-sm font-medium text-slate-700 mb-2">
+          <label className="mb-2 block text-sm font-medium text-[var(--text-secondary)]">
             Target Study Hours Per Day
           </label>
           <div className="flex items-center gap-4">
@@ -113,45 +111,42 @@ export function EditGoalsModal({
               step="0.5"
               value={studyHours}
               onChange={(e) => setStudyHours(e.target.value)}
-              className="flex-1 px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="flex-1 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-input)] px-4 py-2 text-[var(--text-primary)] outline-none transition focus:border-[var(--accent-blue)] focus:shadow-[0_0_0_3px_rgba(16,163,249,0.12)]"
             />
-            <span className="text-slate-600 font-medium">hours</span>
+            <span className="font-medium text-[var(--text-secondary)]">hours</span>
           </div>
-          <div className="mt-2 p-3 bg-blue-50 rounded-lg">
-            <p className="text-xs text-slate-600">
-              💡 At {studyHours} hours/day for ~30 days,
-              you'll cover approximately <span className="font-semibold">{Math.floor(parseFloat(studyHours) * 30 * 0.5)}</span> topics
+          <div className="mt-2 rounded-[10px] border border-[rgba(16,163,249,0.28)] bg-[rgba(16,163,249,0.1)] p-3">
+            <p className="text-xs text-[var(--text-secondary)]">
+              At {studyHours} hours/day for ~30 days,
+              you&apos;ll cover approximately <span className="font-semibold">{Math.floor(parseFloat(studyHours) * 30 * 0.5)}</span> topics
             </p>
           </div>
         </div>
 
-        {/* Learning Velocity Info */}
-        <div className="mb-6 p-4 bg-indigo-50 border border-indigo-200 rounded-lg">
-          <p className="text-xs text-slate-600">
-            <span className="font-semibold">💡 Tip:</span> We'll use this to recommend topics personalized to your pace.
+        <div className="mb-6 rounded-[10px] border border-[rgba(168,85,247,0.3)] bg-[rgba(168,85,247,0.12)] p-4">
+          <p className="text-xs text-[var(--text-secondary)]">
+            <span className="font-semibold">Tip:</span> We&apos;ll use this to recommend topics personalized to your pace.
           </p>
         </div>
 
-        {/* Error message */}
         {error && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-            <p className="text-xs text-red-600">{error}</p>
+          <div className="mb-4 rounded-[10px] border border-[rgba(239,68,68,0.35)] bg-[rgba(239,68,68,0.1)] p-3">
+            <p className="text-xs text-[var(--accent-red)]">{error}</p>
           </div>
         )}
 
-        {/* Action Buttons */}
         <div className="flex gap-3">
           <button
             onClick={onClose}
             disabled={saving}
-            className="flex-1 px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg font-medium transition disabled:opacity-50"
+            className="flex-1 rounded-[6px] border border-[var(--border-subtle)] px-4 py-2 font-medium text-[var(--text-secondary)] transition hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)] disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white rounded-lg font-medium transition"
+            className="flex-1 rounded-[6px] bg-[var(--accent-blue)] px-4 py-2 font-medium text-white transition hover:brightness-110 disabled:bg-[var(--bg-tertiary)] disabled:text-[var(--text-tertiary)]"
           >
             {saving ? "Saving..." : "Save Goals"}
           </button>

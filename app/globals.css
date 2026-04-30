@@ -155,6 +155,17 @@
 
 @import "tailwindcss";
 
+@theme {
+  --color-background: var(--bg-primary);
+  --color-foreground: var(--text-primary);
+  --color-card: var(--bg-secondary);
+  --color-muted: var(--bg-tertiary);
+  --color-muted-foreground: var(--text-secondary);
+  --color-primary: var(--accent-blue);
+  --color-primary-foreground: #ffffff;
+  --color-border: var(--border-subtle);
+}
+
 :root {
   --bg-primary: #0a0a0a;
   --bg-secondary: #171717;
@@ -3968,5 +3979,98 @@ body::before {
 
   .pricing-title {
     font-size: 2rem;
+  }
+}
+
+/* ============================================
+   TAILWIND LAYER UTILITIES - Manus Design System
+   ============================================ */
+
+@layer utilities {
+  /* Card Utilities */
+  .card-base {
+    @apply rounded-md border border-border-subtle bg-bg-secondary p-6 transition-all duration-300;
+  }
+
+  .card-base-hover {
+    @apply card-base hover:border-border-default hover:shadow-glow-blue hover:translate-y-[-2px];
+  }
+
+  .card-elevated {
+    @apply rounded-md border border-border-subtle bg-bg-elevated p-6 transition-all duration-300;
+  }
+
+  /* Button Utilities */
+  .btn-base {
+    @apply inline-flex items-center justify-center gap-2 rounded-sm font-medium transition-all duration-200;
+  }
+
+  .btn-primary {
+    @apply btn-base bg-accent-blue text-white px-4 py-2 hover:brightness-110 active:scale-95;
+  }
+
+  .btn-secondary {
+    @apply btn-base bg-transparent border border-border-subtle text-text-secondary px-4 py-2 hover:bg-bg-tertiary hover:border-border-default hover:text-text-primary;
+  }
+
+  .btn-ghost {
+    @apply btn-base bg-transparent border-0 text-text-secondary px-4 py-2 hover:bg-bg-tertiary hover:text-text-primary;
+  }
+
+  .btn-gradient {
+    @apply btn-base bg-gradient-primary text-white px-4 py-2 shadow-glow-blue hover:shadow-[0_0_24px_rgba(16,163,249,0.4)] hover:scale-105 active:scale-95;
+  }
+
+  /* Input Utilities */
+  .input-base {
+    @apply w-full rounded-sm border border-border-subtle bg-bg-input px-3 py-2 text-text-primary font-medium outline-none transition-all duration-200;
+  }
+
+  .input-base:focus {
+    @apply border-accent-blue shadow-[0_0_0_3px_rgba(16,163,249,0.12)];
+  }
+
+  .input-base::placeholder {
+    @apply text-text-tertiary;
+  }
+
+  /* Modal Overlay */
+  .modal-overlay {
+    @apply fixed inset-0 bg-black/50 backdrop-blur-sm;
+  }
+
+  .modal-content {
+    @apply rounded-lg border border-border-subtle bg-bg-elevated p-6 shadow-lg;
+  }
+
+  /* Badge Utilities */
+  .badge-base {
+    @apply inline-block px-2 py-1 text-xs font-medium rounded-full;
+  }
+
+  .badge-blue {
+    @apply badge-base bg-accent-blue-dim text-accent-blue border border-accent-blue/30;
+  }
+
+  .badge-purple {
+    @apply badge-base bg-accent-purple-dim text-accent-purple border border-accent-purple/30;
+  }
+
+  .badge-green {
+    @apply badge-base bg-accent-green-dim text-accent-green border border-accent-green/30;
+  }
+
+  .badge-amber {
+    @apply badge-base bg-amber/10 text-accent-amber border border-accent-amber/30;
+  }
+
+  /* Link Utilities */
+  .link-base {
+    @apply text-accent-blue hover:text-accent-blue/80 transition-colors duration-200;
+  }
+
+  /* Section Container */
+  .section-container {
+    @apply w-full max-w-container mx-auto px-6;
   }
 }

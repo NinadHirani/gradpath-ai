@@ -138,8 +138,7 @@ export default function Home() {
           <div className="onboarding-banner-actions">
             <button
               onClick={() => router.push("/onboarding")}
-              className="btn-premium"
-              style={{ padding: "0.5rem 1rem", fontSize: "0.85rem" }}
+              className="btn-premium px-4 py-2 text-sm"
             >
               Start Setup
             </button>
@@ -188,8 +187,7 @@ export default function Home() {
             )}
           </span>
           <button
-            className="toggle-upload-btn btn-premium"
-            style={{ padding: '0.5rem 1rem', fontSize: '0.8rem' }}
+            className="toggle-upload-btn btn-premium px-4 py-2 text-xs"
             onClick={() => setShowUpload(!showUpload)}
           >
             {showUpload ? "Hide" : "Upload Files"}
@@ -203,29 +201,29 @@ export default function Home() {
 
       {activeStudyType && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-background max-w-4xl w-full max-h-[90vh] overflow-y-auto rounded-xl shadow-2xl relative p-6 border">
-            <button onClick={closeStudyModal} className="absolute top-4 right-4 text-muted-foreground hover:text-foreground">✕</button>
+          <div className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 shadow-2xl">
+            <button onClick={closeStudyModal} className="absolute right-4 top-4 text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Close</button>
 
             {isGeneratingStudy ? (
               <div className="py-20 flex flex-col items-center justify-center">
-                <div className="animate-spin w-12 h-12 border-4 border-primary border-t-transparent rounded-full mb-4"></div>
-                <p className="text-lg font-medium">Generating your {activeStudyType}...</p>
-                <p className="text-sm text-muted-foreground text-center mt-2 max-w-md">
+                <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-[var(--accent-blue)] border-t-transparent"></div>
+                <p className="text-lg font-medium text-[var(--text-primary)]">Generating your {activeStudyType}...</p>
+                <p className="mt-2 max-w-md text-center text-sm text-[var(--text-secondary)]">
                   Our AI is reading through the document and finding the best material to test your knowledge.
                 </p>
               </div>
             ) : studyData ? (
               <>
                 <div className="mb-4">
-                  <h2 className="text-2xl font-bold capitalize">{activeStudyType} Session</h2>
-                  <p className="text-sm text-muted-foreground">Test your knowledge on the document material.</p>
+                  <h2 className="text-2xl font-bold capitalize text-[var(--text-primary)]">{activeStudyType} Session</h2>
+                  <p className="text-sm text-[var(--text-secondary)]">Test your knowledge on the document material.</p>
                 </div>
                 {activeStudyType === 'quiz' && <QuizModule quizData={studyData} onClose={closeStudyModal} />}
                 {activeStudyType === 'flashcards' && <FlashcardModule flashcards={studyData} onClose={closeStudyModal} />}
               </>
             ) : (
               <div className="py-20 text-center">
-                <p className="text-red-500 mb-4">Failed to generate {activeStudyType}. Please try again.</p>
+                <p className="mb-4 text-[var(--accent-red)]">Failed to generate {activeStudyType}. Please try again.</p>
                 <button onClick={closeStudyModal} className="btn-premium">Close</button>
               </div>
             )}

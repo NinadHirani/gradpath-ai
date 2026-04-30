@@ -91,74 +91,69 @@ function CheckoutContent() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md mx-auto bg-white rounded-xl shadow-lg p-8">
-        {/* Header */}
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Checkout</h1>
-        <p className="text-gray-600 mb-8">Complete your Premium subscription</p>
+    <div className="min-h-screen px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-md rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-8 shadow-[var(--shadow-lg)]">
+        <h1 className="mb-2 text-3xl font-bold text-[var(--text-primary)]">Checkout</h1>
+        <p className="mb-8 text-[var(--text-secondary)]">Complete your Premium subscription</p>
 
-        {/* Plan Details */}
-        <div className="bg-blue-50 rounded-lg p-6 mb-8 border border-blue-200">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Order Summary</h2>
+        <div className="mb-8 rounded-[10px] border border-[rgba(16,163,249,0.28)] bg-[rgba(16,163,249,0.1)] p-6">
+          <h2 className="mb-4 text-lg font-semibold text-[var(--text-primary)]">Order Summary</h2>
           <div className="flex justify-between items-center mb-4">
-            <span className="text-gray-700">Plan:</span>
-            <span className="font-semibold text-gray-900">
+            <span className="text-[var(--text-secondary)]">Plan:</span>
+            <span className="font-semibold text-[var(--text-primary)]">
               {planNames[planId]}
             </span>
           </div>
 
-          <div className="border-t border-blue-200 pt-4">
+          <div className="border-t border-[var(--border-subtle)] pt-4">
             <div className="flex justify-between items-center">
-              <span className="text-gray-700">Total:</span>
-              <span className="text-2xl font-bold text-blue-600">
+              <span className="text-[var(--text-secondary)]">Total:</span>
+              <span className="text-2xl font-bold text-[var(--accent-blue)]">
                 ₹{planId === 'premium_monthly' ? '99' : '999'}
               </span>
             </div>
           </div>
 
-          <p className="text-xs text-gray-500 mt-4 text-center">
+          <p className="mt-4 text-center text-xs text-[var(--text-tertiary)]">
             {planId === 'premium_annual' && '15% discount applied for annual billing'}
           </p>
         </div>
 
-        {/* Features */}
         <div className="mb-8">
-          <h3 className="text-sm font-semibold text-gray-900 mb-3">What you get:</h3>
-          <ul className="space-y-2 text-sm text-gray-700">
+          <h3 className="mb-3 text-sm font-semibold text-[var(--text-primary)]">What you get:</h3>
+          <ul className="space-y-2 text-sm text-[var(--text-secondary)]">
             <li className="flex items-center">
-              <span className="text-green-500 mr-2">✓</span>
+              <span className="mr-2 text-[var(--accent-green)]">✓</span>
               Unlimited chat messages
             </li>
             <li className="flex items-center">
-              <span className="text-green-500 mr-2">✓</span>
+              <span className="mr-2 text-[var(--accent-green)]">✓</span>
               Unlimited document uploads
             </li>
             <li className="flex items-center">
-              <span className="text-green-500 mr-2">✓</span>
+              <span className="mr-2 text-[var(--accent-green)]">✓</span>
               Advanced analytics
             </li>
             <li className="flex items-center">
-              <span className="text-green-500 mr-2">✓</span>
+              <span className="mr-2 text-[var(--accent-green)]">✓</span>
               24-hour priority support
             </li>
           </ul>
         </div>
 
-        {/* Error Message */}
         {error && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-            <p className="text-red-800 text-sm">{error}</p>
+          <div className="mb-6 rounded-[10px] border border-[rgba(239,68,68,0.35)] bg-[rgba(239,68,68,0.1)] p-4">
+            <p className="text-sm text-[var(--accent-red)]">{error}</p>
           </div>
         )}
 
-        {/* Checkout Button */}
         <button
           onClick={handleCheckout}
           disabled={loading || !razorpayReady}
-          className={`w-full py-3 px-4 rounded-lg font-semibold transition-colors mb-4 ${
+          className={`mb-4 w-full rounded-[6px] px-4 py-3 font-semibold transition-colors ${
             loading || !razorpayReady
-              ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-              : 'bg-blue-600 text-white hover:bg-blue-700'
+              ? 'cursor-not-allowed bg-[var(--bg-tertiary)] text-[var(--text-tertiary)]'
+              : 'bg-[var(--accent-blue)] text-white hover:brightness-110'
           }`}
         >
           {loading ? 'Processing...' : 'Continue to Payment'}
@@ -166,19 +161,17 @@ function CheckoutContent() {
 
         <button
           onClick={() => router.back()}
-          className="w-full py-3 px-4 rounded-lg font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors"
+          className="w-full rounded-[6px] border border-[var(--border-subtle)] px-4 py-3 font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]"
         >
           Cancel
         </button>
 
-        {/* Security Notice */}
-        <p className="text-xs text-gray-500 text-center mt-6">
-          🔒 Your payment is secured by Razorpay. We never store your card details.
+        <p className="mt-6 text-center text-xs text-[var(--text-tertiary)]">
+          Your payment is secured by Razorpay. We never store your card details.
         </p>
 
-        {/* Back to Pricing */}
         <div className="text-center mt-6">
-          <Link href="/pricing" className="text-blue-600 hover:text-blue-700 text-sm font-medium">
+          <Link href="/pricing" className="text-sm font-medium text-[var(--accent-blue)] hover:brightness-110">
             Back to pricing
           </Link>
         </div>

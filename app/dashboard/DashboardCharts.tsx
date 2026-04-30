@@ -48,10 +48,10 @@ const SUBJECT_EMOJI: Record<string,string> = { Mathematics: "📐", Physics: "�
 
 interface IntensityConfig { bg: string; border: string; text: string; label: string; }
 const INTENSITY: Record<number,IntensityConfig> = {
-  0: { bg: "#F8FAFC", border: "#E2E8F0", text: "#CBD5E1", label: "" },
+  0: { bg: "#1f1f1f", border: "#2a2a2a", text: "#737373", label: "" },
   1: { bg: "#FFFBEB", border: "#FCD34D", text: "#B45309", label: "Low" },
-  2: { bg: "#FFF7ED", border: "#FB923C", text: "#C2410C", label: "Mid" },
-  3: { bg: "#FEF2F2", border: "#F87171", text: "#B91C1C", label: "High" },
+  2: { bg: "rgba(245,158,11,0.12)", border: "#FB923C", text: "#f59e0b", label: "Mid" },
+  3: { bg: "rgba(239,68,68,0.12)", border: "#ef4444", text: "#ef4444", label: "High" },
 };
 
 // ── Stat card icon components (inline SVGs — no lucide dep needed in preview) ─
@@ -78,10 +78,10 @@ interface ChartTooltipProps { active?: boolean; payload?: any[]; label?: string;
 function ChartTooltip({ active, payload, label }: ChartTooltipProps) {
   if (!active || !payload?.length) return null;
   return (
-    <div style={{ background: "#fff", border: "1px solid #E2E8F0", borderRadius: 10, padding: "10px 14px", boxShadow: "0 4px 16px rgba(0,0,0,0.1)" }}>
-      <p style={{ margin: 0, fontSize: 12, color: "#94A3B8", fontWeight: 600 }}>{label}</p>
-      <p style={{ margin: "4px 0 0", fontSize: 18, fontWeight: 700, color: "#1E293B" }}>
-        {payload[0].value} <span style={{ fontSize: 12, color: "#94A3B8", fontWeight: 400 }}>topics</span>
+    <div style={{ background: "#171717", border: "1px solid #2a2a2a", borderRadius: 10, padding: "10px 14px", boxShadow: "0 4px 16px rgba(0,0,0,0.1)" }}>
+      <p style={{ margin: 0, fontSize: 12, color: "#737373", fontWeight: 600 }}>{label}</p>
+      <p style={{ margin: "4px 0 0", fontSize: 18, fontWeight: 700, color: "#fafafa" }}>
+        {payload[0].value} <span style={{ fontSize: 12, color: "#737373", fontWeight: 400 }}>topics</span>
       </p>
     </div>
   );
@@ -97,11 +97,11 @@ function ArcGauge({ score, color }: ArcGaugeProps) {
   const largeArc = pct > 0.5 ? 1 : 0;
   return (
     <svg viewBox="0 0 200 96" width="100%" style={{ display: "block", maxWidth: 240, margin: "0 auto" }}>
-      <path d={`M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy}`} fill="none" stroke="#EEF2FF" strokeWidth="14" strokeLinecap="round"/>
+      <path d={`M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy}`} fill="none" stroke="rgba(16,163,249,0.12)" strokeWidth="14" strokeLinecap="round"/>
       <path d={`M ${cx-r} ${cy} A ${r} ${r} 0 ${largeArc} 1 ${endX.toFixed(2)} ${endY.toFixed(2)}`} fill="none" stroke={color} strokeWidth="14" strokeLinecap="round"/>
       <circle cx={endX} cy={endY} r="5" fill={color}/>
-      <text x={cx-r-4} y={cy+14} fontSize="9" fill="#CBD5E1" textAnchor="middle">0</text>
-      <text x={cx+r+4} y={cy+14} fontSize="9" fill="#CBD5E1" textAnchor="middle">100</text>
+      <text x={cx-r-4} y={cy+14} fontSize="9" fill="#737373" textAnchor="middle">0</text>
+      <text x={cx+r+4} y={cy+14} fontSize="9" fill="#737373" textAnchor="middle">100</text>
     </svg>
   );
 }
@@ -111,9 +111,9 @@ const card = (visible: boolean, delay: number, extra: React.CSSProperties = {}):
   opacity:    visible ? 1 : 0,
   transform:  visible ? "translateY(0)" : "translateY(14px)",
   transition: `opacity 0.45s ease ${delay}s, transform 0.45s ease ${delay}s`,
-  background: "#fff",
+  background: "#171717",
   borderRadius: 16,
-  border:     "1px solid #E2E8F0",
+  border:     "1px solid #2a2a2a",
   padding:    "22px 20px",
   boxShadow:  "0 1px 6px rgba(0,0,0,.04)",
   ...extra,
@@ -188,8 +188,8 @@ export default function DashboardPreview({
     setTimeout(() => requestAnimationFrame(animate), 300);
   }, [resolvedRetentionScore]);
 
-  const gaugeColor = resolvedRetentionScore >= 80 ? "#22C55E" : resolvedRetentionScore >= 50 ? "#F59E0B" : "#EF4444";
-  const gaugeBg    = resolvedRetentionScore >= 80 ? "#F0FDF4" : resolvedRetentionScore >= 50 ? "#FFFBEB" : "#FEF2F2";
+  const gaugeColor = resolvedRetentionScore >= 80 ? "#22c55e" : resolvedRetentionScore >= 50 ? "#F59E0B" : "#EF4444";
+  const gaugeBg    = resolvedRetentionScore >= 80 ? "rgba(34,197,94,0.12)" : resolvedRetentionScore >= 50 ? "#FFFBEB" : "rgba(239,68,68,0.12)";
   const gaugeLabel = resolvedRetentionScore >= 80 ? "Excellent" : resolvedRetentionScore >= 50 ? "Good" : "Needs Work";
 
   const subjects = [...new Set(resolvedHeatmapData.map(d => d.subject))].sort();
@@ -198,14 +198,14 @@ export default function DashboardPreview({
 
   const statCards = [
     {
-      Icon: IconBookOpen, iconColor: "#6366F1", iconBg: "#EEF2FF",
-      eyebrow: "All time",       eyebrowColor: "#94A3B8",
-      label: "Topics Mastered",  value: String(resolvedTopicsMastered), valueColor: "#0F172A",
-      badge: `++${resolvedTopicsDelta}`, badgeColor: "#16A34A", badgeBg: "#F0FDF4", badgeBorder: "#BBF7D0",
+      Icon: IconBookOpen, iconColor: "#10a3f9", iconBg: "rgba(16,163,249,0.12)",
+      eyebrow: "All time",       eyebrowColor: "#737373",
+      label: "Topics Mastered",  value: String(resolvedTopicsMastered), valueColor: "#fafafa",
+      badge: `++${resolvedTopicsDelta}`, badgeColor: "#22c55e", badgeBg: "rgba(34,197,94,0.12)", badgeBorder: "rgba(34,197,94,0.35)",
     },
     {
-      Icon: IconBrain, iconColor: "#22C55E", iconBg: "#F0FDF4",
-      eyebrow: "Current",              eyebrowColor: "#94A3B8",
+      Icon: IconBrain, iconColor: "#22c55e", iconBg: "rgba(34,197,94,0.12)",
+      eyebrow: "Current",              eyebrowColor: "#737373",
       label: "Knowledge Retention",    value: `${resolvedRetentionScore}%`, valueColor: gaugeColor,
       badge: "Health",  badgeColor: "#0369A1", badgeBg: "#F0F9FF", badgeBorder: "#BAE6FD",
     },
@@ -213,19 +213,19 @@ export default function DashboardPreview({
       Icon: IconActivity, iconColor: "#3B82F6", iconBg: "#EFF6FF",
       eyebrow: resolvedVelocityTrend,  eyebrowColor: "#3B82F6",
       label: "Learning Velocity",     value: `+${resolvedVelocityPct}%`, valueColor: "#3B82F6",
-      badge: "vs Last Week", badgeColor: "#7C3AED", badgeBg: "#F5F3FF", badgeBorder: "#DDD6FE",
+      badge: "vs Last Week", badgeColor: "#a855f7", badgeBg: "rgba(168,85,247,0.12)", badgeBorder: "rgba(168,85,247,0.3)",
     },
   ];
 
   return (
-    <div style={{ fontFamily: "'Plus Jakarta Sans','Segoe UI',sans-serif", background: "#F1F5F9", minHeight: "100vh", padding: "32px 24px" }}>
+    <div style={{ fontFamily: "'Plus Jakarta Sans','Segoe UI',sans-serif", background: "#0a0a0a", minHeight: "100vh", padding: "32px 24px" }}>
       {isLoading && (
-        <div style={{ maxWidth: 960, margin: "0 auto 16px", background: "#fff", border: "1px solid #E2E8F0", borderRadius: 12, padding: "12px 16px", color: "#475569" }}>
+        <div style={{ maxWidth: 960, margin: "0 auto 16px", background: "#171717", border: "1px solid #2a2a2a", borderRadius: 12, padding: "12px 16px", color: "#a3a3a3" }}>
           Loading dashboard analytics...
         </div>
       )}
       {errorMessage && (
-        <div style={{ maxWidth: 960, margin: "0 auto 16px", background: "#FEF2F2", border: "1px solid #FCA5A5", borderRadius: 12, padding: "12px 16px", color: "#B91C1C" }}>
+        <div style={{ maxWidth: 960, margin: "0 auto 16px", background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.35)", borderRadius: 12, padding: "12px 16px", color: "#ef4444" }}>
           {errorMessage}
         </div>
       )}
@@ -241,12 +241,12 @@ export default function DashboardPreview({
         {/* Header */}
         <div style={{ opacity: visible?1:0, transform: visible?"none":"translateY(-8px)", transition: "all 0.4s ease", marginBottom: 28 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{ width: 42, height: 42, borderRadius: 12, background: "linear-gradient(135deg,#6366F1,#4F46E5)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 12px rgba(99,102,241,.3)", flexShrink: 0 }}>
-              <IconActivity color="#fff" />
+            <div style={{ width: 42, height: 42, borderRadius: 12, background: "linear-gradient(135deg,#10a3f9,#10a3f9)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 12px rgba(99,102,241,.3)", flexShrink: 0 }}>
+              <IconActivity color="#171717" />
             </div>
             <div>
-              <h1 style={{ fontSize: 22, fontWeight: 800, color: "#0F172A", letterSpacing: "-0.02em" }}>Study Analytics Dashboard</h1>
-              <p style={{ fontSize: 13, color: "#64748B", marginTop: 2 }}>Track your learning velocity, memory retention, and knowledge gaps.</p>
+              <h1 style={{ fontSize: 22, fontWeight: 800, color: "#fafafa", letterSpacing: "-0.02em" }}>Study Analytics Dashboard</h1>
+              <p style={{ fontSize: 13, color: "#a3a3a3", marginTop: 2 }}>Track your learning velocity, memory retention, and knowledge gaps.</p>
             </div>
           </div>
         </div>
@@ -264,7 +264,7 @@ export default function DashboardPreview({
                 </span>
               </div>
               <div>
-                <p style={{ fontSize: 11, fontWeight: 600, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: 8 }}>
+                <p style={{ fontSize: 11, fontWeight: 600, color: "#737373", textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: 8 }}>
                   {s.label}
                 </p>
                 <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 8 }}>
@@ -287,10 +287,10 @@ export default function DashboardPreview({
           <div style={card(visible, 0.2)}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 18 }}>
               <div>
-                <h2 style={{ fontSize: 15, fontWeight: 700, color: "#0F172A" }}>Learning Velocity</h2>
-                <p style={{ fontSize: 12, color: "#94A3B8", marginTop: 3 }}>Topics mastered per week</p>
+                <h2 style={{ fontSize: 15, fontWeight: 700, color: "#fafafa" }}>Learning Velocity</h2>
+                <p style={{ fontSize: 12, color: "#737373", marginTop: 3 }}>Topics mastered per week</p>
               </div>
-              <span style={{ fontSize: 11, fontWeight: 600, color: "#6366F1", background: "#EEF2FF", padding: "3px 10px", borderRadius: 20, border: "1px solid #C7D2FE", flexShrink: 0 }}>
+              <span style={{ fontSize: 11, fontWeight: 600, color: "#10a3f9", background: "rgba(16,163,249,0.12)", padding: "3px 10px", borderRadius: 20, border: "1px solid rgba(16,163,249,0.3)", flexShrink: 0 }}>
                 Weekly Trend
               </span>
             </div>
@@ -299,16 +299,16 @@ export default function DashboardPreview({
                 <LineChart data={resolvedWeeklyData} margin={{ top: 4, right: 8, left: -22, bottom: 0 }}>
                   <defs>
                     <linearGradient id="velGrad" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0%" stopColor="#6366F1"/><stop offset="100%" stopColor="#8B5CF6"/>
+                      <stop offset="0%" stopColor="#10a3f9"/><stop offset="100%" stopColor="#8B5CF6"/>
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#F1F5F9"/>
-                  <XAxis dataKey="week" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#94A3B8" }} dy={8}/>
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#94A3B8" }}/>
-                  <RechartsTooltip content={<ChartTooltip />} cursor={{ stroke: "#E2E8F0", strokeWidth: 2 }}/>
+                  <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#0a0a0a"/>
+                  <XAxis dataKey="week" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#737373" }} dy={8}/>
+                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#737373" }}/>
+                  <RechartsTooltip content={<ChartTooltip />} cursor={{ stroke: "#2a2a2a", strokeWidth: 2 }}/>
                   <Line type="monotone" dataKey="topicsLearned" stroke="url(#velGrad)" strokeWidth={2.5}
-                    dot={{ r: 4, fill: "#fff", stroke: "#6366F1", strokeWidth: 2.5 }}
-                    activeDot={{ r: 5.5, fill: "#6366F1", stroke: "#EEF2FF", strokeWidth: 3 }}/>
+                    dot={{ r: 4, fill: "#171717", stroke: "#10a3f9", strokeWidth: 2.5 }}
+                    activeDot={{ r: 5.5, fill: "#10a3f9", stroke: "rgba(16,163,249,0.12)", strokeWidth: 3 }}/>
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -318,10 +318,10 @@ export default function DashboardPreview({
           <div style={card(visible, 0.25, { display: "flex", flexDirection: "column" })}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 18 }}>
               <div>
-                <h2 style={{ fontSize: 15, fontWeight: 700, color: "#0F172A" }}>Retention Score</h2>
-                <p style={{ fontSize: 12, color: "#94A3B8", marginTop: 3 }}>Average memory health</p>
+                <h2 style={{ fontSize: 15, fontWeight: 700, color: "#fafafa" }}>Retention Score</h2>
+                <p style={{ fontSize: 12, color: "#737373", marginTop: 3 }}>Average memory health</p>
               </div>
-              <span style={{ fontSize: 11, fontWeight: 600, color: "#64748B", background: "#F8FAFC", padding: "3px 10px", borderRadius: 20, border: "1px solid #E2E8F0", flexShrink: 0 }}>
+              <span style={{ fontSize: 11, fontWeight: 600, color: "#a3a3a3", background: "#1f1f1f", padding: "3px 10px", borderRadius: 20, border: "1px solid #2a2a2a", flexShrink: 0 }}>
                 SM-2 Algorithm
               </span>
             </div>
@@ -331,7 +331,7 @@ export default function DashboardPreview({
                 <div style={{ fontSize: 52, fontWeight: 800, color: gaugeColor, letterSpacing: "-0.04em", lineHeight: 1 }}>
                   {animScore}<span style={{ fontSize: 26, fontWeight: 700 }}>%</span>
                 </div>
-                <p style={{ fontSize: 13, color: "#64748B", marginTop: 8, fontWeight: 500 }}>Average Memory Health</p>
+                <p style={{ fontSize: 13, color: "#a3a3a3", marginTop: 8, fontWeight: 500 }}>Average Memory Health</p>
                 <span style={{ display: "inline-block", marginTop: 10, fontSize: 12, fontWeight: 700, color: gaugeColor, background: gaugeBg, padding: "4px 16px", borderRadius: 20 }}>
                   {gaugeLabel}
                 </span>
@@ -344,11 +344,11 @@ export default function DashboardPreview({
         <div style={card(visible, 0.35)}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 20, flexWrap: "wrap", gap: 12 }}>
             <div>
-              <h2 style={{ fontSize: 15, fontWeight: 700, color: "#0F172A" }}>Weakness Heatmap</h2>
-              <p style={{ fontSize: 12, color: "#94A3B8", marginTop: 3 }}>Identified knowledge gaps based on chat interactions and quizzes.</p>
+              <h2 style={{ fontSize: 15, fontWeight: 700, color: "#fafafa" }}>Weakness Heatmap</h2>
+              <p style={{ fontSize: 12, color: "#737373", marginTop: 3 }}>Identified knowledge gaps based on chat interactions and quizzes.</p>
             </div>
             <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-              {[["#F8FAFC","#E2E8F0","#94A3B8","Good"],["#FFFBEB","#FCD34D","#B45309","Review"],["#FEF2F2","#F87171","#B91C1C","Critical"]].map(([bg,bdr,txt,lbl]) => (
+              {[["#1f1f1f","#2a2a2a","#737373","Good"],["#FFFBEB","#FCD34D","#B45309","Review"],["rgba(239,68,68,0.12)","#ef4444","#ef4444","Critical"]].map(([bg,bdr,txt,lbl]) => (
                 <div key={lbl} style={{ display: "flex", alignItems: "center", gap: 5 }}>
                   <div style={{ width: 12, height: 12, borderRadius: 3, background: bg, border: `1.5px solid ${bdr}` }}/>
                   <span style={{ fontSize: 11, fontWeight: 600, color: txt }}>{lbl}</span>
@@ -363,7 +363,7 @@ export default function DashboardPreview({
               <div style={{ display: "grid", gridTemplateColumns: `160px repeat(${units.length},1fr)`, gap: 8, marginBottom: 8 }}>
                 <div/>
                 {units.map(u => (
-                  <div key={u} style={{ textAlign: "center", fontSize: 11, fontWeight: 700, color: "#94A3B8", textTransform: "uppercase", letterSpacing: "0.07em" }}>{u}</div>
+                  <div key={u} style={{ textAlign: "center", fontSize: 11, fontWeight: 700, color: "#737373", textTransform: "uppercase", letterSpacing: "0.07em" }}>{u}</div>
                 ))}
               </div>
 
@@ -375,10 +375,10 @@ export default function DashboardPreview({
                   transition: `opacity 0.4s ease ${0.4 + si*0.07}s, transform 0.4s ease ${0.4 + si*0.07}s`,
                 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-                    <div style={{ width: 32, height: 32, borderRadius: 8, background: "#F8FAFC", border: "1px solid #E2E8F0", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, flexShrink: 0 }}>
+                    <div style={{ width: 32, height: 32, borderRadius: 8, background: "#1f1f1f", border: "1px solid #2a2a2a", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, flexShrink: 0 }}>
                       {(SUBJECT_EMOJI as Record<string,string>)[subject] ?? "📖"}
                     </div>
-                    <span style={{ fontSize: 13, fontWeight: 600, color: "#334155" }}>{subject}</span>
+                    <span style={{ fontSize: 13, fontWeight: 600, color: "#a3a3a3" }}>{subject}</span>
                   </div>
 
                   {units.map(unit => {
@@ -415,24 +415,24 @@ export default function DashboardPreview({
                           <div style={{
                             position: "absolute", bottom: "calc(100% + 10px)", left: "50%",
                             transform: "translateX(-50%)",
-                            background: "#0F172A", borderRadius: 12, padding: "13px 15px",
+                            background: "#fafafa", borderRadius: 12, padding: "13px 15px",
                             width: 205, zIndex: 99, pointerEvents: "none",
                             boxShadow: "0 12px 40px rgba(0,0,0,.25)",
                             animation: "popIn 0.15s ease",
                           }}>
-                            <p style={{ fontSize: 11, fontWeight: 700, color: "#F1F5F9", paddingBottom: 8, marginBottom: 8, borderBottom: "1px solid rgba(255,255,255,.08)" }}>
+                            <p style={{ fontSize: 11, fontWeight: 700, color: "#0a0a0a", paddingBottom: 8, marginBottom: 8, borderBottom: "1px solid rgba(255,255,255,.08)" }}>
                               Needs Improvement
                             </p>
                             {topics.map((t, i) => (
                               <div key={i} style={{ display: "flex", gap: 7, marginBottom: i < topics.length-1 ? 6 : 0, alignItems: "flex-start" }}>
                                 <span style={{ color: "#818CF8", fontSize: 10, marginTop: 2.5, flexShrink: 0 }}>◆</span>
-                                <span style={{ fontSize: 12, color: "#CBD5E1", lineHeight: 1.45 }}>{t}</span>
+                                <span style={{ fontSize: 12, color: "#737373", lineHeight: 1.45 }}>{t}</span>
                               </div>
                             ))}
-                            <p style={{ fontSize: 10, color: "#475569", marginTop: 10, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,.07)", textAlign: "center", fontStyle: "italic" }}>
+                            <p style={{ fontSize: 10, color: "#a3a3a3", marginTop: 10, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,.07)", textAlign: "center", fontStyle: "italic" }}>
                               Click to review with AI Copilot
                             </p>
-                            <div style={{ position: "absolute", bottom: -5, left: "50%", transform: "translateX(-50%) rotate(45deg)", width: 9, height: 9, background: "#0F172A" }}/>
+                            <div style={{ position: "absolute", bottom: -5, left: "50%", transform: "translateX(-50%) rotate(45deg)", width: 9, height: 9, background: "#fafafa" }}/>
                           </div>
                         )}
                       </div>

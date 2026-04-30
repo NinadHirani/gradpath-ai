@@ -54,12 +54,12 @@ export function DashboardProfileWrapper({ userId = "anonymous" }: DashboardProfi
       {editMode ? (
         <div className="mb-8 space-y-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-slate-900">Edit Learning Profile</h2>
+            <h2 className="text-lg font-semibold text-[var(--text-primary)]">Edit Learning Profile</h2>
             <button
               onClick={() => setEditMode(false)}
-              className="text-sm text-slate-500 hover:text-slate-700"
+              className="text-sm text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
             >
-              ✕ Close
+              Close
             </button>
           </div>
           <ProfileEditor userId={userId} onSaved={handleProfileSaved} />
@@ -68,19 +68,19 @@ export function DashboardProfileWrapper({ userId = "anonymous" }: DashboardProfi
         <>
           <section className="mb-8">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-slate-900">Your Learning Profile</h2>
+              <h2 className="text-lg font-semibold text-[var(--text-primary)]">Your Learning Profile</h2>
               <div className="flex gap-2">
                 <button
                   onClick={() => setGoalsModalOpen(true)}
-                  className="text-xs px-3 py-1 bg-indigo-100 hover:bg-indigo-200 text-indigo-700 rounded-full transition"
+                  className="rounded-full border border-[rgba(168,85,247,0.3)] bg-[rgba(168,85,247,0.12)] px-3 py-1 text-xs text-[var(--accent-purple)] transition hover:bg-[rgba(168,85,247,0.18)]"
                 >
-                  📅 Set Goals
+                  Set Goals
                 </button>
                 <button
                   onClick={() => setEditMode(true)}
-                  className="text-xs px-3 py-1 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-full transition"
+                  className="rounded-full border border-[rgba(16,163,249,0.28)] bg-[rgba(16,163,249,0.12)] px-3 py-1 text-xs text-[var(--accent-blue)] transition hover:bg-[rgba(16,163,249,0.18)]"
                 >
-                  ✏️ Edit
+                  Edit
                 </button>
               </div>
             </div>

@@ -36,7 +36,7 @@ export function DashboardSRSWrapper({
 
       {/* SRS Summary Stats */}
       <section className="mb-8">
-        <h2 className="text-lg font-semibold text-slate-900 mb-4">Your SRS Progress</h2>
+        <h2 className="mb-4 text-lg font-semibold text-[var(--text-primary)]">Your SRS Progress</h2>
         <SRSSummaryStats
           totalCards={totalSRSCards}
           dueToday={cardsDueToday}

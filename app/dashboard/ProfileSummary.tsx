@@ -57,11 +57,11 @@ export function ProfileSummary({ userId = "anonymous" }: ProfileSummaryProps) {
 
   if (loading) {
     return (
-      <div className="rounded-lg border-2 border-slate-200 bg-slate-50 p-6 animate-pulse">
-        <div className="h-4 bg-slate-300 rounded w-32 mb-4"></div>
+      <div className="animate-pulse rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-6">
+        <div className="mb-4 h-4 w-32 rounded bg-[var(--bg-tertiary)]"></div>
         <div className="space-y-2">
-          <div className="h-3 bg-slate-300 rounded w-full"></div>
-          <div className="h-3 bg-slate-300 rounded w-3/4"></div>
+          <div className="h-3 w-full rounded bg-[var(--bg-tertiary)]"></div>
+          <div className="h-3 w-3/4 rounded bg-[var(--bg-tertiary)]"></div>
         </div>
       </div>
     );
@@ -69,12 +69,11 @@ export function ProfileSummary({ userId = "anonymous" }: ProfileSummaryProps) {
 
   if (!profile || (!profile.strongAreas?.length && !profile.weakAreas?.length)) {
     return (
-      <div className="rounded-lg border-2 border-slate-200 bg-slate-50 p-6">
+      <div className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-6">
         <div className="flex items-center gap-2 mb-2">
-          <span className="text-xl">🧠</span>
-          <h3 className="text-sm font-medium text-slate-600">AI Learning Profile</h3>
+          <h3 className="text-sm font-medium text-[var(--text-secondary)]">AI Learning Profile</h3>
         </div>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-[var(--text-tertiary)]">
           Start chatting to build your learning profile. The AI will learn your strengths and weaknesses.
         </p>
       </div>
@@ -86,13 +85,12 @@ export function ProfileSummary({ userId = "anonymous" }: ProfileSummaryProps) {
   const learningPace = profile.preferences?.dashboardInsights?.learningVelocity || "stable";
 
   return (
-    <div className="rounded-lg border-2 border-blue-200 bg-gradient-to-br from-blue-50 to-indigo-50 p-6">
+    <div className="rounded-[10px] border border-[rgba(16,163,249,0.28)] bg-[rgba(16,163,249,0.08)] p-6">
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-2">
-          <span className="text-xl">🧠</span>
           <div>
-            <h3 className="text-sm font-medium text-slate-600">AI Learning Profile</h3>
-            <p className="text-xs text-slate-500">Updated {lastUpdated}</p>
+            <h3 className="text-sm font-medium text-[var(--text-secondary)]">AI Learning Profile</h3>
+            <p className="text-xs text-[var(--text-tertiary)]">Updated {lastUpdated}</p>
           </div>
         </div>
       </div>
@@ -102,12 +100,11 @@ export function ProfileSummary({ userId = "anonymous" }: ProfileSummaryProps) {
         {strengths.length > 0 && (
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-sm">✅</span>
-              <h4 className="text-xs font-semibold text-green-700">Strengths</h4>
+              <h4 className="text-xs font-semibold text-[var(--accent-green)]">Strengths</h4>
             </div>
             <ul className="space-y-1">
               {strengths.map((strength, idx) => (
-                <li key={idx} className="text-sm text-slate-700 bg-white bg-opacity-50 px-2 py-1 rounded">
+                <li key={idx} className="rounded bg-[var(--bg-secondary)] px-2 py-1 text-sm text-[var(--text-secondary)]">
                   {strength}
                 </li>
               ))}
@@ -119,12 +116,11 @@ export function ProfileSummary({ userId = "anonymous" }: ProfileSummaryProps) {
         {weaknesses.length > 0 && (
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-sm">⚠️</span>
-              <h4 className="text-xs font-semibold text-amber-700">Areas to Improve</h4>
+              <h4 className="text-xs font-semibold text-[var(--accent-amber)]">Areas to Improve</h4>
             </div>
             <ul className="space-y-1">
               {weaknesses.map((weakness, idx) => (
-                <li key={idx} className="text-sm text-slate-700 bg-white bg-opacity-50 px-2 py-1 rounded">
+                <li key={idx} className="rounded bg-[var(--bg-secondary)] px-2 py-1 text-sm text-[var(--text-secondary)]">
                   {weakness}
                 </li>
               ))}
@@ -134,13 +130,13 @@ export function ProfileSummary({ userId = "anonymous" }: ProfileSummaryProps) {
       </div>
 
       {/* Learning Pace */}
-      <div className="mt-4 pt-4 border-t border-blue-200">
+      <div className="mt-4 border-t border-[var(--border-subtle)] pt-4">
         <div className="flex items-center justify-between">
-          <span className="text-xs text-slate-600">Learning Pace</span>
+          <span className="text-xs text-[var(--text-tertiary)]">Learning Pace</span>
           <div className="flex items-center gap-1">
-            {learningPace === "up" && <span className="text-green-600">📈 Increasing</span>}
-            {learningPace === "down" && <span className="text-amber-600">📉 Slowing</span>}
-            {learningPace === "stable" && <span className="text-slate-600">→ Stable</span>}
+            {learningPace === "up" && <span className="text-[var(--accent-green)]">Increasing</span>}
+            {learningPace === "down" && <span className="text-[var(--accent-amber)]">Slowing</span>}
+            {learningPace === "stable" && <span className="text-[var(--text-secondary)]">Stable</span>}
           </div>
         </div>
       </div>

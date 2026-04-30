@@ -115,16 +115,16 @@ export function ProfileEditor({ userId = "anonymous", onSaved }: ProfileEditorPr
 
   if (loading) {
     return (
-      <div className="rounded-lg border-2 border-slate-200 bg-slate-50 p-6 animate-pulse">
-        <div className="h-4 bg-slate-300 rounded w-32 mb-4"></div>
+      <div className="animate-pulse rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-6">
+        <div className="mb-4 h-4 w-32 rounded bg-[var(--bg-tertiary)]"></div>
       </div>
     );
   }
 
   if (!profile) {
     return (
-      <div className="rounded-lg border-2 border-red-200 bg-red-50 p-6">
-        <p className="text-red-600">Failed to load profile</p>
+      <div className="rounded-[10px] border border-[rgba(239,68,68,0.35)] bg-[rgba(239,68,68,0.1)] p-6">
+        <p className="text-[var(--accent-red)]">Failed to load profile</p>
       </div>
     );
   }
@@ -134,32 +134,28 @@ export function ProfileEditor({ userId = "anonymous", onSaved }: ProfileEditorPr
 
   return (
     <div className="space-y-6">
-      {/* Weak Areas Editor */}
-      <div className="rounded-lg border-2 border-amber-200 bg-amber-50 p-6">
+      <div className="rounded-[10px] border border-[rgba(245,158,11,0.35)] bg-[rgba(245,158,11,0.1)] p-6">
         <div className="flex items-center gap-2 mb-4">
-          <span className="text-2xl">⚠️</span>
-          <h3 className="text-lg font-semibold text-amber-900">Areas to Improve</h3>
+          <h3 className="text-lg font-semibold text-[var(--accent-amber)]">Areas to Improve</h3>
         </div>
 
-        {/* List of weak areas */}
         <div className="mb-4 space-y-2">
           {weakAreas.map((area, idx) => (
-            <div key={idx} className="flex items-center justify-between bg-white px-3 py-2 rounded-lg">
-              <span className="text-sm text-slate-700">{area}</span>
+            <div key={idx} className="flex items-center justify-between rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3 py-2">
+              <span className="text-sm text-[var(--text-secondary)]">{area}</span>
               <button
                 onClick={() => removeWeakArea(area)}
-                className="text-xs px-2 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded transition"
+                className="rounded px-2 py-1 text-xs text-[var(--accent-red)] transition hover:bg-[rgba(239,68,68,0.12)]"
               >
                 Remove
               </button>
             </div>
           ))}
           {weakAreas.length === 0 && (
-            <p className="text-sm text-slate-500 italic">No weak areas tracked yet</p>
+            <p className="text-sm italic text-[var(--text-tertiary)]">No weak areas tracked yet</p>
           )}
         </div>
 
-        {/* Add new weak area */}
         <div className="flex gap-2">
           <input
             type="text"
@@ -167,47 +163,43 @@ export function ProfileEditor({ userId = "anonymous", onSaved }: ProfileEditorPr
             value={newWeakArea}
             onChange={(e) => setNewWeakArea(e.target.value)}
             onKeyPress={(e) => e.key === "Enter" && addWeakArea()}
-            className="flex-1 px-3 py-2 border border-amber-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+            className="flex-1 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--accent-amber)]"
           />
           <button
             onClick={addWeakArea}
             disabled={!newWeakArea.trim() || weakAreas.length >= 15}
-            className="px-4 py-2 bg-amber-600 hover:bg-amber-700 disabled:bg-slate-300 text-white rounded-lg text-sm font-medium transition"
+            className="rounded-[6px] bg-[var(--accent-amber)] px-4 py-2 text-sm font-medium text-white transition hover:brightness-110 disabled:bg-[var(--bg-tertiary)] disabled:text-[var(--text-tertiary)]"
           >
             Add
           </button>
         </div>
         {weakAreas.length >= 15 && (
-          <p className="text-xs text-amber-600 mt-2">Maximum 15 weak areas reached</p>
+          <p className="mt-2 text-xs text-[var(--accent-amber)]">Maximum 15 weak areas reached</p>
         )}
       </div>
 
-      {/* Strong Areas Editor */}
-      <div className="rounded-lg border-2 border-green-200 bg-green-50 p-6">
+      <div className="rounded-[10px] border border-[rgba(34,197,94,0.35)] bg-[rgba(34,197,94,0.1)] p-6">
         <div className="flex items-center gap-2 mb-4">
-          <span className="text-2xl">✅</span>
-          <h3 className="text-lg font-semibold text-green-900">Strengths</h3>
+          <h3 className="text-lg font-semibold text-[var(--accent-green)]">Strengths</h3>
         </div>
 
-        {/* List of strong areas */}
         <div className="mb-4 space-y-2">
           {strongAreas.map((area, idx) => (
-            <div key={idx} className="flex items-center justify-between bg-white px-3 py-2 rounded-lg">
-              <span className="text-sm text-slate-700">{area}</span>
+            <div key={idx} className="flex items-center justify-between rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3 py-2">
+              <span className="text-sm text-[var(--text-secondary)]">{area}</span>
               <button
                 onClick={() => removeStrongArea(area)}
-                className="text-xs px-2 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded transition"
+                className="rounded px-2 py-1 text-xs text-[var(--accent-red)] transition hover:bg-[rgba(239,68,68,0.12)]"
               >
                 Remove
               </button>
             </div>
           ))}
           {strongAreas.length === 0 && (
-            <p className="text-sm text-slate-500 italic">No strengths tracked yet</p>
+            <p className="text-sm italic text-[var(--text-tertiary)]">No strengths tracked yet</p>
           )}
         </div>
 
-        {/* Add new strong area */}
         <div className="flex gap-2">
           <input
             type="text"
@@ -215,40 +207,38 @@ export function ProfileEditor({ userId = "anonymous", onSaved }: ProfileEditorPr
             value={newStrongArea}
             onChange={(e) => setNewStrongArea(e.target.value)}
             onKeyPress={(e) => e.key === "Enter" && addStrongArea()}
-            className="flex-1 px-3 py-2 border border-green-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+            className="flex-1 rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--accent-green)]"
           />
           <button
             onClick={addStrongArea}
             disabled={!newStrongArea.trim() || strongAreas.length >= 15}
-            className="px-4 py-2 bg-green-600 hover:bg-green-700 disabled:bg-slate-300 text-white rounded-lg text-sm font-medium transition"
+            className="rounded-[6px] bg-[var(--accent-green)] px-4 py-2 text-sm font-medium text-white transition hover:brightness-110 disabled:bg-[var(--bg-tertiary)] disabled:text-[var(--text-tertiary)]"
           >
             Add
           </button>
         </div>
         {strongAreas.length >= 15 && (
-          <p className="text-xs text-green-600 mt-2">Maximum 15 strengths reached</p>
+          <p className="mt-2 text-xs text-[var(--accent-green)]">Maximum 15 strengths reached</p>
         )}
       </div>
 
-      {/* Error message */}
       {error && (
-        <div className="rounded-lg border-2 border-red-200 bg-red-50 p-4">
-          <p className="text-sm text-red-600">{error}</p>
+        <div className="rounded-[10px] border border-[rgba(239,68,68,0.35)] bg-[rgba(239,68,68,0.1)] p-4">
+          <p className="text-sm text-[var(--accent-red)]">{error}</p>
         </div>
       )}
 
-      {/* Save button */}
       <div className="flex justify-end gap-3">
         <button
           onClick={() => loadProfile()}
-          className="px-4 py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg font-medium transition"
+          className="rounded-[6px] border border-[var(--border-subtle)] px-4 py-2 font-medium text-[var(--text-secondary)] transition hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]"
         >
           Cancel
         </button>
         <button
           onClick={saveProfile}
           disabled={saving}
-          className="px-6 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white rounded-lg font-medium transition"
+          className="rounded-[6px] bg-[var(--accent-blue)] px-6 py-2 font-medium text-white transition hover:brightness-110 disabled:bg-[var(--bg-tertiary)] disabled:text-[var(--text-tertiary)]"
         >
           {saving ? "Saving..." : "Save Changes"}
         </button>
