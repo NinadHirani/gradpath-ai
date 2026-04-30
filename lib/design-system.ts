@@ -1,8 +1,8 @@
 /**
- * Manus Design System - Tailwind Class Constants
+ * Editorial Design System — Tailwind Class Constants
  *
- * Centralized location for common design patterns and component styles.
- * Use these constants to ensure consistency across components.
+ * Uses CSS custom properties for theme-aware styling.
+ * Buttons use pill radius, cards use rounded-xl, inputs use rounded-md.
  */
 
 // ============================================
@@ -10,10 +10,10 @@
 // ============================================
 
 export const cardStyles = {
-  base: 'rounded-md border border-border-subtle bg-bg-secondary p-6 transition-all duration-300',
-  hover: 'rounded-md border border-border-subtle bg-bg-secondary p-6 transition-all duration-300 hover:border-border-default hover:shadow-glow-blue hover:translate-y-[-2px]',
-  elevated: 'rounded-md border border-border-subtle bg-bg-elevated p-6 transition-all duration-300',
-  premium: 'rounded-lg border border-border-subtle bg-bg-secondary/60 backdrop-blur-sm p-6 transition-all duration-300 hover:border-accent-blue hover:shadow-glow-blue hover:translate-y-[-2px]',
+  base: 'rounded-xl border border-[var(--color-hairline)] bg-[var(--color-surface-card)] p-6 transition-all duration-300',
+  hover: 'rounded-xl border border-[var(--color-hairline)] bg-[var(--color-surface-card)] p-6 transition-all duration-300 hover:border-[var(--color-hairline-strong)] hover:shadow-[var(--shadow-hover)] hover:translate-y-[-2px]',
+  elevated: 'rounded-xl border border-[var(--color-hairline)] bg-[var(--color-surface-card)] p-6 shadow-[var(--shadow-sm)] transition-all duration-300',
+  premium: 'rounded-xl border border-[var(--color-hairline)] bg-[var(--color-surface-card)] p-6 transition-all duration-300 hover:border-[var(--color-hairline-strong)] hover:shadow-[var(--shadow-hover)] hover:translate-y-[-2px]',
 };
 
 // ============================================
@@ -21,11 +21,11 @@ export const cardStyles = {
 // ============================================
 
 export const buttonStyles = {
-  primary: 'inline-flex items-center justify-center gap-2 rounded-sm font-medium transition-all duration-200 bg-accent-blue text-white px-4 py-2 hover:brightness-110 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed',
-  secondary: 'inline-flex items-center justify-center gap-2 rounded-sm font-medium transition-all duration-200 bg-transparent border border-border-subtle text-text-secondary px-4 py-2 hover:bg-bg-tertiary hover:border-border-default hover:text-text-primary disabled:opacity-50 disabled:cursor-not-allowed',
-  ghost: 'inline-flex items-center justify-center gap-2 rounded-sm font-medium transition-all duration-200 bg-transparent border-0 text-text-secondary px-4 py-2 hover:bg-bg-tertiary hover:text-text-primary disabled:opacity-50 disabled:cursor-not-allowed',
-  gradient: 'inline-flex items-center justify-center gap-2 rounded-sm font-medium transition-all duration-200 bg-gradient-primary text-white px-4 py-2 shadow-glow-blue hover:shadow-[0_0_24px_rgba(16,163,249,0.4)] hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed',
-  small: 'inline-flex items-center justify-center gap-1 rounded-sm font-medium transition-all duration-200 bg-accent-blue text-white px-3 py-1.5 text-sm hover:brightness-110 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed',
+  primary: 'inline-flex items-center justify-center gap-2 rounded-full font-medium transition-all duration-200 bg-[var(--color-primary)] text-[var(--color-on-primary)] px-6 py-2.5 hover:bg-[var(--color-primary-active)] active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed',
+  secondary: 'inline-flex items-center justify-center gap-2 rounded-full font-medium transition-all duration-200 bg-transparent border border-[var(--color-hairline)] text-[var(--color-body)] px-6 py-2.5 hover:bg-[var(--color-surface-strong)] hover:border-[var(--color-hairline-strong)] hover:text-[var(--color-ink)] disabled:opacity-50 disabled:cursor-not-allowed',
+  ghost: 'inline-flex items-center justify-center gap-2 rounded-full font-medium transition-all duration-200 bg-transparent border-0 text-[var(--color-body)] px-6 py-2.5 hover:bg-[var(--color-surface-strong)] hover:text-[var(--color-ink)] disabled:opacity-50 disabled:cursor-not-allowed',
+  gradient: 'inline-flex items-center justify-center gap-2 rounded-full font-medium transition-all duration-200 bg-[var(--color-primary)] text-[var(--color-on-primary)] px-6 py-2.5 shadow-[var(--shadow-md)] hover:bg-[var(--color-primary-active)] active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed',
+  small: 'inline-flex items-center justify-center gap-1 rounded-full font-medium transition-all duration-200 bg-[var(--color-primary)] text-[var(--color-on-primary)] px-4 py-1.5 text-sm hover:bg-[var(--color-primary-active)] active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed',
 };
 
 // ============================================
@@ -33,14 +33,14 @@ export const buttonStyles = {
 // ============================================
 
 export const inputStyles = {
-  base: 'w-full rounded-sm border border-border-subtle bg-bg-input px-3 py-2 text-text-primary font-medium outline-none transition-all duration-200 focus:border-accent-blue focus:shadow-[0_0_0_3px_rgba(16,163,249,0.12)] placeholder:text-text-tertiary',
-  error: 'w-full rounded-sm border border-accent-red bg-bg-input px-3 py-2 text-text-primary font-medium outline-none transition-all duration-200 focus:border-accent-red focus:shadow-[0_0_0_3px_rgba(239,68,68,0.12)] placeholder:text-text-tertiary',
-  disabled: 'w-full rounded-sm border border-border-subtle bg-bg-tertiary px-3 py-2 text-text-tertiary font-medium outline-none cursor-not-allowed opacity-60',
+  base: 'w-full rounded-lg border border-[var(--color-hairline)] bg-[var(--color-surface-card)] px-4 py-2.5 text-[var(--color-ink)] font-normal outline-none transition-all duration-200 focus:border-[var(--color-ink)] focus:shadow-[0_0_0_2px_var(--color-hairline-strong)] placeholder:text-[var(--color-muted-soft)]',
+  error: 'w-full rounded-lg border border-red-500 bg-[var(--color-surface-card)] px-4 py-2.5 text-[var(--color-ink)] font-normal outline-none transition-all duration-200 focus:border-red-500 focus:shadow-[0_0_0_2px_rgba(239,68,68,0.12)] placeholder:text-[var(--color-muted-soft)]',
+  disabled: 'w-full rounded-lg border border-[var(--color-hairline)] bg-[var(--color-surface-strong)] px-4 py-2.5 text-[var(--color-muted-soft)] font-normal outline-none cursor-not-allowed opacity-60',
 };
 
 export const textareaStyles = {
-  base: 'w-full rounded-sm border border-border-subtle bg-bg-input px-3 py-2 text-text-primary font-medium outline-none transition-all duration-200 focus:border-accent-blue focus:shadow-[0_0_0_3px_rgba(16,163,249,0.12)] placeholder:text-text-tertiary resize-none',
-  error: 'w-full rounded-sm border border-accent-red bg-bg-input px-3 py-2 text-text-primary font-medium outline-none transition-all duration-200 focus:border-accent-red focus:shadow-[0_0_0_3px_rgba(239,68,68,0.12)] placeholder:text-text-tertiary resize-none',
+  base: 'w-full rounded-lg border border-[var(--color-hairline)] bg-[var(--color-surface-card)] px-4 py-2.5 text-[var(--color-ink)] font-normal outline-none transition-all duration-200 focus:border-[var(--color-ink)] focus:shadow-[0_0_0_2px_var(--color-hairline-strong)] placeholder:text-[var(--color-muted-soft)] resize-none',
+  error: 'w-full rounded-lg border border-red-500 bg-[var(--color-surface-card)] px-4 py-2.5 text-[var(--color-ink)] font-normal outline-none transition-all duration-200 focus:border-red-500 focus:shadow-[0_0_0_2px_rgba(239,68,68,0.12)] placeholder:text-[var(--color-muted-soft)] resize-none',
 };
 
 // ============================================
@@ -48,13 +48,13 @@ export const textareaStyles = {
 // ============================================
 
 export const modalStyles = {
-  overlay: 'fixed inset-0 bg-black/50 backdrop-blur-sm z-40',
-  content: 'rounded-lg border border-border-subtle bg-bg-elevated p-6 shadow-lg',
-  contentLarge: 'rounded-lg border border-border-subtle bg-bg-elevated p-8 shadow-lg max-w-2xl w-full',
+  overlay: 'fixed inset-0 bg-black/30 backdrop-blur-sm z-40',
+  content: 'rounded-2xl border border-[var(--color-hairline)] bg-[var(--color-surface-card)] p-6 shadow-[var(--shadow-lg)]',
+  contentLarge: 'rounded-2xl border border-[var(--color-hairline)] bg-[var(--color-surface-card)] p-8 shadow-[var(--shadow-lg)] max-w-2xl w-full',
   header: 'flex items-center justify-between mb-4',
-  title: 'text-xl font-semibold text-text-primary',
-  body: 'text-text-secondary text-sm leading-relaxed',
-  footer: 'flex items-center gap-3 justify-end mt-6 pt-4 border-t border-border-subtle',
+  title: 'text-xl font-semibold text-[var(--color-ink)]',
+  body: 'text-[var(--color-body)] text-sm leading-relaxed',
+  footer: 'flex items-center gap-3 justify-end mt-6 pt-4 border-t border-[var(--color-hairline)]',
 };
 
 // ============================================
@@ -62,11 +62,11 @@ export const modalStyles = {
 // ============================================
 
 export const badgeStyles = {
-  blue: 'inline-block px-2 py-1 text-xs font-medium rounded-full bg-accent-blue-dim text-accent-blue border border-accent-blue/30',
-  purple: 'inline-block px-2 py-1 text-xs font-medium rounded-full bg-accent-purple-dim text-accent-purple border border-accent-purple/30',
-  green: 'inline-block px-2 py-1 text-xs font-medium rounded-full bg-accent-green-dim text-accent-green border border-accent-green/30',
-  amber: 'inline-block px-2 py-1 text-xs font-medium rounded-full bg-amber/10 text-accent-amber border border-accent-amber/30',
-  red: 'inline-block px-2 py-1 text-xs font-medium rounded-full bg-accent-red/10 text-accent-red border border-accent-red/30',
+  blue: 'inline-block px-2.5 py-1 text-xs font-medium rounded-full bg-[var(--color-surface-strong)] text-[var(--color-body-strong)] border border-[var(--color-hairline)]',
+  purple: 'inline-block px-2.5 py-1 text-xs font-medium rounded-full bg-purple-50 text-purple-700 border border-purple-200 dark:bg-purple-900/20 dark:text-purple-300 dark:border-purple-700',
+  green: 'inline-block px-2.5 py-1 text-xs font-medium rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-300 dark:border-emerald-700',
+  amber: 'inline-block px-2.5 py-1 text-xs font-medium rounded-full bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-700',
+  red: 'inline-block px-2.5 py-1 text-xs font-medium rounded-full bg-red-50 text-red-700 border border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-700',
 };
 
 // ============================================
@@ -74,18 +74,18 @@ export const badgeStyles = {
 // ============================================
 
 export const linkStyles = {
-  primary: 'text-accent-blue hover:text-accent-blue/80 transition-colors duration-200',
-  secondary: 'text-text-secondary hover:text-text-primary transition-colors duration-200',
+  primary: 'text-[var(--color-ink)] hover:text-[var(--color-primary-active)] transition-colors duration-200 underline underline-offset-2',
+  secondary: 'text-[var(--color-body)] hover:text-[var(--color-ink)] transition-colors duration-200',
 };
 
 export const textStyles = {
-  h1: 'text-4xl font-bold text-text-primary',
-  h2: 'text-2xl font-semibold text-text-primary',
-  h3: 'text-xl font-semibold text-text-primary',
-  h4: 'text-lg font-medium text-text-primary',
-  body: 'text-base font-medium text-text-primary',
-  small: 'text-sm font-medium text-text-secondary',
-  tiny: 'text-xs font-medium text-text-tertiary',
+  h1: 'font-[var(--font-display)] text-4xl font-normal text-[var(--color-ink)]',
+  h2: 'font-[var(--font-display)] text-2xl font-normal text-[var(--color-ink)]',
+  h3: 'text-xl font-semibold text-[var(--color-ink)]',
+  h4: 'text-lg font-medium text-[var(--color-ink)]',
+  body: 'text-base font-normal text-[var(--color-body)]',
+  small: 'text-sm font-normal text-[var(--color-body)]',
+  tiny: 'text-xs font-normal text-[var(--color-muted)]',
 };
 
 // ============================================
@@ -93,8 +93,8 @@ export const textStyles = {
 // ============================================
 
 export const layoutStyles = {
-  container: 'w-full max-w-container mx-auto px-6',
-  containerPadded: 'w-full max-w-container mx-auto px-6 py-8',
+  container: 'w-full max-w-[var(--container-max-width)] mx-auto px-6',
+  containerPadded: 'w-full max-w-[var(--container-max-width)] mx-auto px-6 py-8',
   flexCenter: 'flex items-center justify-center',
   flexBetween: 'flex items-center justify-between',
   gridAuto: 'grid grid-cols-auto-fill gap-4',
@@ -106,8 +106,6 @@ export const layoutStyles = {
 
 /**
  * Merges multiple class strings safely, removing duplicates
- * @param classes - Variable number of class strings
- * @returns Merged class string
  */
 export const cn = (...classes: (string | undefined | null | false)[]): string => {
   return classes
@@ -119,10 +117,6 @@ export const cn = (...classes: (string | undefined | null | false)[]): string =>
 
 /**
  * Conditionally applies classes
- * @param condition - Boolean condition
- * @param trueClass - Classes to apply if condition is true
- * @param falseClass - Classes to apply if condition is false (optional)
- * @returns Conditional class string
  */
 export const conditionalClass = (
   condition: boolean,

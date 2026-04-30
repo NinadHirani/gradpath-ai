@@ -186,7 +186,7 @@ export default function AboutPage() {
 
       {/* CTA */}
       <section className="about-section about-cta-section">
-        <h2 className="about-cta-title">Ready to Study Smarter?</h2>
+        <h2 className="about-cta-title">Ready to Start Studying Smarter?</h2>
         <p className="about-cta-desc">
           Join thousands of students who are already studying more effectively.
         </p>

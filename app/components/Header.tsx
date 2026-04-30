@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import ThemeToggle from "./ThemeToggle";
 
 const NAV_ITEMS = [
   { href: "/", label: "Home", icon: "" },
@@ -72,17 +73,21 @@ export default function Header() {
           ))}
         </nav>
 
-        {/* Mobile Hamburger */}
-        <button
-          className="mobile-menu-btn"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label="Toggle navigation menu"
-          aria-expanded={mobileOpen}
-        >
-          <span className={`hamburger-line ${mobileOpen ? "open" : ""}`} />
-          <span className={`hamburger-line ${mobileOpen ? "open" : ""}`} />
-          <span className={`hamburger-line ${mobileOpen ? "open" : ""}`} />
-        </button>
+        <div className="header-actions">
+          <ThemeToggle />
+
+          {/* Mobile Hamburger */}
+          <button
+            className="mobile-menu-btn"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
+          >
+            <span className={`hamburger-line ${mobileOpen ? "open" : ""}`} />
+            <span className={`hamburger-line ${mobileOpen ? "open" : ""}`} />
+            <span className={`hamburger-line ${mobileOpen ? "open" : ""}`} />
+          </button>
+        </div>
       </div>
 
       {/* Mobile Overlay + Menu */}
