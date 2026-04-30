@@ -33,12 +33,12 @@ git status                 # Should be clean (no untracked files)
 
 | Task | Status | Notes | Commit |
 |------|--------|-------|--------|
-| Import weakness-analyzer in chat route | ⏳ BLOCKED | Depends on Phase 0 | — |
-| Call getWeaknessPromptContext() | ⏳ BLOCKED | Depends on Phase 0 | — |
-| Call recordInteraction() after responses | ⏳ BLOCKED | Depends on Phase 0 | — |
-| Create ProfileSummary component | ⏳ BLOCKED | Depends on Phase 0 | — |
-| Add ProfileSummary to dashboard | ⏳ BLOCKED | Depends on Phase 0 | — |
-| **Phase 2A Completion** | ⏳ PENDING | End-to-end memory working | — |
+| Import weakness-analyzer in chat route | ✅ COMPLETE | Verified | pending |
+| Call getWeaknessPromptContext() | ✅ COMPLETE | Verified | pending |
+| Call recordInteraction() after responses | ✅ COMPLETE | Verified | pending |
+| Create ProfileSummary component | ✅ COMPLETE | Verified | pending |
+| Add ProfileSummary to dashboard | ✅ COMPLETE | Verified | pending |
+| **Phase 2A Completion** | ✅ COMPLETE | End-to-end memory working | pending |
 
 ### Phase 2A Verification
 ```bash
