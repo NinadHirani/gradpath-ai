@@ -1,32 +1,44 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Script from 'next/script';
 import Link from 'next/link';
 
-export default function CheckoutPage() {
+type PlanId = 'premium_monthly' | 'premium_annual';
+
+type RazorpayPaymentSuccess = {
+  razorpay_subscription_id: string;
+};
+
+type RazorpayCheckoutOptions = {
+  key: string | undefined;
+  subscription_id: string;
+  name: string;
+  description: string;
+  image: string;
+  handler: (response: RazorpayPaymentSuccess) => void;
+  prefill: {
+    email?: string;
+  };
+  theme: {
+    color: string;
+  };
+};
+
+function CheckoutContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [subscriptionId, setSubscriptionId] = useState<string | null>(null);
   const [razorpayReady, setRazorpayReady] = useState(false);
 
-  const planId = searchParams.get('plan') || 'premium_monthly';
+  const requestedPlan = searchParams.get('plan');
+  const planId: PlanId = requestedPlan === 'premium_annual' ? 'premium_annual' : 'premium_monthly';
   const planNames = {
     premium_monthly: 'Premium Monthly (₹99/month)',
     premium_annual: 'Premium Annual (₹999/year - Save 15%)',
   };
-
-  // Initialize Razorpay
-  useEffect(() => {
-    const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    script.async = true;
-    script.onload = () => setRazorpayReady(true);
-    document.body.appendChild(script);
-  }, []);
 
   const handleCheckout = async () => {
     setLoading(true);
@@ -46,7 +58,6 @@ export default function CheckoutPage() {
       }
 
       const data = await response.json();
-      setSubscriptionId(data.subscription_id);
 
       // Open Razorpay modal
       if (window.Razorpay) {
@@ -54,7 +65,7 @@ export default function CheckoutPage() {
           key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
           subscription_id: data.subscription_id,
           name: 'GTU AI Companion',
-          description: `Subscribe to ${planNames[planId as keyof typeof planNames]}`,
+          description: `Subscribe to ${planNames[planId]}`,
           image: 'https://gtuaic.com/logo.png', // Update with your logo
           handler: onPaymentSuccess,
           prefill: {
@@ -74,7 +85,7 @@ export default function CheckoutPage() {
     }
   };
 
-  const onPaymentSuccess = (response: any) => {
+  const onPaymentSuccess = (response: RazorpayPaymentSuccess) => {
     // Payment successful - Razorpay webhook will handle subscription creation
     router.push(`/subscribe/success?subscription_id=${response.razorpay_subscription_id}`);
   };
@@ -92,7 +103,7 @@ export default function CheckoutPage() {
           <div className="flex justify-between items-center mb-4">
             <span className="text-gray-700">Plan:</span>
             <span className="font-semibold text-gray-900">
-              {planNames[planId as keyof typeof planNames]}
+              {planNames[planId]}
             </span>
           </div>
 
@@ -177,14 +188,31 @@ export default function CheckoutPage() {
       <Script
         src="https://checkout.razorpay.com/v1/checkout.js"
         strategy="afterInteractive"
+        onLoad={() => setRazorpayReady(true)}
       />
     </div>
+  );
+}
+
+export default function CheckoutPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen px-4 py-12">
+          <div className="mx-auto max-w-md rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-8">
+            <p className="text-sm text-[var(--text-secondary)]">Loading checkout...</p>
+          </div>
+        </div>
+      }
+    >
+      <CheckoutContent />
+    </Suspense>
   );
 }
 
 // Extend Window interface for Razorpay
 declare global {
   interface Window {
-    Razorpay: any;
+    Razorpay?: new (options: RazorpayCheckoutOptions) => { open: () => void };
   }
 }

@@ -1,12 +1,6 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import Header from "./components/Header";
 import "./globals.css";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "AI Academic Strategist",
@@ -35,7 +29,7 @@ export default function RootLayout({
           src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
         />
       </head>
-      <body className={inter.variable}>
+      <body>
         <div className="app-container">
           <Header />
           {children}
@@ -44,4 +38,3 @@ export default function RootLayout({
     </html>
   );
 }
-

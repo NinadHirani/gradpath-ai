@@ -1,13 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getUserCookie } from '@/lib/request-auth';
+import { resolveRequestUserId } from '@/lib/request-auth';
 import { canUseFeature } from '@/lib/subscription-system';
 
 export async function POST(req: NextRequest) {
   try {
-    const userId = await getUserCookie();
-    if (!userId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const auth = await resolveRequestUserId(req);
+    if (!auth.ok) return auth.response;
 
     const { featureType } = await req.json();
 
@@ -18,7 +16,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const result = await canUseFeature(userId, featureType);
+    const result = await canUseFeature(auth.userId, featureType);
 
     if (!result.allowed) {
       return NextResponse.json(

@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { BookOpen, CalendarDays, Check, ChevronRight, Plus, User, X } from "lucide-react";
 import { RoadmapPreviewModal } from "./RoadmapPreviewModal";
-import type { RoadmapUnit } from "@/lib/roadmap-preview";
 
 const DEFAULT_SUBJECTS = ["DBMS", "Operating Systems", "Computer Networks", "Data Structures"];
 
@@ -27,6 +27,18 @@ const SUBJECT_FOLLOW_UPS: Record<string, { question: string; options: string[] }
   },
 };
 
+const inputClass =
+  "w-full rounded-[6px] border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-[var(--text-primary)] outline-none transition focus:border-[var(--accent-blue)] focus:shadow-[0_0_0_3px_rgba(16,163,249,0.12)]";
+
+const secondaryButtonClass =
+  "inline-flex items-center justify-center gap-2 rounded-[6px] border border-[var(--border-subtle)] px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-default)] hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-50";
+
+const progressWidthClass: Record<number, string> = {
+  1: "w-1/3",
+  2: "w-2/3",
+  3: "w-full",
+};
+
 export default function OnboardingPage() {
   const router = useRouter();
   const [step, setStep] = useState(1);
@@ -39,7 +51,6 @@ export default function OnboardingPage() {
   const [error, setError] = useState<string | null>(null);
   const [subjectConfidence, setSubjectConfidence] = useState<Record<string, string>>({});
   const [showRoadmapModal, setShowRoadmapModal] = useState(false);
-  const [learningPreference, setLearningPreference] = useState<string>("");
 
   const addSubject = (value: string) => {
     const clean = value.trim();
@@ -93,120 +104,128 @@ export default function OnboardingPage() {
     // Save partial data
     window.localStorage.setItem("onboarding_deferred", "true");
     window.localStorage.setItem("onboarding_step", String(step));
-    window.localStorage.setItem("onboarding_data", JSON.stringify({
-      name,
-      subjects,
-      nextExamDate,
-    }));
+    window.localStorage.setItem(
+      "onboarding_data",
+      JSON.stringify({
+        name,
+        university,
+        subjects,
+        nextExamDate,
+        subjectConfidence,
+      })
+    );
     router.push("/");
   };
 
   return (
-    <main className="max-w-2xl mx-auto px-6 py-12">
-      <h1 className="text-2xl font-bold mb-2">Quick setup</h1>
-      <p className="text-sm text-muted-foreground mb-8">
-        This helps your study buddy personalize answers from session one.
-      </p>
-
-      {/* Progress Indicators */}
-      <div className="mb-8 flex gap-2 items-center">
-        {/* Step 1 Badge */}
-        <div className={`px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2 ${
-          step > 1 ? 'bg-green-100 text-green-800' : step === 1 ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-600'
-        }`}>
-          <span>{step > 1 ? '✓' : '👤'}</span>
-          About You
+    <main className="container-premium py-12">
+      <div className="mx-auto max-w-2xl">
+        <div className="mb-8">
+          <p className="mb-3 text-xs font-medium uppercase tracking-[0.08em] text-[var(--accent-blue)]">
+            Student profile
+          </p>
+          <h1 className="mb-2 text-3xl font-bold text-[var(--text-primary)]">Quick setup</h1>
+          <p className="text-sm text-[var(--text-secondary)]">
+            This helps your study buddy personalize answers from session one.
+          </p>
         </div>
 
-        {/* Arrow */}
-        <span className="text-slate-400">→</span>
+        <div className="mb-6 grid gap-2 sm:grid-cols-3">
+          {[
+            { id: 1, label: "About You", icon: User },
+            { id: 2, label: "Subjects", icon: BookOpen },
+            { id: 3, label: "Exam Date", icon: CalendarDays },
+          ].map((item) => {
+            const Icon = item.icon;
+            const isDone = step > item.id;
+            const isActive = step === item.id;
 
-        {/* Step 2 Badge */}
-        <div className={`px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2 ${
-          step > 2 ? 'bg-green-100 text-green-800' : step === 2 ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-600'
-        }`}>
-          <span>{step > 2 ? '✓' : '📚'}</span>
-          Subjects
+            return (
+              <div
+                key={item.id}
+                className={`flex items-center gap-3 rounded-[10px] border px-4 py-3 text-sm font-medium transition ${
+                  isActive
+                    ? "border-[var(--accent-blue)] bg-[rgba(16,163,249,0.12)] text-[var(--text-primary)]"
+                    : isDone
+                      ? "border-[rgba(34,197,94,0.35)] bg-[rgba(34,197,94,0.12)] text-[var(--text-primary)]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]"
+                }`}
+              >
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] bg-[var(--bg-tertiary)]">
+                  {isDone ? <Check size={16} /> : <Icon size={16} />}
+                </span>
+                {item.label}
+              </div>
+            );
+          })}
         </div>
 
-        {/* Arrow */}
-        <span className="text-slate-400">→</span>
-
-        {/* Step 3 Badge */}
-        <div className={`px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2 ${
-          step === 3 ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-600'
-        }`}>
-          <span>📅</span>
-          Exam Date
+        <div className="mb-8 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-tertiary)]">
+          <div
+            className={`h-full bg-[var(--accent-blue)] transition-all duration-300 ${progressWidthClass[step]}`}
+          />
         </div>
-      </div>
 
-      {/* Progress Bar */}
-      <div className="mb-8 w-full bg-slate-200 rounded-full h-2 overflow-hidden">
-        <div
-          className="bg-blue-600 h-full transition-all duration-300"
-          style={{ width: `${(step / 3) * 100}%` }}
-        ></div>
-      </div>
-
-      <div className="space-y-6">
-        {step === 1 && (
-          <section className="space-y-4">
-            <h2 className="text-lg font-semibold">Step 1: About you</h2>
+        <div className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-6 shadow-[var(--shadow-md)]">
+          {step === 1 && (
+            <section className="space-y-5">
+              <h2 className="text-xl font-semibold">About you</h2>
             <div>
-              <label className="block text-sm mb-1">Name</label>
+              <label className="mb-2 block text-sm text-[var(--text-secondary)]">Name</label>
               <input
-                className="w-full border rounded-md px-3 py-2 bg-transparent"
+                className={inputClass}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Your name"
               />
             </div>
             <div>
-              <label className="block text-sm mb-1">University</label>
+              <label className="mb-2 block text-sm text-[var(--text-secondary)]">University</label>
               <input
-                className="w-full border rounded-md px-3 py-2 bg-transparent"
+                className={inputClass}
                 value={university}
                 onChange={(e) => setUniversity(e.target.value)}
                 placeholder="e.g. GTU"
               />
             </div>
-            <button
-              className="btn-premium"
-              disabled={!canNextStep1}
-              onClick={() => setStep(2)}
-            >
-              Continue
-            </button>
-            {step === 1 && (
+            <div className="flex flex-wrap gap-3 pt-2">
               <button
-                className="px-4 py-2 border border-slate-300 text-slate-700 rounded-md hover:bg-slate-50"
+                className="btn-premium disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={!canNextStep1}
+                onClick={() => setStep(2)}
+              >
+                Continue
+                <ChevronRight size={16} />
+              </button>
+              <button
+                className={secondaryButtonClass}
                 onClick={handleSkip}
               >
                 Skip for now
               </button>
-            )}
+            </div>
           </section>
         )}
 
         {step === 2 && (
-          <section className="space-y-4">
-            <h2 className="text-lg font-semibold">Step 2: Subjects this semester</h2>
+          <section className="space-y-5">
+            <h2 className="text-xl font-semibold">Subjects this semester</h2>
             <div className="flex gap-2 flex-wrap">
               {DEFAULT_SUBJECTS.map((subject) => (
                 <button
                   key={subject}
                   type="button"
-                  className="px-3 py-1 border rounded-full text-sm"
+                  className={secondaryButtonClass}
                   onClick={() => addSubject(subject)}
                 >
-                  + {subject}
+                  <Plus size={14} />
+                  {subject}
                 </button>
               ))}
             </div>
             <div className="flex gap-2">
               <input
-                className="flex-1 border rounded-md px-3 py-2 bg-transparent"
+                className={inputClass}
                 value={subjectInput}
                 onChange={(e) => setSubjectInput(e.target.value)}
                 placeholder="Add a subject"
@@ -217,7 +236,7 @@ export default function OnboardingPage() {
                   }
                 }}
               />
-              <button className="px-3 py-2 border rounded-md" onClick={() => addSubject(subjectInput)}>
+              <button className={secondaryButtonClass} onClick={() => addSubject(subjectInput)}>
                 Add
               </button>
             </div>
@@ -225,25 +244,27 @@ export default function OnboardingPage() {
               {subjects.map((subject) => (
                 <button
                   key={subject}
-                  className="px-3 py-1 rounded-full text-sm bg-blue-50 text-blue-700"
+                  className="inline-flex items-center gap-2 rounded-full bg-[rgba(16,163,249,0.15)] px-3 py-1 text-sm text-[var(--accent-blue)] transition hover:bg-[rgba(16,163,249,0.22)]"
                   onClick={() => removeSubject(subject)}
                 >
-                  {subject} x
+                  {subject}
+                  <X size={14} />
                 </button>
               ))}
             </div>
 
-            {/* Adaptive Follow-up Questions */}
             {subjects.length > 0 && (
-              <div className="p-4 bg-blue-50 rounded-lg border border-blue-200 space-y-4">
-                <p className="text-sm font-medium text-blue-900">⚡ Quick check on your background:</p>
+              <div className="space-y-4 rounded-[10px] border border-[rgba(16,163,249,0.28)] bg-[rgba(16,163,249,0.09)] p-4">
+                <p className="text-sm font-medium text-[var(--text-primary)]">Quick check on your background</p>
                 {subjects.map((subject) => {
                   const followUp = SUBJECT_FOLLOW_UPS[subject];
                   if (!followUp) return null;
 
                   return (
                     <div key={subject} className="space-y-2">
-                      <label className="block text-sm font-medium">{followUp.question}</label>
+                      <label className="block text-sm font-medium text-[var(--text-secondary)]">
+                        {followUp.question}
+                      </label>
                       <div className="flex gap-2 flex-wrap">
                         {followUp.options.map((option) => (
                           <button
@@ -251,8 +272,8 @@ export default function OnboardingPage() {
                             type="button"
                             className={`px-3 py-1 rounded-md text-sm transition-all ${
                               subjectConfidence[subject] === option
-                                ? "bg-blue-600 text-white"
-                                : "bg-white border border-slate-300 hover:border-blue-400 hover:bg-blue-50"
+                                ? "bg-[var(--accent-blue)] text-white"
+                                : "border border-[var(--border-subtle)] bg-[var(--bg-input)] text-[var(--text-secondary)] hover:border-[var(--accent-blue)] hover:text-[var(--text-primary)]"
                             }`}
                             onClick={() =>
                               setSubjectConfidence((prev) => ({ ...prev, [subject]: option }))
@@ -269,14 +290,15 @@ export default function OnboardingPage() {
             )}
 
             <div className="flex gap-3">
-              <button className="px-3 py-2 border rounded-md" onClick={() => setStep(1)}>
+              <button className={secondaryButtonClass} onClick={() => setStep(1)}>
                 Back
               </button>
-              <button className="btn-premium" disabled={!canNextStep2} onClick={() => setStep(3)}>
+              <button className="btn-premium disabled:cursor-not-allowed disabled:opacity-50" disabled={!canNextStep2} onClick={() => setStep(3)}>
                 Continue
+                <ChevronRight size={16} />
               </button>
               <button
-                className="px-3 py-2 border border-slate-300 text-slate-700 rounded-md hover:bg-slate-50"
+                className={secondaryButtonClass}
                 onClick={handleSkip}
               >
                 Skip
@@ -286,24 +308,27 @@ export default function OnboardingPage() {
         )}
 
         {step === 3 && (
-          <section className="space-y-4">
-            <h2 className="text-lg font-semibold">Step 3: Next exam date (optional)</h2>
+          <section className="space-y-5">
+            <h2 className="text-xl font-semibold">Next exam date</h2>
+            <p className="text-sm text-[var(--text-secondary)]">
+              Optional, but useful for pacing your roadmap.
+            </p>
             <input
               type="date"
-              className="border rounded-md px-3 py-2 bg-transparent"
+              className={inputClass}
               value={nextExamDate}
               onChange={(e) => setNextExamDate(e.target.value)}
             />
-            {error && <p className="text-sm text-red-500">{error}</p>}
+            {error && <p className="text-sm text-[var(--accent-red)]">{error}</p>}
             <div className="flex gap-3">
-              <button className="px-3 py-2 border rounded-md" onClick={() => setStep(2)} disabled={saving}>
+              <button className={secondaryButtonClass} onClick={() => setStep(2)} disabled={saving}>
                 Back
               </button>
-              <button className="btn-premium" onClick={() => setShowRoadmapModal(true)} disabled={saving}>
+              <button className="btn-premium disabled:cursor-not-allowed disabled:opacity-50" onClick={() => setShowRoadmapModal(true)} disabled={saving}>
                 {saving ? "Finishing..." : "Preview roadmap"}
               </button>
               <button
-                className="px-3 py-2 border border-slate-300 text-slate-700 rounded-md hover:bg-slate-50 disabled:opacity-50"
+                className={secondaryButtonClass}
                 onClick={handleSkip}
                 disabled={saving}
               >
@@ -313,7 +338,6 @@ export default function OnboardingPage() {
           </section>
         )}
 
-        {/* Roadmap Preview Modal */}
         <RoadmapPreviewModal
           isOpen={showRoadmapModal}
           subjects={subjects}
@@ -321,6 +345,7 @@ export default function OnboardingPage() {
           onClose={() => setShowRoadmapModal(false)}
           onConfirm={handleRoadmapConfirm}
         />
+        </div>
       </div>
     </main>
   );

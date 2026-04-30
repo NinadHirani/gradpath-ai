@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase, supabaseAdmin } from '@/lib/supabase';
+import { createClient } from '@supabase/supabase-js';
+import { supabaseAdmin } from '@/lib/supabase';
 
 export async function POST(req: NextRequest) {
   try {
@@ -83,10 +84,20 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Get session token
-    const { data: sessionData, error: sessionError } = await supabaseAdmin!.auth.admin.createSession(
-      userId
-    );
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!supabaseUrl || !supabaseAnonKey) {
+      return NextResponse.json(
+        { error: 'Supabase auth is not configured' },
+        { status: 500 }
+      );
+    }
+
+    const authClient = createClient(supabaseUrl, supabaseAnonKey);
+    const { data: sessionData, error: sessionError } = await authClient.auth.signInWithPassword({
+      email,
+      password,
+    });
 
     if (sessionError) {
       console.error('[/api/auth/signup] Session creation error:', sessionError);
@@ -103,25 +114,27 @@ export async function POST(req: NextRequest) {
         email,
         role,
         subscription_tier: 'free',
-        access_token: sessionData.access_token,
+        access_token: sessionData.session?.access_token,
       },
       { status: 201 }
     );
 
     // Set session cookies
-    response.cookies.set('sb-access-token', sessionData.access_token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 365, // 1 year
-    });
+    if (sessionData.session) {
+      response.cookies.set('sb-access-token', sessionData.session.access_token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 60 * 60 * 24 * 365, // 1 year
+      });
 
-    response.cookies.set('sb-refresh-token', sessionData.refresh_token || '', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 365,
-    });
+      response.cookies.set('sb-refresh-token', sessionData.session.refresh_token || '', {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 60 * 60 * 24 * 365,
+      });
+    }
 
     return response;
   } catch (error) {

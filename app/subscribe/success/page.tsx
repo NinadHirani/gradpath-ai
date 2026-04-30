@@ -1,42 +1,34 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { CheckCircle2 } from 'lucide-react';
 
-export default function SubscribeSuccessPage() {
+function SubscribeSuccessContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [loading, setLoading] = useState(true);
-  const [success, setSuccess] = useState(false);
 
   const subscriptionId = searchParams.get('subscription_id');
 
   useEffect(() => {
-    // Verify subscription was created
-    if (subscriptionId) {
-      // Subscription already handled by webhook
-      setSuccess(true);
-      setLoading(false);
+    if (!subscriptionId) return;
 
-      // Redirect to dashboard after 3 seconds
-      const timer = setTimeout(() => {
-        router.push('/');
-      }, 3000);
+    const timer = setTimeout(() => {
+      router.push('/');
+    }, 3000);
 
-      return () => clearTimeout(timer);
-    } else {
-      setLoading(false);
-    }
+    return () => clearTimeout(timer);
   }, [subscriptionId, router]);
 
-  if (loading) {
+  if (!subscriptionId) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 flex items-center justify-center px-4">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Processing your subscription...</p>
+          <p className="text-gray-600">Subscription details were not found.</p>
+          <Link href="/pricing" className="mt-4 inline-block text-green-700 font-medium">
+            Back to pricing
+          </Link>
         </div>
       </div>
     );
@@ -61,9 +53,8 @@ export default function SubscribeSuccessPage() {
           </p>
         </div>
 
-        {/* What's Next */}
         <div className="mb-8">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">What's Next?</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">What&apos;s Next?</h3>
           <ul className="space-y-3 text-sm text-gray-700">
             <li className="flex items-start">
               <span className="text-green-600 font-bold mr-3">✓</span>
@@ -110,5 +101,22 @@ export default function SubscribeSuccessPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function SubscribeSuccessPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 flex items-center justify-center px-4">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">Processing your subscription...</p>
+          </div>
+        </div>
+      }
+    >
+      <SubscribeSuccessContent />
+    </Suspense>
   );
 }

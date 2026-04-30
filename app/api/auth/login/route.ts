@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
 import { supabaseAdmin } from '@/lib/supabase';
 import { getUserSubscription } from '@/lib/subscription-system';
 
@@ -13,11 +14,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Authenticate user
-    const { data: authData, error: authError } = await supabaseAdmin!.auth.admin.signInWithPassword(
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!supabaseUrl || !supabaseAnonKey) {
+      return NextResponse.json(
+        { error: 'Supabase auth is not configured' },
+        { status: 500 }
+      );
+    }
+
+    const authClient = createClient(supabaseUrl, supabaseAnonKey);
+    const { data: authData, error: authError } = await authClient.auth.signInWithPassword({
       email,
-      password
-    );
+      password,
+    });
 
     if (authError || !authData.user) {
       console.error('[/api/auth/login] Auth error:', authError);

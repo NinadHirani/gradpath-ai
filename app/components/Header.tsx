@@ -20,11 +20,6 @@ export default function Header() {
   const pathname = usePathname();
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // Close on route change
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
-
   // Close on click outside
   useEffect(() => {
     if (!mobileOpen) return;
@@ -52,7 +47,7 @@ export default function Header() {
   return (
     <header className="header">
       <div className="header-content container-premium">
-        <Link href="/" className="logo" style={{ textDecoration: "none" }}>
+        <Link href="/" className="logo">
           <span className="logo-icon">🧠</span>
           <span className="logo-text">AI Academic Strategist</span>
         </Link>

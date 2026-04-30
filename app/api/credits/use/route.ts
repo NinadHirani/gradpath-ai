@@ -1,13 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getUserCookie } from '@/lib/request-auth';
+import { resolveRequestUserId } from '@/lib/request-auth';
 import { deductCredit, refundCredit, CreditType } from '@/lib/credits-system';
 
 export async function POST(req: NextRequest) {
   try {
-    const userId = await getUserCookie();
-    if (!userId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const auth = await resolveRequestUserId(req);
+    if (!auth.ok) return auth.response;
 
     const { featureType, action } = await req.json();
 
@@ -28,9 +26,9 @@ export async function POST(req: NextRequest) {
     let success = false;
 
     if (action === 'deduct') {
-      success = await deductCredit(userId, featureType as CreditType);
+      success = await deductCredit(auth.userId, featureType as CreditType);
     } else if (action === 'refund') {
-      success = await refundCredit(userId, featureType as CreditType);
+      success = await refundCredit(auth.userId, featureType as CreditType);
     }
 
     return NextResponse.json({ success, action, featureType });

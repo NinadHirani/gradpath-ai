@@ -2,6 +2,7 @@
  * Razorpay Integration Library
  * Handles subscription creation and payment processing
  */
+import crypto from 'crypto';
 
 interface RazorpayConfig {
   keyId: string;
@@ -109,15 +110,13 @@ export async function createRazorpayPlan(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        interval: planConfig.interval,
-        period: planConfig.period,
+        ...planConfig,
         item: {
           active: true,
           description: `GTU AI Companion - ${period === 'monthly' ? 'Monthly' : 'Annual'} Premium`,
           amount: priceInPaise,
           currency: 'INR',
         },
-        ...planConfig,
       }),
     });
 
@@ -145,7 +144,6 @@ export function verifyWebhookSignature(
     throw new Error('Razorpay API secret not configured');
   }
 
-  const crypto = require('crypto');
   const hash = crypto.createHmac('sha256', razorpayConfig.keySecret).update(body).digest('hex');
   return hash === signature;
 }

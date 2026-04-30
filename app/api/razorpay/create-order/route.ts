@@ -1,14 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getUserCookie } from '@/lib/request-auth';
+import { resolveRequestUserId } from '@/lib/request-auth';
 import { supabaseAdmin } from '@/lib/supabase';
 import { createRazorpaySubscription, RAZORPAY_PLANS } from '@/lib/razorpay';
 
 export async function POST(req: NextRequest) {
   try {
-    const userId = await getUserCookie();
-    if (!userId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const auth = await resolveRequestUserId(req);
+    if (!auth.ok) return auth.response;
 
     const { plan_id } = await req.json();
     // plan_id: 'premium_monthly' | 'premium_annual'
@@ -24,7 +22,7 @@ export async function POST(req: NextRequest) {
     const { data: profile, error: profileError } = await supabaseAdmin!
       .from('profiles')
       .select('email')
-      .eq('user_id', userId)
+      .eq('user_id', auth.userId)
       .single();
 
     if (profileError || !profile) {
@@ -40,7 +38,7 @@ export async function POST(req: NextRequest) {
       : RAZORPAY_PLANS.PREMIUM_ANNUAL;
 
     const razorpaySubscription = await createRazorpaySubscription(
-      userId,
+      auth.userId,
       razorpayPlanId,
       1
     );
@@ -56,7 +54,7 @@ export async function POST(req: NextRequest) {
     const { data: subscription, error: insertError } = await supabaseAdmin!
       .from('subscriptions')
       .insert({
-        user_id: userId,
+        user_id: auth.userId,
         tier: 'premium',
         status: 'active',
         billing_cycle: plan_id === 'premium_monthly' ? 'monthly' : 'annual',

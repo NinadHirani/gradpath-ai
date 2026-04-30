@@ -7,6 +7,13 @@ export const DAILY_LIMITS = {
 };
 
 export type CreditType = 'chat_messages' | 'documents_uploaded' | 'roadmaps_generated';
+type CreditUsageField = 'chat_messages_used' | 'documents_uploaded' | 'roadmaps_generated';
+
+const CREDIT_USAGE_FIELDS: Record<CreditType, CreditUsageField> = {
+  chat_messages: 'chat_messages_used',
+  documents_uploaded: 'documents_uploaded',
+  roadmaps_generated: 'roadmaps_generated',
+};
 
 export interface DailyCredits {
   id: string;
@@ -90,7 +97,8 @@ export async function checkCredit(
     };
   }
 
-  const used = credits[`${creditType}_used`] || 0;
+  const field = CREDIT_USAGE_FIELDS[creditType];
+  const used = credits[field] || 0;
   const limit = DAILY_LIMITS[creditType];
   const remaining = limit - used;
 
@@ -118,12 +126,11 @@ export async function deductCredit(
     if (!credits) return false;
 
     const today = new Date().toISOString().split('T')[0];
-    const [used, _, removed] = creditType.split('_');
-    const field = creditType;
+    const field = CREDIT_USAGE_FIELDS[creditType];
 
     const { error } = await supabase
       .from('user_credits')
-      .update({ [field]: credits[`${creditType}_used`] + 1 })
+      .update({ [field]: credits[field] + 1 })
       .eq('user_id', userId)
       .eq('date', today);
 
@@ -151,11 +158,12 @@ export async function refundCredit(
     if (!credits) return false;
 
     const today = new Date().toISOString().split('T')[0];
-    const currentUsed = credits[`${creditType}_used`] || 0;
+    const field = CREDIT_USAGE_FIELDS[creditType];
+    const currentUsed = credits[field] || 0;
 
     const { error } = await supabase
       .from('user_credits')
-      .update({ [creditType]: Math.max(0, currentUsed - 1) })
+      .update({ [field]: Math.max(0, currentUsed - 1) })
       .eq('user_id', userId)
       .eq('date', today);
 
