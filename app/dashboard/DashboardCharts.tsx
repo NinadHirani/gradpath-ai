@@ -11,37 +11,7 @@ import {
   Tooltip as RechartsTooltip, ResponsiveContainer,
 } from "recharts";
 
-// ── Sample data ──────────────────────────────────────────────────────────────
-const WEEKLY_DATA = [
-  { week: "W1", topicsLearned: 4 },
-  { week: "W2", topicsLearned: 7 },
-  { week: "W3", topicsLearned: 5 },
-  { week: "W4", topicsLearned: 11 },
-  { week: "W5", topicsLearned: 9 },
-  { week: "W6", topicsLearned: 14 },
-  { week: "W7", topicsLearned: 12 },
-];
-
-const RETENTION_SCORE = 73;
-const TOPICS_MASTERED = 39;
-const TOPICS_DELTA    = 4;
-const VELOCITY_PCT    = 50;
-const VELOCITY_TREND  = "Increasing";
-
-const HEATMAP_DATA = [
-  { subject: "Mathematics", unit: "Unit 1", weaknessIntensity: 1, topics: ["Fractions", "Decimals"] },
-  { subject: "Mathematics", unit: "Unit 2", weaknessIntensity: 3, topics: ["Quadratic Equations", "Polynomials", "Factoring"] },
-  { subject: "Mathematics", unit: "Unit 3", weaknessIntensity: 0, topics: [] },
-  { subject: "Physics",     unit: "Unit 1", weaknessIntensity: 2, topics: ["Newton's Laws", "Momentum"] },
-  { subject: "Physics",     unit: "Unit 2", weaknessIntensity: 0, topics: [] },
-  { subject: "Physics",     unit: "Unit 3", weaknessIntensity: 3, topics: ["Wave Interference", "Diffraction", "Polarization"] },
-  { subject: "Chemistry",   unit: "Unit 1", weaknessIntensity: 0, topics: [] },
-  { subject: "Chemistry",   unit: "Unit 2", weaknessIntensity: 1, topics: ["Equilibrium Constants"] },
-  { subject: "Chemistry",   unit: "Unit 3", weaknessIntensity: 2, topics: ["Redox Reactions", "Electrochemistry"] },
-  { subject: "Biology",     unit: "Unit 1", weaknessIntensity: 3, topics: ["Meiosis", "Crossing Over", "Genetic Linkage"] },
-  { subject: "Biology",     unit: "Unit 2", weaknessIntensity: 1, topics: ["Enzyme Kinetics"] },
-  { subject: "Biology",     unit: "Unit 3", weaknessIntensity: 0, topics: [] },
-];
+// ── Using real data passed as props ──────────────────────────────────────────
 
 // ── Static config ────────────────────────────────────────────────────────────
 const SUBJECT_EMOJI: Record<string,string> = { Mathematics: "📐", Physics: "⚡️", Chemistry: "🧪", Biology: "🧬" };
@@ -159,22 +129,13 @@ export default function DashboardPreview({
   const [animScore, setAnimScore] = useState<number>(0);
   const [visible,   setVisible]   = useState<boolean>(false);
 
-  const resolvedWeeklyData =
-    Array.isArray(weeklyData) && weeklyData.length > 0 ? weeklyData : WEEKLY_DATA;
-  const resolvedRetentionScore =
-    typeof retentionScore === "number" ? retentionScore : RETENTION_SCORE;
-  const resolvedHeatmapData =
-    Array.isArray(heatmapData) && heatmapData.length > 0 ? heatmapData : HEATMAP_DATA;
-  const resolvedTopicsMastered =
-    typeof topicsMastered === "number" ? topicsMastered : TOPICS_MASTERED;
-  const resolvedTopicsDelta =
-    typeof topicsDelta === "number" ? topicsDelta : TOPICS_DELTA;
-  const resolvedVelocityPct =
-    typeof velocityPct === "number" ? velocityPct : VELOCITY_PCT;
-  const resolvedVelocityTrend =
-    typeof velocityTrend === "string" && velocityTrend.trim().length > 0
-      ? velocityTrend
-      : VELOCITY_TREND;
+  const resolvedWeeklyData = Array.isArray(weeklyData) ? weeklyData : [];
+  const resolvedRetentionScore = typeof retentionScore === "number" ? retentionScore : 0;
+  const resolvedHeatmapData = Array.isArray(heatmapData) ? heatmapData : [];
+  const resolvedTopicsMastered = typeof topicsMastered === "number" ? topicsMastered : 0;
+  const resolvedTopicsDelta = typeof topicsDelta === "number" ? topicsDelta : 0;
+  const resolvedVelocityPct = typeof velocityPct === "number" ? velocityPct : 0;
+  const resolvedVelocityTrend = typeof velocityTrend === "string" ? velocityTrend : "Stable";
 
   useEffect(() => {
     setTimeout(() => setVisible(true), 80);

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { SRSDueCard, SRSSummaryStats } from "./SRSWidgets";
 
 interface DashboardSRSWrapperProps {
@@ -17,9 +18,9 @@ export function DashboardSRSWrapper({
   totalSRSCards,
   reviewedToday,
 }: DashboardSRSWrapperProps) {
+  const router = useRouter();
   const handleStartReview = () => {
-    console.log("Start review clicked - navigate to /study/flashcards");
-    // In a real app: router.push('/study/flashcards');
+    router.push('/study/flashcards');
   };
 
   return (
