@@ -170,7 +170,7 @@ export default function OnboardingPage() {
           {step === 1 && (
             <section className="space-y-5">
               <h2 className="text-xl font-semibold">About you</h2>
-            <div>
+              <div>
               <label className="mb-2 block text-sm text-[var(--text-secondary)]">Name</label>
               <input
                 className={inputClass}

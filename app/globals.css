@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@300;400&family=Inter:wght@400;500;600&display=swap');
 
 @theme {
   --color-background: var(--color-canvas);
@@ -310,30 +309,82 @@ body {
   }
 }
 
-/* Base Card Premium */
+/* Base Card Premium - ElevenLabs Editorial */
 .card-premium {
-  background: rgba(23, 23, 23, 0.6);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--color-surface-card);
   border: 1px solid var(--color-hairline);
-  border-radius: var(--rounded-lg);
+  border-radius: var(--rounded-xl);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .card-premium:hover {
-  border-color: var(--color-primary);
-  box-shadow: var(--shadow-md);
+  border-color: var(--color-hairline-strong);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
   transform: translateY(-2px);
 }
 
-/* Base Button Premium */
+/* Primary Button - ElevenLabs Style */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 10px 20px;
+  height: 40px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border-radius: var(--rounded-pill);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-primary:hover {
+  background: var(--color-primary-active);
+}
+
+.btn-primary:active {
+  background: var(--color-primary-active);
+}
+
+/* Outline Button - ElevenLabs Style */
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 10px 20px;
+  height: 40px;
+  background: transparent;
+  color: var(--color-ink);
+  border-radius: var(--rounded-pill);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  border: 1px solid var(--color-hairline-strong);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-outline:hover {
+  border-color: var(--color-primary);
+  background: rgba(41, 37, 36, 0.04);
+}
+
 .btn-premium {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   padding: 0.75rem 1.5rem;
-  background: transparent;
+  background: var(--color-primary);
   color: white;
   border-radius: var(--rounded-md);
   font-weight: 600;
@@ -346,7 +397,6 @@ body {
 
 .btn-premium:hover {
   transform: scale(1.02);
-  box-shadow: 0 0 24px rgba(16, 163, 249, 0.4);
 }
 
 .btn-premium:active {
@@ -356,9 +406,7 @@ body {
 /* Header */
 .header {
   padding: 1rem 1.5rem;
-  background: rgba(10, 10, 10, 0.8);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
+  background: var(--color-canvas);
   border-bottom: 1px solid var(--color-hairline);
   position: sticky;
   top: 0;
@@ -386,10 +434,10 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: transparent;
+  background: var(--color-primary);
   border-radius: var(--rounded-md);
   font-size: 1.25rem;
-  box-shadow: var(--shadow-md);
+  color: white;
 }
 
 .logo-text {
@@ -401,8 +449,8 @@ body {
 
 .logo-badge {
   padding: 0.2rem 0.5rem;
-  background: var(--accent-green-dim);
-  border: 1px solid rgba(34, 197, 94, 0.3);
+  background: rgba(22, 163, 74, 0.1);
+  border: 1px solid rgba(22, 163, 74, 0.3);
   border-radius: var(--rounded-full);
   font-size: 0.65rem;
   font-weight: 500;
@@ -430,11 +478,12 @@ body {
   border-radius: var(--rounded-md);
   transition: all 0.2s ease;
   white-space: nowrap;
+  opacity: 0.75;
 }
 
 .nav-link:hover {
   color: var(--color-ink);
-  background: rgba(255, 255, 255, 0.06);
+  opacity: 1;
 }
 
 .header-actions {
@@ -445,7 +494,7 @@ body {
 
 .header-btn {
   padding: 0.5rem 0.875rem;
-  background: var(--color-surface-strong);
+  background: transparent;
   border: 1px solid var(--color-hairline);
   border-radius: var(--rounded-md);
   color: var(--color-body);
@@ -456,7 +505,7 @@ body {
 }
 
 .header-btn:hover {
-  background: var(--color-surface-dark-elevated);
+  background: var(--color-surface-strong);
   border-color: var(--color-hairline-strong);
   color: var(--color-ink);
 }
@@ -713,13 +762,12 @@ body {
 
 .hero-title {
   font-size: 2.25rem;
-  font-weight: 700;
+  font-weight: 300;
   letter-spacing: -0.03em;
   margin-bottom: 0.5rem;
-  background: linear-gradient(180deg, #fafafa 0%, #a3a3a3 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  line-height: 1.15;
 }
 
 .hero-subtitle {
@@ -744,7 +792,7 @@ body {
   gap: 0.5rem;
   padding: 0.625rem 1.25rem;
   border: none;
-  border-radius: var(--rounded-md);
+  border-radius: var(--rounded-pill);
   background: transparent;
   color: var(--color-body);
   font-size: 0.8125rem;
@@ -756,13 +804,12 @@ body {
 
 .mode-btn:hover:not(.active) {
   color: var(--color-ink);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(41, 37, 36, 0.04);
 }
 
 .mode-btn.active {
   color: var(--color-ink);
   background: var(--color-surface-strong);
-  box-shadow: var(--shadow-sm);
 }
 
 .mode-btn.active.study::before {
