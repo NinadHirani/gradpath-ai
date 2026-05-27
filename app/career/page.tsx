@@ -81,8 +81,8 @@ type CareerRole = keyof typeof READINESS_DATA;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const card = (extra = {}) => ({
-  background: "#171717", borderRadius: 16,
-  border: "1px solid #2a2a2a", boxShadow: "0 1px 6px rgba(0,0,0,.04)",
+  background: "var(--color-surface-card)", borderRadius: "var(--rounded-xl)",
+  border: "1px solid var(--color-hairline)", boxShadow: "var(--shadow-sm)",
   ...extra,
 });
 
@@ -133,7 +133,7 @@ function CircularProgress({ target, color }: { target: number; color: GaugeColor
       <div style={{ position: "absolute", inset: 0, borderRadius: "50%", background: color.glow, filter: "blur(16px)", transform: "scale(0.85)" }} />
       <svg width="180" height="180" viewBox="0 0 100 100" style={{ transform: "rotate(-90deg)" }}>
         {/* Track */}
-        <circle cx="50" cy="50" r={r} fill="none" stroke="#0a0a0a" strokeWidth="9"/>
+        <circle cx="50" cy="50" r={r} fill="none" stroke="var(--color-surface-strong)" strokeWidth="9"/>
         {/* Progress */}
         <circle cx="50" cy="50" r={r} fill="none"
           stroke={color.stroke} strokeWidth="9"
@@ -145,7 +145,7 @@ function CircularProgress({ target, color }: { target: number; color: GaugeColor
       {/* Text */}
       <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
         <span style={{ fontSize: 36, fontWeight: 900, color: color.text, letterSpacing: "-0.04em", lineHeight: 1 }}>{pct}%</span>
-        <span style={{ fontSize: 10, fontWeight: 700, color: "#737373", textTransform: "uppercase", letterSpacing: "0.1em", marginTop: 4 }}>Ready</span>
+        <span style={{ fontSize: 10, fontWeight: 700, color: "var(--color-muted)", textTransform: "uppercase", letterSpacing: "0.1em", marginTop: 4 }}>Ready</span>
       </div>
     </div>
   );
@@ -186,25 +186,24 @@ export default function CareerPage() {
   });
 
   return (
-    <div style={{ fontFamily: "'Plus Jakarta Sans','Segoe UI',sans-serif", background: "#0a0a0a", minHeight: "100vh", padding: "32px 24px" }}>
+    <main className="main-content container-premium section-spacing" style={{ minHeight: "100vh" }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
         * { box-sizing: border-box; margin: 0; padding: 0; }
         button:focus { outline: none; }
-        ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 4px; }
+        ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: var(--color-hairline-strong); border-radius: 4px; }
       `}</style>
 
-      <div style={{ maxWidth: 1000, margin: "0 auto" }}>
+      <div style={{ maxWidth: 1000, width: "100%", margin: "0 auto" }}>
 
         {/* ── Header ── */}
         <div style={{ ...fadeIn(0), marginBottom: 28 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{ width: 42, height: 42, borderRadius: 12, background: "linear-gradient(135deg,#10a3f9,#10a3f9)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 12px rgba(99,102,241,.3)", flexShrink: 0 }}>
-              <IconBriefcase color="#171717" size={20} />
+            <div style={{ width: 42, height: 42, borderRadius: "var(--rounded-lg)", background: "var(--color-primary)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "var(--shadow-md)", flexShrink: 0 }}>
+              <IconBriefcase color="var(--color-on-primary)" size={20} />
             </div>
             <div>
-              <h1 style={{ fontSize: 22, fontWeight: 800, color: "#fafafa", letterSpacing: "-0.02em" }}>Career Simulator</h1>
-              <p style={{ fontSize: 13, color: "#a3a3a3", marginTop: 2 }}>
+              <h1 style={{ fontSize: 22, fontWeight: 600, color: "var(--color-ink)", letterSpacing: "-0.02em", fontFamily: "var(--font-display)" }}>Career Simulator</h1>
+              <p style={{ fontSize: 13, color: "var(--color-body)", marginTop: 2 }}>
                 See how your coursework aligns with industry roles and generate actionable bridging roadmaps.
               </p>
             </div>
@@ -216,7 +215,7 @@ export default function CareerPage() {
 
           {/* ── Sidebar ── */}
           <div style={{ ...fadeIn(0.1), display: "flex", flexDirection: "column", gap: 6 }}>
-            <span style={{ fontSize: 10, fontWeight: 800, color: "#737373", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 4, paddingLeft: 4 }}>
+            <span style={{ fontSize: 10, fontWeight: 800, color: "var(--color-muted)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 4, paddingLeft: 4 }}>
               Target Roles
             </span>
             {ROLES.map((role, i) => {
@@ -226,18 +225,18 @@ export default function CareerPage() {
               return (
                 <button key={role} onClick={() => setSelectedRole(role)} style={{
                   textAlign: "left", padding: "10px 12px", borderRadius: 10,
-                  border: `1.5px solid ${isActive ? "rgba(16,163,249,0.3)" : "#2a2a2a"}`,
-                  background: isActive ? "rgba(16,163,249,0.12)" : "#171717",
+                  border: `1.5px solid ${isActive ? "rgba(16,163,249,0.3)" : "var(--color-hairline)"}`,
+                  background: isActive ? "rgba(16,163,249,0.12)" : "var(--color-surface-card)",
                   cursor: "pointer",
                   opacity: visible ? 1 : 0,
                   transform: visible ? "none" : "translateX(-8px)",
                   transition: `opacity 0.4s ease ${0.1 + i * 0.05}s, transform 0.4s ease ${0.1 + i * 0.05}s, background 0.15s, border-color 0.15s`,
                 }}>
-                  <span style={{ fontSize: 13, fontWeight: isActive ? 700 : 500, color: isActive ? "#10a3f9" : "#a3a3a3", display: "block", marginBottom: 5 }}>
+                  <span style={{ fontSize: 13, fontWeight: isActive ? 700 : 500, color: isActive ? "var(--accent-blue)" : "var(--color-body)", display: "block", marginBottom: 5 }}>
                     {role}
                   </span>
                   {/* Mini progress bar */}
-                  <div style={{ height: 4, background: "#0a0a0a", borderRadius: 99, overflow: "hidden" }}>
+                  <div style={{ height: 4, background: "var(--color-surface-strong)", borderRadius: 99, overflow: "hidden" }}>
                     <div style={{ height: "100%", width: `${rd.percentage}%`, background: c.stroke, borderRadius: 99 }} />
                   </div>
                   <span style={{ fontSize: 10, fontWeight: 700, color: c.text, marginTop: 4, display: "block" }}>
@@ -257,8 +256,8 @@ export default function CareerPage() {
               <div style={{ position: "absolute", top: -60, right: -60, width: 200, height: 200, borderRadius: "50%", background: color.glow, filter: "blur(40px)", pointerEvents: "none" }} />
 
               <div style={{ position: "relative" }}>
-                <h2 style={{ fontSize: 18, fontWeight: 800, color: "#fafafa", letterSpacing: "-0.02em" }}>{selectedRole}</h2>
-                <p style={{ fontSize: 12, color: "#737373", marginTop: 3, marginBottom: 24 }}>Your Academic Readiness Score</p>
+                <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--color-ink)", letterSpacing: "-0.02em" }}>{selectedRole}</h2>
+                <p style={{ fontSize: 12, color: "var(--color-muted)", marginTop: 3, marginBottom: 24 }}>Your Academic Readiness Score</p>
 
                 {/* Score + skills row */}
                 <div style={{ display: "flex", gap: 24, alignItems: "center", flexWrap: "wrap" }}>
@@ -283,7 +282,7 @@ export default function CareerPage() {
                           {readiness.matchedSkills.map(s => (
                             <div key={s} style={{ display: "flex", alignItems: "center", gap: 7 }}>
                               <div style={{ width: 5, height: 5, borderRadius: "50%", background: "#22c55e", flexShrink: 0 }} />
-                              <span style={{ fontSize: 12, color: "#166534", fontWeight: 500 }}>{s}</span>
+                              <span style={{ fontSize: 12, color: "var(--color-body)", fontWeight: 500 }}>{s}</span>
                             </div>
                           ))}
                         </div>
@@ -325,26 +324,26 @@ export default function CareerPage() {
                 ...fadeIn(0.3),
                 ...card({ padding: "20px 22px" }),
                 borderLeft: "4px solid #10a3f9",
-                background: "#FAFAFE",
+                background: "var(--color-surface-card)",
               }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 14 }}>
                   <div>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
                       <IconTarget color="#10a3f9" size={18} />
-                      <h3 style={{ fontSize: 15, fontWeight: 800, color: "#fafafa" }}>Bridging Roadmap</h3>
+                      <h3 style={{ fontSize: 15, fontWeight: 800, color: "var(--color-ink)" }}>Bridging Roadmap</h3>
                     </div>
-                    <p style={{ fontSize: 12, color: "#a3a3a3", maxWidth: 440, lineHeight: 1.65 }}>
+                    <p style={{ fontSize: 12, color: "var(--color-body)", maxWidth: 440, lineHeight: 1.65 }}>
                       Bridge the gap between your current knowledge and the requirements for{" "}
-                      <strong style={{ color: "#fafafa" }}>{selectedRole}</strong>.{" "}
+                      <strong style={{ color: "var(--color-ink)" }}>{selectedRole}</strong>.{" "}
                       AI will generate a personalised study plan covering all {readiness.missingSkills.length} missing skills.
                     </p>
                   </div>
                   <button style={{
                     display: "flex", alignItems: "center", gap: 8,
                     padding: "12px 20px", borderRadius: 12, fontSize: 13, fontWeight: 700,
-                    background: "linear-gradient(135deg,#10a3f9,#10a3f9)",
-                    color: "#171717", border: "none", cursor: "pointer",
-                    boxShadow: "0 4px 14px rgba(99,102,241,.3)",
+                    background: "var(--color-primary)",
+                    color: "var(--color-on-primary)", border: "none", cursor: "pointer",
+                    boxShadow: "var(--shadow-md)",
                     whiteSpace: "nowrap", flexShrink: 0,
                   }}>
                     Generate Plan <IconArrowRight />
@@ -383,6 +382,6 @@ export default function CareerPage() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

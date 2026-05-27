@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 
 type ResolveUserOptions = {
   allowAnonymousInDev?: boolean;
+  allowAnonymous?: boolean;
 };
 
 type ResolveUserResult =
@@ -15,8 +16,7 @@ export async function resolveRequestUserId(
   request: NextRequest,
   options: ResolveUserOptions = {}
 ): Promise<ResolveUserResult> {
-  // Anonymous fallback is intended for local development only.
-  const { allowAnonymousInDev = true } = options;
+  const { allowAnonymousInDev = true, allowAnonymous = false } = options;
   const isProduction = process.env.NODE_ENV === "production";
   const requireAuth = isProduction || process.env.REQUIRE_AUTH === "true";
 
@@ -64,7 +64,7 @@ export async function resolveRequestUserId(
     }
   }
 
-  if (!requireAuth && allowAnonymousInDev) {
+  if (allowAnonymous || (!requireAuth && allowAnonymousInDev)) {
     return { ok: true, userId: DEFAULT_USER_ID };
   }
 
@@ -76,4 +76,3 @@ export async function resolveRequestUserId(
     ),
   };
 }
-

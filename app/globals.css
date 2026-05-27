@@ -133,6 +133,35 @@
   /* Semantic */
   --color-success: #16a34a;
   --color-error: #dc2626;
+  --color-warning: #f59e0b;
+  --color-info: #10a3f9;
+  --color-purple: #a855f7;
+
+  /* Compatibility tokens used across newer app pages. */
+  --bg-primary: var(--color-canvas);
+  --bg-secondary: var(--color-surface-card);
+  --bg-tertiary: var(--color-surface-strong);
+  --bg-elevated: var(--color-surface-card);
+  --bg-input: var(--color-surface-card);
+  --text-primary: var(--color-ink);
+  --text-secondary: var(--color-body);
+  --text-tertiary: var(--color-muted);
+  --text-muted: var(--color-muted);
+  --border-subtle: var(--color-hairline);
+  --border-default: var(--color-hairline-strong);
+  --accent-primary: var(--color-primary);
+  --accent-primary-hover: var(--color-primary-active);
+  --accent-secondary: var(--color-purple);
+  --accent-blue: var(--color-info);
+  --accent-purple: var(--color-purple);
+  --accent-green: var(--color-success);
+  --accent-amber: var(--color-warning);
+  --accent-red: var(--color-error);
+  --accent-blue-dim: rgba(16, 163, 249, 0.12);
+  --accent-purple-dim: rgba(168, 85, 247, 0.12);
+  --accent-green-dim: rgba(22, 163, 74, 0.12);
+  --accent-amber-dim: rgba(245, 158, 11, 0.12);
+  --color-surface: var(--color-surface-card);
 
   /* Typography */
   --font-display: var(--font-serif, 'EB Garamond'), 'Times New Roman', serif;
@@ -216,6 +245,34 @@
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
   --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.4);
   --shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.2);
+
+  --color-warning: #fbbf24;
+  --color-info: #38bdf8;
+  --color-purple: #c084fc;
+  --bg-primary: var(--color-canvas);
+  --bg-secondary: var(--color-surface-card);
+  --bg-tertiary: var(--color-surface-strong);
+  --bg-elevated: var(--color-surface-card);
+  --bg-input: var(--color-surface-strong);
+  --text-primary: var(--color-ink);
+  --text-secondary: var(--color-body);
+  --text-tertiary: var(--color-muted);
+  --text-muted: var(--color-muted);
+  --border-subtle: var(--color-hairline);
+  --border-default: var(--color-hairline-strong);
+  --accent-primary: var(--color-primary);
+  --accent-primary-hover: var(--color-primary-active);
+  --accent-secondary: var(--color-purple);
+  --accent-blue: var(--color-info);
+  --accent-purple: var(--color-purple);
+  --accent-green: var(--color-success);
+  --accent-amber: var(--color-warning);
+  --accent-red: var(--color-error);
+  --accent-blue-dim: rgba(56, 189, 248, 0.14);
+  --accent-purple-dim: rgba(192, 132, 252, 0.14);
+  --accent-green-dim: rgba(22, 163, 74, 0.16);
+  --accent-amber-dim: rgba(251, 191, 36, 0.16);
+  --color-surface: var(--color-surface-card);
 }
 
 * {

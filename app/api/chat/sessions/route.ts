@@ -12,7 +12,7 @@ interface SessionResponse {
 
 export async function GET(request: NextRequest) {
   try {
-    const auth = await resolveRequestUserId(request);
+    const auth = await resolveRequestUserId(request, { allowAnonymous: true });
     if (!auth.ok) return auth.response;
 
     const searchParams = request.nextUrl.searchParams;
@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const auth = await resolveRequestUserId(request);
+    const auth = await resolveRequestUserId(request, { allowAnonymous: true });
     if (!auth.ok) return auth.response;
 
     const body = await request.json();
@@ -82,4 +82,3 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: "Failed to delete session" }, { status: 500 });
   }
 }
-

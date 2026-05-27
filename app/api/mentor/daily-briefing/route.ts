@@ -104,7 +104,7 @@ export async function GET(request: NextRequest) {
       briefing,
       cached: false,
       generatedAt: Date.now(),
-      model: process.env.GROQ_MODEL || GROQ_MODEL,
+      model: GROQ_MODEL,
     });
   } catch (error) {
     const fallback =

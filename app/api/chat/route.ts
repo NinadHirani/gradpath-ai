@@ -93,7 +93,7 @@ function getConfig() {
     return {
       apiKey: groqApiKey,
       baseUrl: "https://api.groq.com/openai/v1",
-      model: process.env.GROQ_MODEL || GROQ_MODEL,
+      model: GROQ_MODEL,
       embeddingModel: "text-embedding-3-small",
       embeddingApiKey: groqApiKey,
       embeddingBaseUrl: "https://api.groq.com/openai/v1",
@@ -103,7 +103,7 @@ function getConfig() {
   return {
     apiKey: openaiApiKey,
     baseUrl: process.env.OPENAI_API_BASE_URL || "https://api.openai.com/v1",
-    model: process.env.OPENAI_MODEL || "gpt-4o-mini",
+    model: process.env.OPENAI_MODEL?.trim() || "gpt-4o-mini",
     embeddingModel: "text-embedding-3-small",
     embeddingApiKey: openaiApiKey,
     embeddingBaseUrl: process.env.OPENAI_API_BASE_URL || "https://api.openai.com/v1",
@@ -127,7 +127,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<ChatRespo
     }
 
     const { message, mode, useRag, sessionId } = validatedBody;
-    const auth = await resolveRequestUserId(request);
+    const auth = await resolveRequestUserId(request, { allowAnonymous: true });
     if (!auth.ok) {
       return auth.response as NextResponse<{ error: string }>;
     }
@@ -139,15 +139,19 @@ export async function POST(request: NextRequest): Promise<NextResponse<ChatRespo
       const creditResult = await canUseFeature(userId, 'chat_messages');
       userTier = creditResult.tier;
       if (!creditResult.allowed) {
-        debugLog(`[Chat] Credit check BLOCKED for user ${userId}: ${creditResult.reason}`);
-        return NextResponse.json(
-          {
-            error: creditResult.reason || 'Daily chat limit reached. Upgrade to Premium for unlimited access.',
-            code: 'CREDIT_EXHAUSTED',
-            tier: creditResult.tier,
-          },
-          { status: 402 }
-        );
+        if (creditResult.reason === 'Failed to fetch credits') {
+          console.warn(`[Chat] Credit check unavailable for user ${userId}; allowing chat request.`);
+        } else {
+          debugLog(`[Chat] Credit check BLOCKED for user ${userId}: ${creditResult.reason}`);
+          return NextResponse.json(
+            {
+              error: creditResult.reason || 'Daily chat limit reached. Upgrade to Premium for unlimited access.',
+              code: 'CREDIT_EXHAUSTED',
+              tier: creditResult.tier,
+            },
+            { status: 402 }
+          );
+        }
       }
       debugLog(`[Chat] Credit check OK for user ${userId} (tier: ${userTier})`);
     } catch (creditError) {
@@ -575,4 +579,3 @@ export async function POST(request: NextRequest): Promise<NextResponse<ChatRespo
     );
   }
 }
-
