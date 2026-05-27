@@ -60,8 +60,8 @@ function CheckoutContent() {
       const data = await response.json();
 
       // Open Razorpay modal
-      if (window.Razorpay) {
-        const razorpay = new window.Razorpay({
+      if ((window as any).Razorpay) {
+        const razorpay = new (window as any).Razorpay({
           key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
           subscription_id: data.subscription_id,
           name: 'GTU AI Companion',
@@ -203,9 +203,5 @@ export default function CheckoutPage() {
   );
 }
 
-// Extend Window interface for Razorpay
-declare global {
-  interface Window {
-    Razorpay?: new (options: RazorpayCheckoutOptions) => { open: () => void };
-  }
-}
+// Extended Window interface for Razorpay removed to avoid global conflicts
+// Using (window as any).Razorpay instead

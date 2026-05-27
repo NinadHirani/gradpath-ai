@@ -1,42 +1,23 @@
+import { createBrowserClient } from '@supabase/ssr';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
 // Get Supabase URL and keys from environment
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
-// Supabase client for browser - only initialize if credentials exist
-let _supabase: SupabaseClient | null = null;
+// Supabase client for browser
+export const supabase = createBrowserClient(
+  supabaseUrl,
+  supabaseAnonKey
+);
 
-export function getSupabaseClient(): SupabaseClient | null {
-  if (!supabaseUrl || !supabaseAnonKey) {
-    console.warn('[Supabase] Client not initialized - missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY');
-    return null;
-  }
-  
-  if (!_supabase) {
-    _supabase = createClient(supabaseUrl, supabaseAnonKey);
-  }
-  return _supabase;
+export const getSupabaseClient = () => supabase;
+
+export async function getCurrentUser() {
+  const { data: { user } } = await supabase.auth.getUser();
+  return user;
 }
 
-// Export as a lazy property to avoid initialization errors
-// Bind methods properly to avoid losing `this` context
-export const supabase = new Proxy({} as SupabaseClient, {
-  get(_, prop) {
-    const client = getSupabaseClient();
-    if (!client) {
-      throw new Error(
-        `[Supabase] Client not initialized for '${String(prop)}'. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.`
-      );
-    }
-    const value = (client as any)[prop];
-    // Bind functions to the client to preserve `this` context
-    if (typeof value === 'function') {
-      return value.bind(client);
-    }
-    return value;
-  }
-});
 
 // Supabase admin client for server-side operations (service role key)
 export const supabaseAdmin = process.env.SUPABASE_SERVICE_ROLE_KEY

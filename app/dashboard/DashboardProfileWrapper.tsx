@@ -20,15 +20,22 @@ export function DashboardProfileWrapper({ userId = "anonymous" }: DashboardProfi
   const [goalsModalOpen, setGoalsModalOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [profile, setProfile] = useState<UserProfileData | null>(null);
+  const [isAnonymous, setIsAnonymous] = useState(false);
 
   useEffect(() => {
-    // Load profile to get initial goals
     const loadProfile = async () => {
       try {
         const response = await fetch(`/api/profile?userId=${userId}`);
         if (response.ok) {
           const data = await response.json();
           setProfile(data);
+        }
+
+        // Check if user is anonymous
+        const authRes = await fetch('/api/auth/me');
+        if (authRes.ok) {
+          const authData = await authRes.json();
+          setIsAnonymous(authData.isAnonymous || false);
         }
       } catch (error) {
         console.error("Failed to load profile:", error);
@@ -51,6 +58,23 @@ export function DashboardProfileWrapper({ userId = "anonymous" }: DashboardProfi
 
   return (
     <>
+      {isAnonymous && (
+        <div className="mb-6 p-4 rounded-xl border border-[var(--accent-blue)] bg-[rgba(16,163,249,0.05)] flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <span className="text-xl">👋</span>
+            <div>
+              <h4 className="text-sm font-semibold text-[var(--accent-blue)]">You're in Guest Mode</h4>
+              <p className="text-xs text-[var(--text-secondary)]">Your progress won't be saved after you leave.</p>
+            </div>
+          </div>
+          <button 
+            onClick={() => window.location.href = '/auth/signup'}
+            className="px-4 py-1.5 bg-[var(--accent-blue)] text-white text-xs font-semibold rounded-full hover:brightness-110 transition-all"
+          >
+            Create Account
+          </button>
+        </div>
+      )}
       {editMode ? (
         <div className="mb-8 space-y-6">
           <div className="flex items-center justify-between mb-4">

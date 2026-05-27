@@ -1,0 +1,103 @@
+import { useState, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
+
+export interface CheckoutOptions {
+  planId?: 'premium_monthly' | 'premium_annual';
+  onSuccess?: () => void;
+  onError?: (error: string) => void;
+}
+
+export function useRazorpay() {
+  const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
+
+  const loadRazorpayScript = useCallback(() => {
+    return new Promise((resolve) => {
+      if ((window as any).Razorpay) {
+        resolve(true);
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  }, []);
+
+  const initiateCheckout = useCallback(
+    async ({ planId = 'premium_monthly', onSuccess, onError }: CheckoutOptions = {}) => {
+      try {
+        setIsLoading(true);
+
+        // 1. Load Razorpay script
+        const isLoaded = await loadRazorpayScript();
+        if (!isLoaded) {
+          throw new Error('Razorpay SDK failed to load');
+        }
+
+        // 2. Call our API to create the order/subscription
+        const response = await fetch('/api/razorpay/create-order', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ plan_id: planId }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Failed to initialize checkout');
+        }
+
+        // 3. Initialize Razorpay options
+        const options = {
+          key: data.key_id, // Key provided securely by our API
+          subscription_id: data.subscription_id,
+          name: 'AI Academic Strategist',
+          description: 'Premium Subscription',
+          image: '/logo.png', // Fallback, update if you have a real logo path
+          handler: function (response: any) {
+            // Payment successful
+            if (onSuccess) {
+              onSuccess();
+            } else {
+              // Default behavior: refresh the page to update the tier
+              router.refresh();
+            }
+          },
+          prefill: {
+            // Can be left empty, or we could pass user's email if available
+          },
+          theme: {
+            color: '#000000', // Editorial black
+          },
+        };
+
+        const rzp = new (window as any).Razorpay(options);
+
+        rzp.on('payment.failed', function (response: any) {
+          console.error('[Razorpay] Payment Failed', response.error);
+          if (onError) {
+            onError(response.error.description);
+          }
+        });
+
+        rzp.open();
+      } catch (error: any) {
+        console.error('[Razorpay Checkout Error]', error);
+        if (onError) {
+          onError(error.message);
+        } else {
+          alert('Checkout failed: ' + error.message);
+        }
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [loadRazorpayScript, router]
+  );
+
+  return { initiateCheckout, isLoading };
+}

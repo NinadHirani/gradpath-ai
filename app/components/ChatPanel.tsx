@@ -293,12 +293,28 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
   const [showDocList, setShowDocList] = useState(false);
   const [showMentorPopup, setShowMentorPopup] = useState(false);
   const [expandedTopics, setExpandedTopics] = useState<Record<string, TopicExpansionState>>({});
+  const [authData, setAuthData] = useState<{ tier: string; credits: any; isUnlimited: boolean } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Fetch past chats on mount
+  // Fetch past chats and auth data on mount
   useEffect(() => {
     fetchPastChats();
+    fetchAuthData();
   }, []);
+
+  const fetchAuthData = async () => {
+    try {
+      const response = await fetch('/api/auth/me');
+      if (response.ok) {
+        const data = await response.json();
+        if (data.authenticated) {
+          setAuthData({ tier: data.tier, credits: data.credits, isUnlimited: data.isUnlimited });
+        }
+      }
+    } catch (e) {
+      console.warn('[ChatPanel] Error fetching auth data:', e);
+    }
+  };
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -542,6 +558,8 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
       setMessages((prev) => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);
+      // Refresh credits after sending a message
+      fetchAuthData();
     }
   };
 
@@ -611,6 +629,20 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
           >
             ✨ New Chat
           </button>
+          
+          {/* Credit Indicator */}
+          {authData && !authData.isUnlimited && authData.credits?.chat && (
+            <div className="credit-indicator" title={`${authData.credits.chat.remaining} chat credits remaining today`}>
+              <div className="credit-track">
+                <div 
+                  className={`credit-fill ${authData.credits.chat.remaining === 0 ? 'exhausted' : ''}`}
+                  style={{ width: `${(authData.credits.chat.used / authData.credits.chat.limit) * 100}%` }}
+                />
+              </div>
+              <span className="credit-text">{authData.credits.chat.remaining} left</span>
+            </div>
+          )}
+
           <div className="past-chats-dropdown">
             <button
               className="past-chats-btn"

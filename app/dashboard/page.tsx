@@ -7,9 +7,18 @@ import { DashboardSRSWrapper } from './DashboardSRSWrapper';
 import { DashboardProfileWrapper } from './DashboardProfileWrapper';
 import { PYQInsights } from './PYQInsights';
 import { saveDashboardInsights } from '@/lib/dashboard-store';
+import { ClassroomWidget } from './ClassroomWidget';
+
+import { getCurrentUser } from '@/lib/supabase';
+import { redirect } from 'next/navigation';
 
 export default async function DashboardPage() {
-    const userId = 'anonymous';
+    const user = await getCurrentUser();
+    if (!user) {
+        redirect('/auth/login');
+    }
+    const userId = user.id;
+
 
     const [velocityData, retentionScore, heatmapData, srsReviews, pyqData] = await Promise.all([
         getLearningVelocity(userId),
@@ -69,7 +78,10 @@ export default async function DashboardPage() {
     return (
         <main className="max-w-5xl mx-auto px-6 py-8 animate-in fade-in duration-500">
             {/* AI Learning Profile - shows detected strengths/weaknesses with edit option */}
-            <DashboardProfileWrapper userId="anonymous" />
+            <DashboardProfileWrapper userId={userId} />
+
+            {/* Classroom - Students join teacher-led classes */}
+            <ClassroomWidget userId={userId} />
 
             {/* SRS Due Card and Stats - wrapped in client component */}
             <DashboardSRSWrapper

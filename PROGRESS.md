@@ -101,7 +101,14 @@ git status                 # Should be clean (no untracked files)
 | Create teacher signup API | ✅ COMPLETE | Created route | pending |
 | Create Teacher Dashboard | ✅ COMPLETE | Created page | pending |
 | Add "For Teachers" nav link | ✅ COMPLETE | Added to Header | pending |
-| **Phase 3 Completion** | ✅ COMPLETE | Teacher infrastructure ready | pending |
+| **Phase 3.5: Infrastructure** | ✅ COMPLETE | Teacher infrastructure ready | pending |
+| Implement `useRazorpay` hook | ✅ COMPLETE | Dynamic SDK loading + order creation | pending |
+| Wire Payment to TierBadge | ✅ COMPLETE | Sidebar/Header integrated | pending |
+| Wire Payment to CreditPaywall | ✅ COMPLETE | Usage limit gate integrated | pending |
+| Wire Payment to Teacher Analytics | ✅ COMPLETE | Premium analytics integrated | pending |
+| Wire Payment to Recruiter Portal | ✅ COMPLETE | Job posting gate integrated | pending |
+| Wire Payment to Pricing Page | ✅ COMPLETE | Subscribe buttons active | pending |
+| **Phase 3.6: Checkout Flow** | ✅ COMPLETE | Full monetization gate connected | pending |
 
 ---
 

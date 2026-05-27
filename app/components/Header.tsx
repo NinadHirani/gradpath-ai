@@ -2,26 +2,78 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import ThemeToggle from "./ThemeToggle";
+import { TierBadge, type TierType } from "./TierBadge";
+import { createBrowserClient } from "@supabase/ssr";
+import { LogOut, User } from "lucide-react";
 
 const NAV_ITEMS = [
   { href: "/", label: "Home", icon: "" },
   { href: "/dashboard", label: "Dashboard", icon: "📈" },
   { href: "/career", label: "Career", icon: "💼" },
-  { href: "/pyq", label: "Past Papers", icon: "📋" },
-  { href: "/pyq-analysis", label: "PYQ Patterns", icon: "📊" },
+  { href: "/pyq", label: "PYQ Hub", icon: "📋" },
   { href: "/copilot", label: "Academic Copilot", icon: "🎓", special: "copilot" },
   { href: "/sandbox", label: "Mini GPT Lab", icon: "🧪", special: "sandbox" },
   { href: "/teacher/dashboard", label: "For Teachers", icon: "👨‍🏫" },
+  { href: "/recruiter", label: "For Recruiters", icon: "🔍" },
   { href: "/pricing", label: "Pricing", icon: "💎" },
   { href: "/about", label: "About", icon: "" },
 ];
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [user, setUser] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [userTier, setUserTier] = useState<TierType>('free');
+  const [isAnonymous, setIsAnonymous] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
   const menuRef = useRef<HTMLDivElement>(null);
+
+  const supabase = createBrowserClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
+
+  useEffect(() => {
+    const checkUser = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      setUser(session?.user ?? null);
+      setIsAnonymous(session?.user?.is_anonymous ?? false);
+      setLoading(false);
+    };
+
+    checkUser();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      setIsAnonymous(session?.user?.is_anonymous ?? false);
+    });
+
+    return () => subscription.unsubscribe();
+  }, [supabase]);
+
+  // Fetch user tier when authenticated
+  useEffect(() => {
+    if (!user) {
+      setUserTier('free');
+      return;
+    }
+    const fetchTier = async () => {
+      try {
+        const res = await fetch('/api/auth/me');
+        if (res.ok) {
+          const data = await res.json();
+          setUserTier(data.tier || 'free');
+          setIsAnonymous(data.isAnonymous || false);
+        }
+      } catch {
+        // Silently fail — tier defaults to free
+      }
+    };
+    fetchTier();
+  }, [user]);
 
   // Close on click outside
   useEffect(() => {
@@ -46,6 +98,12 @@ export default function Header() {
       document.body.style.overflow = "";
     };
   }, [mobileOpen]);
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    router.push("/auth/login");
+    router.refresh();
+  };
 
   return (
     <header className="header">
@@ -78,6 +136,41 @@ export default function Header() {
         <div className="header-actions">
           <ThemeToggle />
 
+          {!loading && (
+            <div className="flex items-center gap-4">
+              {user ? (
+                <div className="flex items-center gap-2">
+                  {isAnonymous ? (
+                    <span style={{ 
+                      fontSize: '0.625rem', fontWeight: 700, padding: '2px 8px', borderRadius: '4px',
+                      background: 'var(--color-surface-strong)', color: 'var(--color-muted)',
+                      border: '1px solid var(--color-hairline)', textTransform: 'uppercase'
+                    }}>
+                      Guest Mode
+                    </span>
+                  ) : (
+                    <TierBadge tier={userTier} showUpgrade={true} size="sm" />
+                  )}
+                  <button
+                    onClick={handleSignOut}
+                    className="flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-tertiary)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-default)] hover:text-[var(--text-primary)]"
+                  >
+                    <LogOut size={14} />
+                    {isAnonymous ? 'End Session' : 'Sign Out'}
+                  </button>
+                </div>
+              ) : (
+                <Link
+                  href="/auth/login"
+                  className="flex items-center gap-2 rounded-full bg-[var(--accent-blue)] px-4 py-1.5 text-xs font-medium text-white transition hover:brightness-110"
+                >
+                  <User size={14} />
+                  Sign In
+                </Link>
+              )}
+            </div>
+          )}
+
           {/* Mobile Hamburger */}
           <button
             className="mobile-menu-btn"
@@ -107,8 +200,31 @@ export default function Header() {
               <span>{item.label}</span>
             </Link>
           ))}
+          {!loading && (
+            <div className="px-4 py-4 mt-4 border-t border-[var(--border-subtle)]">
+              {user ? (
+                <button
+                  onClick={handleSignOut}
+                  className="flex w-full items-center gap-3 rounded-[10px] px-4 py-3 text-sm font-medium text-[var(--accent-red)] transition hover:bg-[rgba(239,68,68,0.1)]"
+                >
+                  <LogOut size={18} />
+                  Sign Out
+                </button>
+              ) : (
+                <Link
+                  href="/auth/login"
+                  className="flex w-full items-center gap-3 rounded-[10px] bg-[var(--accent-blue)] px-4 py-3 text-sm font-medium text-white transition hover:brightness-110"
+                  onClick={() => setMobileOpen(false)}
+                >
+                  <User size={18} />
+                  Sign In
+                </Link>
+              )}
+            </div>
+          )}
         </nav>
       </div>
     </header>
   );
 }
+

@@ -364,7 +364,7 @@ CREATE INDEX IF NOT EXISTS idx_srs_next_review ON srs_items(user_id, next_review
 
 CREATE TABLE IF NOT EXISTS pyq_questions (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id TEXT DEFAULT 'temp-dev-user',
+  user_id TEXT NOT NULL,
   subject TEXT NOT NULL,
   unit TEXT NOT NULL,
   topic TEXT NOT NULL,
@@ -374,14 +374,8 @@ CREATE TABLE IF NOT EXISTS pyq_questions (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
-INSERT INTO pyq_questions (user_id, subject, year, unit, topic, marks)
-VALUES
-  ('temp-dev-user', 'GTU-CS-DSA', 2023, 'Unit 4', 'Trees', 15),
-  ('temp-dev-user', 'GTU-CS-DSA', 2022, 'Unit 4', 'Trees', 15),
-  ('temp-dev-user', 'GTU-CS-DSA', 2021, 'Unit 2', 'Sorting', 10),
-  ('temp-dev-user', 'GTU-CS-DSA', 2020, 'Unit 4', 'Trees', 15),
-  ('temp-dev-user', 'GTU-CS-DSA', 2019, 'Unit 1', 'Arrays', 10)
-ON CONFLICT DO NOTHING;
+-- Seed data for testing removed. Users will populate this via analysis.
+
 
 -- =============================================
 -- TEACHER LICENSES (Used for Monetization)

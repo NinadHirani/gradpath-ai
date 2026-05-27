@@ -183,3 +183,55 @@ export async function updateSubscriptionTier(
     return false;
   }
 }
+
+/**
+ * Check if an institute has remaining seats
+ */
+export async function getInstituteLicenseStatus(teacherId: string): Promise<{
+  isLicensed: boolean;
+  totalSeats: number;
+  usedSeats: number;
+  remainingSeats: number;
+}> {
+  try {
+    // 1. Get license for teacher (or the institute they belong to)
+    const { data: license, error: licenseError } = await supabase
+      .from('institute_licenses')
+      .select('*')
+      .eq('owner_id', teacherId)
+      .eq('status', 'active')
+      .single();
+
+    if (licenseError || !license) {
+      return { isLicensed: false, totalSeats: 0, usedSeats: 0, remainingSeats: 0 };
+    }
+
+    // 2. Count total students enrolled across all classes owned by this teacher
+    const { data: classes } = await supabase
+      .from('classes')
+      .select('id')
+      .eq('teacher_id', teacherId);
+
+    if (!classes || classes.length === 0) {
+      return { isLicensed: true, totalSeats: license.total_seats, usedSeats: 0, remainingSeats: license.total_seats };
+    }
+
+    const classIds = classes.map(c => c.id);
+    const { count: usedSeats, error: countError } = await supabase
+      .from('class_enrollments')
+      .select('*', { count: 'exact', head: true })
+      .in('class_id', classIds);
+
+    if (countError) throw countError;
+
+    return {
+      isLicensed: true,
+      totalSeats: license.total_seats,
+      usedSeats: usedSeats || 0,
+      remainingSeats: Math.max(0, license.total_seats - (usedSeats || 0)),
+    };
+  } catch (error) {
+    console.error('[Subscription] Institute check failed:', error);
+    return { isLicensed: false, totalSeats: 0, usedSeats: 0, remainingSeats: 0 };
+  }
+}

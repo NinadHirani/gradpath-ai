@@ -2,6 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { useRazorpay } from '@/lib/useRazorpay';
+import { Loader2 } from 'lucide-react';
 
 interface CreditPaywallProps {
   featureType?: 'chat' | 'document' | 'roadmap';
@@ -16,6 +18,8 @@ export function CreditPaywall({
   onClose,
   isOpen = true,
 }: CreditPaywallProps) {
+  const { initiateCheckout, isLoading } = useRazorpay();
+
   if (!isOpen) return null;
 
   const featureNames = {
@@ -72,11 +76,20 @@ export function CreditPaywall({
         </div>
 
         <div className="space-y-3">
-          <Link href="/pricing" className="block">
-            <button className="w-full rounded-[6px] bg-[var(--accent-blue)] py-3 font-semibold text-white transition-colors duration-200 hover:brightness-110">
-              Upgrade to Premium
-            </button>
-          </Link>
+          <button
+            onClick={() => initiateCheckout({ planId: 'premium_monthly' })}
+            disabled={isLoading}
+            className="w-full rounded-[6px] bg-[var(--accent-blue)] py-3 font-semibold text-white transition-colors duration-200 hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          >
+            {isLoading ? (
+              <>
+                <Loader2 size={18} className="animate-spin" />
+                <span>Redirecting to Checkout...</span>
+              </>
+            ) : (
+              'Upgrade to Premium'
+            )}
+          </button>
           <button
             onClick={onClose}
             className="w-full rounded-[6px] border border-[var(--border-subtle)] py-3 font-semibold text-[var(--text-secondary)] transition-colors duration-200 hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]"

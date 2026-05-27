@@ -80,6 +80,7 @@ export async function POST(req: NextRequest) {
         first_payment_amount: razorpaySubscription.first_payment_amount,
         plan_id,
         status: razorpaySubscription.status,
+        key_id: process.env.RAZORPAY_KEY_ID, // Send key to client for checkout
       },
       { status: 201 }
     );

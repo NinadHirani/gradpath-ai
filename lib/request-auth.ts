@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { createServerClient } from "@supabase/ssr";
 import { DEFAULT_USER_ID } from "@/lib/config";
+import { cookies } from "next/headers";
 
 type ResolveUserOptions = {
   allowAnonymousInDev?: boolean;
@@ -15,16 +16,9 @@ export async function resolveRequestUserId(
   options: ResolveUserOptions = {}
 ): Promise<ResolveUserResult> {
   // Anonymous fallback is intended for local development only.
-  // In production, auth is always enforced. In non-production, set REQUIRE_AUTH=true
-  // to force auth checks and disable anonymous fallback.
   const { allowAnonymousInDev = true } = options;
   const isProduction = process.env.NODE_ENV === "production";
   const requireAuth = isProduction || process.env.REQUIRE_AUTH === "true";
-
-  const authHeader = request.headers.get("authorization") || "";
-  const bearer = authHeader.startsWith("Bearer ")
-    ? authHeader.slice("Bearer ".length).trim()
-    : "";
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -39,15 +33,34 @@ export async function resolveRequestUserId(
     };
   }
 
-  if (bearer && supabaseUrl && supabaseAnonKey) {
+  if (supabaseUrl && supabaseAnonKey) {
     try {
-      const supabase = createClient(supabaseUrl, supabaseAnonKey);
-      const { data, error } = await supabase.auth.getUser(bearer);
-      if (!error && data?.user?.id) {
-        return { ok: true, userId: data.user.id };
+      const cookieStore = await cookies();
+      const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+        cookies: {
+          getAll() {
+            return cookieStore.getAll();
+          },
+          setAll(cookiesToSet) {
+            try {
+              cookiesToSet.forEach(({ name, value, options }) =>
+                cookieStore.set(name, value, options)
+              );
+            } catch {
+              // The `setAll` method was called from a Server Component.
+              // This can be ignored if you have middleware refreshing
+              // sessions.
+            }
+          },
+        },
+      });
+
+      const { data: { user }, error } = await supabase.auth.getUser();
+      if (!error && user?.id) {
+        return { ok: true, userId: user.id };
       }
-    } catch {
-      // Fall through to auth-required handling below.
+    } catch (err) {
+      console.error("[Auth] Error resolving user:", err);
     }
   }
 
@@ -63,3 +76,4 @@ export async function resolveRequestUserId(
     ),
   };
 }
+

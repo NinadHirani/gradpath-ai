@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserProfile, updateUserProfile } from "@/lib/user-profile-json";
 import type { UserProfileData } from "@/lib/user-profile-json";
+import { resolveRequestUserId } from "@/lib/request-auth";
 
 export async function GET(request: NextRequest) {
   try {
-    const url = new URL(request.url);
-    const userId = url.searchParams.get("userId") || "anonymous";
+    const auth = await resolveRequestUserId(request);
+    if (!auth.ok) return auth.response;
+    const userId = auth.userId;
 
     const profile = getUserProfile(userId);
 
@@ -25,8 +27,12 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = await resolveRequestUserId(request);
+    if (!auth.ok) return auth.response;
+    const userId = auth.userId;
+
     const body = await request.json();
-    const { userId = "anonymous", profile } = body;
+    const { profile } = body;
 
     if (!profile) {
       return NextResponse.json(
@@ -50,3 +56,4 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+

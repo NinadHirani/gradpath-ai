@@ -2,9 +2,12 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRazorpay } from '@/lib/useRazorpay';
+import { Loader2 } from 'lucide-react';
 
 export default function PricingPage() {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
+  const { initiateCheckout, isLoading } = useRazorpay();
 
   const plans = [
     {
@@ -147,14 +150,20 @@ export default function PricingPage() {
 
               {/* CTA Button */}
               {plan.cta === 'Subscribe Now' ? (
-                <Link href="/subscribe" className="pricing-cta-link">
-                  <button
-                    disabled={plan.ctaDisabled}
-                    className={`pricing-cta-btn ${plan.highlighted ? 'btn-premium' : 'pricing-cta-secondary'} ${plan.ctaDisabled ? 'pricing-cta-disabled' : ''}`}
-                  >
-                    {plan.cta}
-                  </button>
-                </Link>
+                <button
+                  disabled={plan.ctaDisabled || isLoading}
+                  onClick={() => initiateCheckout({ planId: billingCycle === 'monthly' ? 'premium_monthly' : 'premium_annual' })}
+                  className={`pricing-cta-btn ${plan.highlighted ? 'btn-premium' : 'pricing-cta-secondary'} ${plan.ctaDisabled || isLoading ? 'pricing-cta-disabled opacity-50 cursor-not-allowed' : ''} flex items-center justify-center gap-2`}
+                >
+                  {isLoading ? (
+                    <>
+                      <Loader2 size={18} className="animate-spin" />
+                      <span>Loading...</span>
+                    </>
+                  ) : (
+                    plan.cta
+                  )}
+                </button>
               ) : plan.cta === 'Contact Sales' ? (
                 <a href="mailto:contact@gtuaic.com" className="pricing-cta-link">
                   <button className="pricing-cta-btn pricing-cta-secondary">

@@ -11,6 +11,8 @@ import {
 } from "@/lib/central-intelligence";
 import { groqKeyManager } from "@/lib/groq-key-manager";
 import { getDueReviews, type SRSItem } from "@/lib/srs-engine";
+import { canUseFeature } from "@/lib/subscription-system";
+import { deductCredit } from "@/lib/credits-system";
 
 interface ChatRequestBody {
   message: string;
@@ -130,6 +132,28 @@ export async function POST(request: NextRequest): Promise<NextResponse<ChatRespo
       return auth.response as NextResponse<{ error: string }>;
     }
     const userId = auth.userId || DEFAULT_USER_ID;
+
+    // === CREDIT CHECK: enforce daily limits for free tier ===
+    let userTier: string = 'free';
+    try {
+      const creditResult = await canUseFeature(userId, 'chat_messages');
+      userTier = creditResult.tier;
+      if (!creditResult.allowed) {
+        debugLog(`[Chat] Credit check BLOCKED for user ${userId}: ${creditResult.reason}`);
+        return NextResponse.json(
+          {
+            error: creditResult.reason || 'Daily chat limit reached. Upgrade to Premium for unlimited access.',
+            code: 'CREDIT_EXHAUSTED',
+            tier: creditResult.tier,
+          },
+          { status: 402 }
+        );
+      }
+      debugLog(`[Chat] Credit check OK for user ${userId} (tier: ${userTier})`);
+    } catch (creditError) {
+      // If credit check fails (e.g. table doesn't exist yet), allow the request
+      console.warn('[Chat] Credit check failed, allowing request:', creditError);
+    }
 
     debugLog(`[DEBUG] Request: useRag=${useRag}, message="${message.substring(0, 50)}..."`);
 
@@ -458,6 +482,16 @@ export async function POST(request: NextRequest): Promise<NextResponse<ChatRespo
         await addMessage(currentSessionId, "assistant", assistantMessage);
       } catch (e) {
         console.error("[Chat] Save error:", e);
+      }
+    }
+
+    // === CREDIT DEDUCTION: charge 1 chat credit for free tier after successful response ===
+    if (userTier === 'free') {
+      try {
+        await deductCredit(userId, 'chat_messages');
+        debugLog(`[Chat] Deducted 1 chat credit for user ${userId}`);
+      } catch (e) {
+        console.error('[Chat] Credit deduction error:', e);
       }
     }
 

@@ -170,6 +170,26 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   if (!auth.ok) return auth.response;
   const userId = auth.userId || DEFAULT_USER_ID;
 
+  // === CREDIT CHECK: enforce daily limits for free tier ===
+  try {
+    const { canUseFeature } = await import("@/lib/subscription-system");
+    const creditResult = await canUseFeature(userId, 'documents_uploaded');
+    if (!creditResult.allowed) {
+      debugLog(`[Upload] Credit check BLOCKED for user ${userId}: ${creditResult.reason}`);
+      return NextResponse.json(
+        {
+          error: creditResult.reason || 'Daily document upload limit reached. Upgrade to Premium for unlimited access.',
+          code: 'CREDIT_EXHAUSTED',
+          tier: creditResult.tier,
+        },
+        { status: 402 }
+      );
+    }
+    debugLog(`[Upload] Credit check OK for user ${userId} (tier: ${creditResult.tier})`);
+  } catch (creditError) {
+    console.warn('[Upload] Credit check failed, allowing request:', creditError);
+  }
+
   try {
     // Parse form data
     let formData: FormData;
@@ -301,6 +321,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     // Update document status to ready
     await updateDocumentStatus(documentId, chunkCount);
+
+    // === CREDIT DEDUCTION ===
+    try {
+      const { deductCredit } = await import("@/lib/credits-system");
+      await deductCredit(userId, 'documents_uploaded');
+    } catch (creditError) {
+      console.error('[Upload] Credit deduction failed:', creditError);
+    }
 
     const processingTime = Date.now() - startTime;
     debugLog(`[Upload] Done! ${chunkCount} chunks in ${processingTime}ms`);

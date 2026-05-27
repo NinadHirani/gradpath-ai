@@ -1,0 +1,231 @@
+"use client";
+
+import { useState } from "react";
+import { supabase } from "@/lib/supabase";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Mail, Lock, Loader2, ArrowRight, UserPlus, Sparkles, GraduationCap, BookOpen, Briefcase } from "lucide-react";
+
+type UserRole = "student" | "teacher" | "recruiter";
+
+const ROLE_OPTIONS: { value: UserRole; label: string; description: string; icon: React.ReactNode }[] = [
+  {
+    value: "student",
+    label: "Student",
+    description: "Access AI-powered study tools, SRS, and PYQ analysis",
+    icon: <GraduationCap className="w-5 h-5" />,
+  },
+  {
+    value: "teacher",
+    label: "Teacher",
+    description: "Manage classes, upload curricula, and track student progress",
+    icon: <BookOpen className="w-5 h-5" />,
+  },
+  {
+    value: "recruiter",
+    label: "Recruiter",
+    description: "Post jobs and discover top-performing candidates",
+    icon: <Briefcase className="w-5 h-5" />,
+  },
+];
+
+export default function SignupPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState<UserRole>("student");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
+  const router = useRouter();
+
+  const handleSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      // Use the API route which creates profile + credits + session
+      const response = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, role }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to create account");
+      }
+
+      // Sign in on the client side to set the Supabase session cookie
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (signInError) {
+        // Account was created but auto-login failed — send to login page
+        setSuccess(true);
+        return;
+      }
+
+      // Redirect based on role
+      const redirectMap: Record<UserRole, string> = {
+        student: "/dashboard",
+        teacher: "/teacher/dashboard",
+        recruiter: "/recruiter",
+      };
+
+      router.push(redirectMap[role]);
+      router.refresh();
+    } catch (err: any) {
+      setError(err.message || "Failed to create account");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  if (success) {
+    return (
+      <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center p-6">
+        <div className="w-full max-w-md bg-[var(--bg-secondary)] border border-[var(--border-subtle)] p-10 rounded-2xl shadow-2xl text-center animate-in zoom-in duration-500">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-green-500 bg-opacity-10 rounded-full mb-6">
+            <Mail className="w-8 h-8 text-green-500" />
+          </div>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-4">Account Created!</h1>
+          <p className="text-[var(--text-secondary)] mb-8">
+            Your account has been created. Please sign in to continue.
+          </p>
+          <button
+            onClick={() => router.push("/auth/login")}
+            className="w-full bg-[var(--bg-tertiary)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] font-semibold py-3 px-4 rounded-xl transition-all"
+          >
+            Go to Login
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center p-6 relative overflow-hidden">
+      {/* Background Gradients */}
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none -z-10">
+        <div className="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] bg-[var(--accent-secondary)] opacity-5 blur-[120px] rounded-full"></div>
+        <div className="absolute bottom-[-10%] left-[-10%] w-[40%] h-[40%] bg-[var(--accent-primary)] opacity-5 blur-[120px] rounded-full"></div>
+      </div>
+
+      <div className="w-full max-w-md animate-in fade-in slide-in-from-bottom-4 duration-700">
+        <div className="bg-[var(--bg-secondary)] border border-[var(--border-subtle)] p-8 rounded-2xl shadow-2xl backdrop-blur-xl">
+          <div className="mb-8 text-center">
+            <div className="inline-flex items-center justify-center w-12 h-12 bg-[var(--accent-secondary)] bg-opacity-10 rounded-xl mb-4">
+              <UserPlus className="w-6 h-6 text-[var(--accent-secondary)]" />
+            </div>
+            <h1 className="text-3xl font-bold text-[var(--text-primary)] tracking-tight">Create Account</h1>
+            <p className="text-[var(--text-secondary)] mt-2">Start your academic journey</p>
+          </div>
+
+          <form onSubmit={handleSignup} className="space-y-5">
+            {/* Role Selector */}
+            <div>
+              <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2.5 ml-1">I am a...</label>
+              <div className="grid grid-cols-3 gap-2">
+                {ROLE_OPTIONS.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => setRole(option.value)}
+                    className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all text-center ${
+                      role === option.value
+                        ? "border-[var(--accent-secondary)] bg-[var(--accent-secondary)] bg-opacity-10 text-[var(--accent-secondary)]"
+                        : "border-[var(--border-subtle)] bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:border-[var(--border-default)]"
+                    }`}
+                  >
+                    {option.icon}
+                    <span className="text-xs font-semibold">{option.label}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-[var(--text-tertiary)] mt-2 ml-1">
+                {ROLE_OPTIONS.find((o) => o.value === role)?.description}
+              </p>
+            </div>
+
+            {/* Email */}
+            <div>
+              <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1.5 ml-1">Email Address</label>
+              <div className="relative group">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                  <Mail className="h-5 w-5 text-[var(--text-tertiary)] group-focus-within:text-[var(--accent-secondary)] transition-colors" />
+                </div>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="block w-full pl-11 pr-4 py-3 bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:ring-2 focus:ring-[var(--accent-secondary)] focus:border-transparent outline-none transition-all"
+                  placeholder="name@university.edu"
+                />
+              </div>
+            </div>
+
+            {/* Password */}
+            <div>
+              <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1.5 ml-1">Password</label>
+              <div className="relative group">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                  <Lock className="h-5 w-5 text-[var(--text-tertiary)] group-focus-within:text-[var(--accent-secondary)] transition-colors" />
+                </div>
+                <input
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="block w-full pl-11 pr-4 py-3 bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus:ring-2 focus:ring-[var(--accent-secondary)] focus:border-transparent outline-none transition-all"
+                  placeholder="Min. 6 characters"
+                  minLength={6}
+                />
+              </div>
+            </div>
+
+            {error && (
+              <div className="p-3.5 rounded-xl bg-red-500 bg-opacity-10 border border-red-500/20 text-red-500 text-sm animate-in shake duration-300">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full bg-[var(--text-primary)] hover:bg-[#000] text-[var(--bg-primary)] font-semibold py-3.5 px-4 rounded-xl shadow-lg transition-all flex items-center justify-center group active:scale-[0.98]"
+            >
+              {isLoading ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <>
+                  Join as {ROLE_OPTIONS.find((o) => o.value === role)?.label}
+                  <Sparkles className="ml-2 w-5 h-5 group-hover:scale-110 transition-transform text-yellow-400" />
+                </>
+              )}
+            </button>
+          </form>
+
+          <div className="mt-8 pt-6 border-t border-[var(--border-subtle)] text-center">
+            <p className="text-[var(--text-secondary)] text-sm">
+              Already have an account?{" "}
+              <Link href="/auth/login" className="text-[var(--accent-secondary)] font-semibold hover:underline">
+                Sign in
+              </Link>
+            </p>
+          </div>
+        </div>
+        
+        <div className="mt-8 text-center">
+          <Link href="/" className="text-[var(--text-tertiary)] text-xs hover:text-[var(--text-secondary)] transition-colors uppercase tracking-widest font-medium">
+            ← Back to Home
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
