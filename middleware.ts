@@ -42,49 +42,55 @@ export async function middleware(request: NextRequest) {
   const isProtected = protectedPaths.some((path) => request.nextUrl.pathname.startsWith(path));
 
   if (isProtected && !user) {
-    // Redirect to login if trying to access protected route without being logged in
     const url = request.nextUrl.clone();
     url.pathname = "/auth/login";
     url.searchParams.set("next", request.nextUrl.pathname);
     return NextResponse.redirect(url);
   }
 
+  // Onboarding gate
+  if (user && !request.nextUrl.pathname.startsWith("/onboarding") && !request.nextUrl.pathname.startsWith("/auth")) {
+    const { data: profile } = await supabase
+      .from("user_profiles")
+      .select("onboarding_complete")
+      .eq("user_id", user.id)
+      .single();
+
+    if (!profile?.onboarding_complete) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/onboarding";
+      return NextResponse.redirect(url);
+    }
+  }
+
   // Role-based route gating
   if (user) {
     const pathname = request.nextUrl.pathname;
-
-    // Check role-restricted routes
     const roleRestrictedRoutes = [
       { prefix: "/teacher", allowedRoles: ["teacher", "admin"] },
       { prefix: "/recruiter", allowedRoles: ["recruiter", "admin"] },
+      { prefix: "/admin", allowedRoles: ["admin"] },
     ];
 
     for (const route of roleRestrictedRoutes) {
       if (pathname.startsWith(route.prefix)) {
-        try {
-          // Fetch user profile to check role
-          const { data: profile } = await supabase
-            .from("profiles")
-            .select("role")
-            .eq("user_id", user.id)
-            .single();
+        const { data: profile } = await supabase
+          .from("user_profiles")
+          .select("role")
+          .eq("user_id", user.id)
+          .single();
 
-          if (profile && !route.allowedRoles.includes(profile.role)) {
-            // User doesn't have the required role — redirect to dashboard
-            const url = request.nextUrl.clone();
-            url.pathname = "/dashboard";
-            url.searchParams.set("error", "unauthorized_role");
-            return NextResponse.redirect(url);
-          }
-        } catch {
-          // If profile check fails (table doesn't exist yet), allow access
-          console.warn("[Middleware] Role check failed, allowing access");
+        if (profile && !route.allowedRoles.includes((profile as any).role)) {
+          const url = request.nextUrl.clone();
+          url.pathname = "/dashboard";
+          url.searchParams.set("error", "unauthorized_role");
+          return NextResponse.redirect(url);
         }
       }
     }
   }
 
-  // Redirect to dashboard if trying to access auth pages while already logged in
+  // Auth redirect gate
   if (user && request.nextUrl.pathname.startsWith("/auth") && !request.nextUrl.pathname.startsWith("/auth/callback")) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
@@ -96,13 +102,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * Feel free to modify this pattern to include more paths.
-     */
     "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

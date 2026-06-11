@@ -5,6 +5,7 @@
 
 import fs from 'fs';
 import path from 'path';
+import { invalidateCache } from './intelligence-cache';
 
 // ============================================================================
 // Types
@@ -19,6 +20,7 @@ export interface UserProfileData {
   interests?: string[];
   skills?: string[];
   preferences?: Record<string, any>;
+  onboarding_complete?: boolean;
   weakAreas?: string[];
   strongAreas?: string[];
   facts?: string[];
@@ -125,6 +127,12 @@ export function updateUserProfile(userId: string, updates: Partial<UserProfileDa
 
   allProfiles[userId] = updatedProfile;
   saveUserProfile(allProfiles);
+
+  // Invalidate intelligence cache to ensure fresh data in next turn
+  invalidateCache(userId, "studentProfile");
+  invalidateCache(userId, "weakAreas");
+  invalidateCache(userId, "strongAreas");
+  invalidateCache(userId, "jsonProfile");
 
   return updatedProfile;
 }

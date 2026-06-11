@@ -185,7 +185,7 @@ export default function OnboardingPage() {
                 className={inputClass}
                 value={university}
                 onChange={(e) => setUniversity(e.target.value)}
-                placeholder="e.g. GTU"
+                placeholder="e.g. Mumbai University"
               />
             </div>
             <div className="flex flex-wrap gap-3 pt-2">

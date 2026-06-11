@@ -113,7 +113,7 @@ export async function createRazorpayPlan(
         ...planConfig,
         item: {
           active: true,
-          description: `GTU AI Companion - ${period === 'monthly' ? 'Monthly' : 'Annual'} Premium`,
+          description: `AI Academic Strategist - ${period === 'monthly' ? 'Monthly' : 'Annual'} Premium`,
           amount: priceInPaise,
           currency: 'INR',
         },

@@ -208,7 +208,7 @@ async function searchWithGoogle(
 // 2. Syllabus Search — Multi-strategy search with better queries
 // ============================================================================
 
-/** Parse user query like "TOC, Semester 6, GTU" into structured parts */
+/** Parse user query like "TOC, Semester 6, your university" into structured parts */
 function parseQueryParts(query: string): {
   subject: string;
   semester: string;
@@ -381,7 +381,7 @@ CRITICAL RULES:
 3. Generate ALL units (typically 5-8 units for Indian university subjects) with COMPLETE topics and subtopics
 4. Each unit MUST have 3-8 specific topics with 2-5 subtopics each
 5. Use the OFFICIAL unit titles and topic names as used in the actual university syllabus
-6. Include subject codes if you know them (e.g., 3160714 for GTU TOC)
+6. Include subject codes if you know them (e.g., 3160714 for your subject)
 7. If you're not 100% sure about the exact syllabus for that specific university, use the STANDARD curriculum for that subject that's common across Indian technical universities
 8. NEVER return empty units or placeholder topics — always provide substantive content
 9. Return ONLY valid JSON, no markdown fences, no explanation text`;
@@ -1011,7 +1011,7 @@ export async function runFullPipeline(query: string): Promise<{
   }
 
   if (syllabus.totalTopics === 0) {
-    throw new Error(`Could not generate syllabus for "${query}". Try being more specific (e.g., "Theory of Computation, Semester 6, GTU")`);
+    throw new Error(`Could not generate syllabus for "${query}". Try being more specific (e.g., "Theory of Computation, Semester 6, your university")`);
   }
 
   console.log(`[Copilot] Syllabus: ${syllabus.subject} — ${syllabus.units.length} units, ${syllabus.totalTopics} topics`);

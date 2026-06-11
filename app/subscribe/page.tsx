@@ -64,7 +64,7 @@ function CheckoutContent() {
         const razorpay = new (window as any).Razorpay({
           key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
           subscription_id: data.subscription_id,
-          name: 'GTU AI Companion',
+          name: 'AI Academic Strategist',
           description: `Subscribe to ${planNames[planId]}`,
           image: 'https://gtuaic.com/logo.png', // Update with your logo
           handler: onPaymentSuccess,

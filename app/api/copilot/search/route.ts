@@ -6,7 +6,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { runFullPipeline, saveActiveRoadmap } from "@/lib/copilot-engine";
-import { DEFAULT_USER_ID } from "@/lib/config";
+import { resolveRequestUserId } from "@/lib/request-auth";
 
 export const maxDuration = 90; // Allow up to 90s for the full pipeline
 
@@ -17,13 +17,17 @@ function debugLog(...args: unknown[]) {
 }
 
 export async function POST(req: NextRequest) {
+  const auth = await resolveRequestUserId(req);
+  if (!auth.ok) return auth.response;
+  const userId = auth.userId;
+
   try {
     const body = await req.json();
     const query = body.query?.trim();
 
     if (!query) {
       return NextResponse.json(
-        { error: "Missing 'query' field. Example: 'TOC, Semester 6, GTU'" },
+        { error: "Missing 'query' field. Example: 'TOC, Semester 6, your university'" },
         { status: 400 }
       );
     }
@@ -33,7 +37,7 @@ export async function POST(req: NextRequest) {
 
     const { syllabus, roadmap } = await runFullPipeline(query);
 
-    await saveActiveRoadmap(DEFAULT_USER_ID, roadmap, syllabus.subject);
+    await saveActiveRoadmap(userId, roadmap, syllabus.subject);
 
     const elapsed = Date.now() - startTime;
     debugLog(
@@ -61,7 +65,7 @@ export async function POST(req: NextRequest) {
     } else if (error.message?.includes("API")) {
       hint = "Check that GROQ_API_KEY is set in .env.local";
     } else {
-      hint = "Try a more specific query like 'Theory of Computation, Semester 6, GTU'";
+      hint = "Try a more specific query like 'Theory of Computation, Semester 6, your university'";
     }
 
     return NextResponse.json(

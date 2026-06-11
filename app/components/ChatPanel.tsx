@@ -6,7 +6,6 @@ import { PromptBlock } from "./PromptWidgets";
 import MentorPopup from "./MentorPopup";
 import type { RoadmapTopic, TopicExpansion } from "@/lib/copilot-types";
 import { deleteDocument } from "@/lib/documents";
-import { DEFAULT_USER_ID } from "@/lib/config";
 import type { ChatMode, UploadedDocument } from "@/lib/types";
 import { formatChatDate } from "@/lib/utils";
 
@@ -57,6 +56,7 @@ interface Message {
   sources?: SourceInfo[];
   hasDocuments?: boolean;
   toolResult?: ToolResultInfo;
+  sessionId?: string;
 }
 
 interface Section {
@@ -349,7 +349,7 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
     e.stopPropagation();
     try {
       const response = await fetch(
-        `/api/chat/sessions?sessionId=${encodeURIComponent(targetSessionId)}&userId=${encodeURIComponent(DEFAULT_USER_ID)}`,
+        `/api/chat/sessions?sessionId=${encodeURIComponent(targetSessionId)}`,
         { method: "DELETE" }
       );
 
@@ -377,7 +377,7 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
 
   const fetchPastChats = async () => {
     try {
-      const response = await fetch(`/api/chat/sessions?userId=${encodeURIComponent(DEFAULT_USER_ID)}&limit=100`);
+      const response = await fetch(`/api/chat/sessions?limit=100`);
       const data = await response.json();
       if (data.success && data.sessions) {
         setPastChats(data.sessions);
@@ -523,31 +523,67 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
         throw new Error(errorData.error || "Failed to get response");
       }
 
-      const data = await response.json();
-
-      // Update session ID if it's a new session
-      if (data.sessionId && !sessionId) {
-        setSessionId(data.sessionId);
-        fetchPastChats(); // Refresh past chats list when new session is created
-      }
-
-      // Build sources list from retrieval metadata
-      const responseSources: SourceInfo[] = data.retrieval?.sources || [];
-
-      const assistantMessage: Message = {
+      // Handle streaming response
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      
+      let assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: "assistant",
-        content: data.message,
+        content: "",
         timestamp: new Date(),
-        sources: responseSources.length > 0 ? responseSources : undefined,
-        hasDocuments: data.hasDocuments,
-        toolResult: data.toolResult ? {
-          ...data.toolResult,
-          data: data.toolResult.data
-        } : undefined,
       };
 
       setMessages((prev) => [...prev, assistantMessage]);
+
+      let fullContent = "";
+
+      while (reader) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        const chunk = decoder.decode(value);
+        const lines = chunk.split("\n");
+
+        for (const line of lines) {
+          if (line.startsWith("data: ")) {
+            const dataStr = line.slice(6).trim();
+            if (!dataStr) continue;
+
+            try {
+              const data = JSON.parse(dataStr);
+              
+              if (data.type === "metadata") {
+                // Update assistant message with metadata
+                assistantMessage = {
+                  ...assistantMessage,
+                  sessionId: data.sessionId,
+                  sources: data.retrieval?.sources,
+                  hasDocuments: data.hasDocuments,
+                  // Any other metadata
+                };
+                
+                if (data.sessionId && !sessionId) {
+                  setSessionId(data.sessionId);
+                  fetchPastChats();
+                }
+              } else if (data.type === "content") {
+                fullContent += data.content;
+                setMessages((prev) => {
+                  const newMessages = [...prev];
+                  const lastMsg = newMessages[newMessages.length - 1];
+                  if (lastMsg.role === "assistant") {
+                    lastMsg.content = fullContent;
+                  }
+                  return newMessages;
+                });
+              }
+            } catch (e) {
+              // Ignore partial JSON
+            }
+          }
+        }
+      }
     } catch (error) {
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),

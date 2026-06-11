@@ -51,11 +51,15 @@ export async function GET(request: NextRequest) {
 
     const clusters: QuestionCluster[] = groups.map((group) => ({
       id: group.id || group.canonicalQuestion,
+      subject: subject,
       canonicalQuestion: group.canonicalQuestion,
+      normalizedQuestion: group.canonicalQuestion.toLowerCase().trim(),
       frequency: group.askedCount,
       yearsAsked: group.askedYears.map(String),
-      averageMarks: group.marks,
       marksValues: group.occurrences?.map((occ) => occ.marks) || [group.marks],
+      averageMarks: group.marks,
+      questionIds: group.occurrences?.map((occ) => occ.pyqId || "").filter(Boolean) || [],
+      sampleVariants: group.occurrences?.map((occ) => occ.questionText).slice(0, 3) || [],
     }));
 
     const analysis = buildClusterAnalysis(clusters);

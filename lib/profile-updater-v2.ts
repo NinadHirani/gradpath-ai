@@ -162,6 +162,51 @@ export function updateProfileWithSignals(
 
   return currentProfile;
 }
+/**
+ * Update profile with signals and personal facts from the conversation
+ */
+export async function extractAndUpdateProfile(
+  userId: string,
+  messages: Array<{ role: string; content: string }>,
+  aiResponseText: string
+): Promise<UserProfileData> {
+  // 1. Extract signals from the last few messages
+  const lastMessages = messages.slice(-3); // Focus on recent context
+  const allSignals: LearningSignal[] = [];
+
+  for (const msg of lastMessages) {
+    if (msg.role === 'user') {
+      allSignals.push(...extractWeaknesses(msg.content));
+      allSignals.push(...extractStrengths(msg.content));
+    }
+  }
+
+  // 2. Extract signals from AI response (e.g., "I notice you're having trouble with...")
+  if (aiResponseText) {
+    const aiWeaknessSignals = extractWeaknesses(aiResponseText);
+    // Lower confidence for AI-detected weaknesses as it might be reflecting
+    aiWeaknessSignals.forEach(s => s.confidence *= 0.8);
+    allSignals.push(...aiWeaknessSignals);
+  }
+
+  // 3. Update profile with combined signals
+  let profile = updateProfileWithSignals(userId, allSignals);
+
+  // 4. Extract and apply personal facts from last user message
+  const lastUserMsg = [...messages].reverse().find(m => m.role === 'user');
+  if (lastUserMsg) {
+    const fromJson = await import('./user-profile-json');
+    const facts = fromJson.extractFactsFromMessage(lastUserMsg.content);
+    if (Object.keys(facts).length > 0) {
+      profile = fromJson.updateUserProfile(userId, {
+        ...profile,
+        ...facts,
+      });
+    }
+  }
+
+  return profile;
+}
 
 /**
  * Calculate learning velocity from conversation history

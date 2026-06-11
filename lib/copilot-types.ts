@@ -130,7 +130,7 @@ export interface TopicExpansion {
 // ============================================================================
 
 export interface CopilotSearchRequest {
-  query: string;    // e.g. "TOC, Semester 6, GTU"
+  query: string;    // e.g. "TOC, Semester 6, your university"
 }
 
 export interface CopilotRoadmapRequest {

@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getOrCreateSession, addMessage, getConversationContext, generateSessionTitle, updateSession, getSessionMessageCount, ChatMode } from "@/lib/chat-history";
-import { getUserProfile, updateUserProfile, extractFactsFromMessage, getProfileForPrompt } from "@/lib/user-profile-json";
-import { extractWeaknesses, extractStrengths, updateProfileWithSignals } from "@/lib/profile-updater-v2";
+import { getProfileForPrompt } from "@/lib/user-profile-json";
 import { resolveRequestUserId } from "@/lib/request-auth";
-import { DEFAULT_USER_ID, GROQ_MODEL } from "@/lib/config";
+import { GROQ_MODEL } from "@/lib/config";
 import {
   assembleIntelligence,
   buildUnifiedSystemPrompt,
@@ -56,8 +55,6 @@ function debugLog(...args: unknown[]) {
   }
 }
 
-// Prompt text and assembly are centralized in lib/prompts/chat-system.ts.
-
 function validateRequest(body: unknown): ChatRequestBody | null {
   if (!body || typeof body !== "object") return null;
 
@@ -80,7 +77,7 @@ function validateRequest(body: unknown): ChatRequestBody | null {
     message: message.trim(),
     mode: resolvedMode,
     useRag: useRag === undefined ? true : Boolean(useRag),
-    userId: typeof userId === "string" ? userId : DEFAULT_USER_ID,
+    userId: typeof userId === "string" ? userId : undefined,
     sessionId: typeof sessionId === "string" ? sessionId : undefined,
   };
 }
@@ -110,7 +107,7 @@ function getConfig() {
   };
 }
 
-export async function POST(request: NextRequest): Promise<NextResponse<ChatResponse | { error: string }>> {
+export async function POST(request: NextRequest): Promise<Response> {
   const startTime = Date.now();
 
   try {
@@ -127,25 +124,22 @@ export async function POST(request: NextRequest): Promise<NextResponse<ChatRespo
     }
 
     const { message, mode, useRag, sessionId } = validatedBody;
-    const auth = await resolveRequestUserId(request, { allowAnonymous: true });
+    const auth = await resolveRequestUserId(request, { allowAnonymous: false });
     if (!auth.ok) {
-      return auth.response as NextResponse<{ error: string }>;
+      return auth.response;
     }
-    const userId = auth.userId || DEFAULT_USER_ID;
+    const userId = auth.userId;
 
-    // === CREDIT CHECK: enforce daily limits for free tier ===
+    // === CREDIT CHECK ===
     let userTier: string = 'free';
     try {
       const creditResult = await canUseFeature(userId, 'chat_messages');
       userTier = creditResult.tier;
       if (!creditResult.allowed) {
-        if (creditResult.reason === 'Failed to fetch credits') {
-          console.warn(`[Chat] Credit check unavailable for user ${userId}; allowing chat request.`);
-        } else {
-          debugLog(`[Chat] Credit check BLOCKED for user ${userId}: ${creditResult.reason}`);
+        if (creditResult.reason !== 'Failed to fetch credits') {
           return NextResponse.json(
             {
-              error: creditResult.reason || 'Daily chat limit reached. Upgrade to Premium for unlimited access.',
+              error: creditResult.reason || 'Daily chat limit reached.',
               code: 'CREDIT_EXHAUSTED',
               tier: creditResult.tier,
             },
@@ -153,17 +147,13 @@ export async function POST(request: NextRequest): Promise<NextResponse<ChatRespo
           );
         }
       }
-      debugLog(`[Chat] Credit check OK for user ${userId} (tier: ${userTier})`);
     } catch (creditError) {
-      // If credit check fails (e.g. table doesn't exist yet), allow the request
-      console.warn('[Chat] Credit check failed, allowing request:', creditError);
+      console.warn('[Chat] Credit check failed:', creditError);
     }
-
-    debugLog(`[DEBUG] Request: useRag=${useRag}, message="${message.substring(0, 50)}..."`);
 
     let currentSessionId = sessionId || undefined;
 
-    // Step 1: Get or create session (do NOT save user message yet — we fetch history first)
+    // Step 1: Session Management
     let sessionMetadata: Record<string, unknown> | undefined;
     try {
       const session = await getOrCreateSession(userId, currentSessionId, mode as ChatMode);
@@ -171,7 +161,6 @@ export async function POST(request: NextRequest): Promise<NextResponse<ChatRespo
       sessionMetadata = session.metadata;
 
       const messageCount = await getSessionMessageCount(session.id);
-
       if (messageCount <= 0) {
         const title = await generateSessionTitle(message);
         await updateSession(session.id, { title, mode: mode as ChatMode });
@@ -185,33 +174,11 @@ export async function POST(request: NextRequest): Promise<NextResponse<ChatRespo
       return NextResponse.json({ error: "API key not configured" }, { status: 500 });
     }
 
-    // === DEBUG: API Configuration ===
-    debugLog("[DEBUG] Selected API Configuration:");
-    const usingGroq = Boolean(process.env.GROQ_API_KEY) && config.apiKey === process.env.GROQ_API_KEY;
-    debugLog("- Provider:", usingGroq ? "GROQ" : "OpenAI");
-    debugLog("- Base URL:", config.baseUrl);
-    debugLog("- Chat Model:", config.model);
-    debugLog("- Embedding Model:", config.embeddingModel);
-    debugLog(
-      "- Active provider key:",
-      usingGroq
-        ? process.env.GROQ_API_KEY
-          ? "✓ GROQ_API_KEY set"
-          : "❌ GROQ_API_KEY missing"
-        : process.env.OPENAI_API_KEY
-          ? "✓ OPENAI_API_KEY set"
-          : "❌ OPENAI_API_KEY missing"
-    );
-
-    // Session-scoped due reviews are persisted in chat_sessions.metadata.
+    // Spaced Repetition Logic
     let sessionDueReviews: SRSItem[] | undefined;
     if (currentSessionId) {
-      const dueReviewsState = (sessionMetadata?.dueReviewsState || {}) as {
-        dueReviews?: SRSItem[];
-        fetchedAt?: number;
-      };
-      const fetchedAt = typeof dueReviewsState.fetchedAt === "number" ? dueReviewsState.fetchedAt : 0;
-      const isFresh = fetchedAt > 0 && Date.now() - fetchedAt < SESSION_DUE_REVIEWS_TTL;
+      const dueReviewsState = (sessionMetadata?.dueReviewsState || {}) as any;
+      const isFresh = (dueReviewsState.fetchedAt || 0) > 0 && Date.now() - dueReviewsState.fetchedAt < SESSION_DUE_REVIEWS_TTL;
 
       if (isFresh && Array.isArray(dueReviewsState.dueReviews)) {
         sessionDueReviews = dueReviewsState.dueReviews;
@@ -221,14 +188,11 @@ export async function POST(request: NextRequest): Promise<NextResponse<ChatRespo
           await updateSession(currentSessionId, {
             metadata: {
               ...(sessionMetadata || {}),
-              dueReviewsState: {
-                dueReviews: sessionDueReviews,
-                fetchedAt: Date.now(),
-              },
+              dueReviewsState: { dueReviews: sessionDueReviews, fetchedAt: Date.now() },
             },
           });
         } catch (e) {
-          console.error("[Chat] Failed to refresh due reviews in session metadata:", e);
+          console.error("[Chat] Failed to refresh due reviews:", e);
         }
       }
     }
@@ -242,57 +206,24 @@ export async function POST(request: NextRequest): Promise<NextResponse<ChatRespo
         baseUrl: config.embeddingBaseUrl,
         model: config.embeddingModel,
       },
-      {
-        dueReviews: sessionDueReviews,
-      }
+      { dueReviews: sessionDueReviews }
     );
 
-    debugLog(`[Chat] Intelligence assembled in ${intelligence.assemblyTimeMs}ms`);
-    debugLog(`[Chat] intent: ${intelligence.primaryIntent} (${intelligence.intentConfidence.toFixed(2)})`);
-    if (intelligence.intentConfidence < 0.5) {
-      console.warn(
-        `[Intent] Low confidence (${intelligence.intentConfidence.toFixed(2)}) for: "${message}" -> ${intelligence.primaryIntent}`
-      );
-    }
-    debugLog(`[Chat] proactiveInsights: ${intelligence.proactiveInsights.length}`);
-    if (intelligence.errors.length > 0) {
-      debugLog("[Chat] intelligence warnings:", intelligence.errors);
-    }
-
     let systemPrompt = buildUnifiedSystemPrompt(intelligence, mode);
-
     if (intelligence.primaryIntent === "daily_guidance") {
       systemPrompt += "\n\n" + generateDailyBriefing(intelligence);
     }
+    systemPrompt += "\n\n" + getProfileForPrompt(userId);
 
-    // Inject user profile into system prompt for context awareness
-    const userProfileContext = getProfileForPrompt(userId);
-    systemPrompt += "\n\n" + userProfileContext;
-
-    // Step 2: Fetch conversation history BEFORE saving the new user message
-    // This prevents the current message from appearing twice
+    // History
     let conversationHistory: Message[] = [];
     if (currentSessionId) {
-      try {
-        const historyMessages = await getConversationContext(currentSessionId, MAX_CHAT_HISTORY_MESSAGES);
-        conversationHistory = historyMessages
-          .filter(msg => msg.role !== 'system') // exclude system messages from history
-          .map(msg => ({
-            role: msg.role as "user" | "assistant" | "system",
-            content: msg.content,
-          }));
-      } catch (e) {
-        console.error("[Chat] History error:", e);
-      }
-    }
-
-    // Step 3: NOW save the user message to DB (after fetching history)
-    if (currentSessionId) {
-      try {
-        await addMessage(currentSessionId, "user", message);
-      } catch (e) {
-        console.error("[Chat] Save user message error:", e);
-      }
+      const historyMessages = await getConversationContext(currentSessionId, MAX_CHAT_HISTORY_MESSAGES);
+      conversationHistory = historyMessages
+        .filter(msg => msg.role !== 'system')
+        .map(msg => ({ role: msg.role as any, content: msg.content }));
+      
+      await addMessage(currentSessionId, "user", message);
     }
 
     const messages: Message[] = [
@@ -301,31 +232,14 @@ export async function POST(request: NextRequest): Promise<NextResponse<ChatRespo
       { role: "user", content: message },
     ];
 
-    // === DEBUG: Final Request ===
-    debugLog("[DEBUG] === CHAT COMPLETION REQUEST ===");
-    debugLog("- System prompt length:", systemPrompt.length);
-    debugLog("- Conversation history length:", conversationHistory.length);
-    debugLog("- Total messages:", messages.length);
-    debugLog("- Has retrieved context:", !!intelligence.documents.retrievedText);
-
-    // ---- LLM call with Groq → OpenRouter fallback ----
+    // ---- LLM call ----
     let chatResponse: Response | null = null;
     let usedProvider = "groq";
     const shouldRotateGroqKey = (status: number) => [401, 429].includes(status);
-    const shouldFallbackToOpenRouter = (status: number) => [401, 402, 403, 429].includes(status);
 
     try {
-      // 1) Try Groq first (rotate through GROQ_API_KEYS on invalid key/rate-limit before provider fallback)
-      const isGroqPrimary = config.baseUrl.includes("api.groq.com");
-      if (isGroqPrimary) {
-        const groqKeyCount = Math.max(
-          1,
-          (process.env.GROQ_API_KEYS || "")
-            .split(",")
-            .map((k) => k.trim())
-            .filter(Boolean).length,
-        );
-
+      if (config.baseUrl.includes("api.groq.com")) {
+        const groqKeyCount = groqKeyManager.keyCount || 1;
         for (let attempt = 0; attempt < groqKeyCount; attempt++) {
           const currentGroqKey = groqKeyManager.getCurrentKey();
           chatResponse = await fetch(`${config.baseUrl}/chat/completions`, {
@@ -337,245 +251,123 @@ export async function POST(request: NextRequest): Promise<NextResponse<ChatRespo
             body: JSON.stringify({
               model: config.model,
               messages,
-              temperature: 0.55,
-              max_tokens: 2000,
-              top_p: 0.85,
-              frequency_penalty: 0.3,
-              presence_penalty: 0.2,
+              temperature: 0.7,
+              max_tokens: 2048,
+              stream: true,
             }),
           });
-
           if (chatResponse.ok) break;
-
           if (shouldRotateGroqKey(chatResponse.status) && attempt < groqKeyCount - 1) {
             groqKeyManager.rotateKey();
             continue;
           }
-
           break;
         }
-      } else {
-        chatResponse = await fetch(`${config.baseUrl}/chat/completions`, {
+      }
+
+      if (!chatResponse || !chatResponse.ok) {
+        usedProvider = "openrouter";
+        chatResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${config.apiKey}`,
+            Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
           },
           body: JSON.stringify({
-            model: config.model,
+            model: "meta-llama/llama-3.1-70b-instruct",
             messages,
-            temperature: 0.55,
-            max_tokens: 2000,
-            top_p: 0.85,
-            frequency_penalty: 0.3,
-            presence_penalty: 0.2,
+            stream: true,
           }),
         });
       }
+    } catch (error) {
+      console.error("[Chat] Fetch error:", error);
+    }
 
-      // 2) If Groq failed due to auth/rate-limit/billing, try OpenRouter free models (supports multiple keys)
-      if (chatResponse && !chatResponse.ok && shouldFallbackToOpenRouter(chatResponse.status)) {
-        const groqErr = await chatResponse.json().catch(() => ({}));
-        console.warn(`[Chat] Groq request failed (${chatResponse.status}): ${groqErr.error?.message || "unknown"}. Trying OpenRouter...`);
+    if (!chatResponse || !chatResponse.ok) {
+      return NextResponse.json({ error: "AI provider error" }, { status: chatResponse?.status || 500 });
+    }
 
-        const openrouterKeys = [
-          process.env.OPENROUTER_API_KEY,
-          process.env.OPENROUTER_API_KEY_SECOND,
-        ].filter(Boolean);
+    const encoder = new TextEncoder();
+    const decoder = new TextDecoder();
 
-        if (openrouterKeys.length) {
-          const fallbackModels = (
-            process.env.OPENROUTER_MODELS ||
-            "meta-llama/llama-3.3-70b-instruct:free,google/gemma-3-27b-it:free,mistralai/mistral-small-3.1-24b-instruct:free,qwen/qwen3-coder:free,nvidia/nemotron-nano-9b-v2:free"
-          )
-            .split(",")
-            .map((m) => m.trim())
-            .filter(Boolean)
-            .filter((m) => m.toLowerCase().includes(":free"));
+    const stream = new ReadableStream({
+      async start(controller) {
+        // Send metadata first
+        const metadata = {
+          type: "metadata",
+          mode,
+          hasDocuments: intelligence.documents.hasDocuments,
+          retrieval: {
+            retrieved: intelligence.documents.sources.length > 0,
+            sourceCount: intelligence.documents.sources.length,
+            sources: intelligence.documents.sources,
+          },
+          academicContext: intelligence.academicContext,
+          sessionId: currentSessionId,
+          intelligence: {
+            primaryIntent: intelligence.primaryIntent,
+            proactiveInsights: intelligence.proactiveInsights.map(i => ({ type: i.type, emoji: i.emoji, priority: i.priority })),
+            assemblyTimeMs: intelligence.assemblyTimeMs,
+          },
+        };
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify(metadata)}\n\n`));
 
-          let openRouterSucceeded = false;
+        let fullContent = "";
+        const reader = chatResponse!.body?.getReader();
+        if (!reader) { controller.close(); return; }
 
-          for (const openrouterKey of openrouterKeys) {
-            for (const fallbackModel of fallbackModels) {
-              try {
-                debugLog(`[Chat] Trying OpenRouter model: ${fallbackModel} with provided key`);
-                const orResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-                  method: "POST",
-                  headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${openrouterKey}`,
-                    "HTTP-Referer": "http://localhost:3000",
-                    "X-Title": "AI Academic Chat",
-                  },
-                  body: JSON.stringify({
-                    model: fallbackModel,
-                    messages,
-                    temperature: 0.55,
-                    max_tokens: 2000,
-                    top_p: 0.85,
-                  }),
-                });
-
-                if (orResponse.ok) {
-                  chatResponse = orResponse;
-                  usedProvider = `openrouter/${fallbackModel}`;
-                  openRouterSucceeded = true;
-                  debugLog(`[Chat] ✓ OpenRouter success with ${fallbackModel}`);
-                  break;
-                }
-
-                const status = orResponse.status;
-                if ([404, 429, 402, 403].includes(status)) {
-                  console.warn(`[Chat] OpenRouter ${fallbackModel} returned ${status}, trying next model or key...`);
-                  // If rate-limited/billing, jump to next key instead of hammering the same one
-                  if ([429, 402, 403].includes(status)) break;
-                  continue;
-                }
-              } catch (orErr) {
-                console.warn(`[Chat] OpenRouter ${fallbackModel} error:`, orErr);
-                continue;
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            const chunk = decoder.decode(value);
+            const lines = chunk.split("\n");
+            for (const line of lines) {
+              if (line.startsWith("data: ")) {
+                const data = line.slice(6).trim();
+                if (data === "[DONE]") continue;
+                try {
+                  const parsed = JSON.parse(data);
+                  const content = parsed.choices?.[0]?.delta?.content || "";
+                  if (content) {
+                    fullContent += content;
+                    controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "content", content })}\n\n`));
+                  }
+                } catch {}
               }
             }
-
-            if (openRouterSucceeded) break; // stop trying more keys
           }
+        } finally {
+          reader.releaseLock();
         }
-      }
-    } catch (fetchErr) {
-      console.error("[Chat] LLM request error:", fetchErr);
-      const msgText = fetchErr instanceof Error ? fetchErr.message : String(fetchErr);
-      const errorMsg = `[${usedProvider}] LLM request failed: ${msgText}`;
-      return NextResponse.json({ error: errorMsg }, { status: 500 });
-    }
 
-    if (!chatResponse) {
-      return NextResponse.json(
-        { error: `[${usedProvider}] No response received from language model provider` },
-        { status: 502 }
-      );
-    }
+        // Side effects
+        const assistantMessage = fullContent.trim();
+        if (currentSessionId && assistantMessage) {
+          await addMessage(currentSessionId, "assistant", assistantMessage);
+        }
+        if (userTier === 'free') {
+          await deductCredit(userId, 'chat_messages').catch(() => {});
+        }
+        try {
+          const { extractAndUpdateProfile } = await import("@/lib/profile-updater-v2");
+          await extractAndUpdateProfile(userId, messages, assistantMessage);
+        } catch {}
 
-    if (!chatResponse.ok) {
-      const errorData = await chatResponse.json().catch(() => ({}));
-      const baseMsg = errorData.error?.message || chatResponse.statusText || "AI request failed";
-      const errorMsg = `[${usedProvider}] ${baseMsg} (status ${chatResponse.status})`;
-      console.error("❌ [DEBUG] Chat API Error:", errorMsg);
-      console.error("- Status:", chatResponse.status, chatResponse.statusText);
-      console.error("- Provider:", usedProvider);
-      console.error("- Response:", errorData);
-      return NextResponse.json({ error: errorMsg }, { status: chatResponse.status });
-    }
-
-    debugLog(`[Chat] Response from provider: ${usedProvider}`);
-
-    const responseData = await chatResponse.json();
-    let assistantMessage = responseData.choices?.[0]?.message?.content ||
-      "I couldn't generate a response. Please try again.";
-
-    assistantMessage = assistantMessage.trim();
-
-    // === DEBUG: Response Results ===
-    debugLog("[DEBUG] === FINAL RESULTS ===");
-    debugLog("- Assistant message length:", assistantMessage.length);
-    debugLog("- Has documents:", intelligence.documents.hasDocuments);
-    debugLog("- Sources retrieved:", intelligence.documents.sources.length);
-    debugLog("- Total processing time:", Date.now() - startTime, "ms");
-
-    if (currentSessionId) {
-      try {
-        await addMessage(currentSessionId, "assistant", assistantMessage);
-      } catch (e) {
-        console.error("[Chat] Save error:", e);
-      }
-    }
-
-    // === CREDIT DEDUCTION: charge 1 chat credit for free tier after successful response ===
-    if (userTier === 'free') {
-      try {
-        await deductCredit(userId, 'chat_messages');
-        debugLog(`[Chat] Deducted 1 chat credit for user ${userId}`);
-      } catch (e) {
-        console.error('[Chat] Credit deduction error:', e);
-      }
-    }
-
-    // Auto-update user profile from conversation (enhanced signal extraction)
-    try {
-      debugLog('[Chat] Processing message for learning signals...');
-
-      // Extract personal facts (name, university, etc.)
-      const extractedFacts = extractFactsFromMessage(message);
-      debugLog('[Chat] Extracted facts:', extractedFacts);
-
-      // Extract learning signals with confidence scoring
-      const weaknessSignals = extractWeaknesses(message);
-      const strengthSignals = extractStrengths(message);
-      debugLog('[Chat] Weakness signals:', weaknessSignals.map(s => ({ topic: s.topic, confidence: s.confidence })));
-      debugLog('[Chat] Strength signals:', strengthSignals.map(s => ({ topic: s.topic, confidence: s.confidence })));
-
-      // Combine all signals
-      const allSignals = [...weaknessSignals, ...strengthSignals];
-
-      // Update profile with signals
-      let updatedProfile = updateProfileWithSignals(userId, allSignals);
-      debugLog('[Chat] Updated weak areas:', updatedProfile.weakAreas);
-      debugLog('[Chat] Updated strong areas:', updatedProfile.strongAreas);
-
-      // Also apply personal facts if found
-      if (Object.keys(extractedFacts).length > 0) {
-        updatedProfile = updateUserProfile(userId, {
-          ...updatedProfile,
-          ...extractedFacts,
-        });
-        debugLog('[Chat] Applied personal facts:', extractedFacts);
-      }
-    } catch (e) {
-      console.error("[Chat] Profile update error:", e);
-    }
-
-    const totalTime = Date.now() - startTime;
-
-    debugLog("[DEBUG] === RESPONSE SUMMARY ===");
-    debugLog("✓ Chat completed successfully");
-    debugLog("- Mode:", mode);
-    debugLog("- RAG enabled:", useRag);
-    debugLog("- Documents available:", intelligence.documents.hasDocuments);
-    debugLog("- Context retrieved:", !!intelligence.documents.retrievedText);
-    debugLog("- Sources found:", intelligence.documents.sources.length);
-    debugLog("- Processing time:", totalTime, "ms");
-    debugLog("=====================================");
-
-    return NextResponse.json({
-      message: assistantMessage,
-      mode,
-      hasDocuments: intelligence.documents.hasDocuments,
-      retrieval: {
-        retrieved: intelligence.documents.sources.length > 0,
-        sourceCount: intelligence.documents.sources.length,
-        sources: intelligence.documents.sources,
-      },
-      academicContext: intelligence.academicContext,
-      sessionId: currentSessionId,
-      intelligence: {
-        primaryIntent: intelligence.primaryIntent,
-        proactiveInsights: intelligence.proactiveInsights.map((insight) => ({
-          type: insight.type,
-          emoji: insight.emoji,
-          priority: insight.priority,
-        })),
-        assemblyTimeMs: intelligence.assemblyTimeMs,
+        controller.close();
       },
     });
 
+    return new Response(stream, {
+      headers: {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache",
+        "Connection": "keep-alive",
+      },
+    });
   } catch (error) {
-    console.error("❌ [DEBUG] CRITICAL ERROR:", error);
-    console.error("- Error type:", error instanceof Error ? error.constructor.name : typeof error);
-    console.error("- Error message:", error instanceof Error ? error.message : 'Unknown error');
-    console.error("- Error stack:", error instanceof Error ? error.stack : 'No stack trace');
-
-    return NextResponse.json(
-      { error: "An unexpected error occurred. Please try again." },
-      { status: 500 }
-    );
+    console.error("❌ Chat API error:", error);
+    return NextResponse.json({ error: "Unexpected error" }, { status: 500 });
   }
 }

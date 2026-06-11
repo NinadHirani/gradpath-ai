@@ -47,12 +47,14 @@ export async function POST(request: NextRequest) {
       ...profile,
       name,
       university,
+      onboarding_complete: true,
     });
 
     try {
       await supabase.from("user_profiles").upsert({
         user_id: userId,
         weak_topics: subjects,
+        onboarding_complete: true,
         repeated_questions: [],
         learning_patterns: {
           repeatedQuestions: [],

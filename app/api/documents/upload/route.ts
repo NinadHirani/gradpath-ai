@@ -9,7 +9,6 @@ import { processDocument } from "@/lib/rag";
 import { processDocumentFile, validateFile } from "@/lib/document-processor";
 import { supabaseAdmin } from "@/lib/supabase";
 import { resolveRequestUserId } from "@/lib/request-auth";
-import { DEFAULT_USER_ID } from "@/lib/config";
 import { MAX_FILE_SIZE } from "@/lib/types";
 import { randomUUID } from "crypto";
 
@@ -168,7 +167,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const startTime = Date.now();
   const auth = await resolveRequestUserId(request);
   if (!auth.ok) return auth.response;
-  const userId = auth.userId || DEFAULT_USER_ID;
+  const userId = auth.userId;
 
   // === CREDIT CHECK: enforce daily limits for free tier ===
   try {

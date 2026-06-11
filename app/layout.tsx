@@ -3,6 +3,7 @@ import { EB_Garamond, Inter } from "next/font/google";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import CtaBand from "./components/CtaBand";
+import { Toaster } from "sonner";
 import "./globals.css";
 
 const ebGaramond = EB_Garamond({
@@ -55,6 +56,7 @@ export default function RootLayout({
           <CtaBand />
           <Footer />
         </div>
+        <Toaster position="bottom-right" richColors />
       </body>
     </html>
   );

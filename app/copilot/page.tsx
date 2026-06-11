@@ -196,7 +196,7 @@ export default function CopilotPage() {
           AI Academic Copilot
         </h1>
         <p className="hero-subtitle copilot-hero-subtitle">
-          Enter a subject query like <strong>&quot;TOC, Semester 6, GTU&quot;</strong> — the system will find the official syllabus,
+          Enter a subject query like <strong>&quot;TOC, Semester 6, your university&quot;</strong> — the system will find the official syllabus,
           build a study roadmap, and let you deep-dive into each topic with real resources.
         </p>
       </div>
@@ -209,7 +209,7 @@ export default function CopilotPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-          placeholder="e.g., TOC, Semester 6, GTU"
+          placeholder="e.g., TOC, Semester 6, your university"
           className="copilot-search-input"
           disabled={isLoading}
         />
