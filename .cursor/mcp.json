@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "academic-strategist": {
+      "command": "node",
+      "args": [
+        "/Users/ninadhirani/Downloads/mcp-academic-strategist/dist/index.js"
+      ],
+      "env": {
+        "ACADEMIC_STRATEGIST_URL": "http://localhost:3000",
+        "ACADEMIC_STRATEGIST_USER_ID": "anonymous"
+      }
+    }
+  }
+}

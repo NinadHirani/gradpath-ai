@@ -1,0 +1,84 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getPYQStore } from "@/lib/pyq/store";
+import { buildClusterAnalysis } from "@/lib/pyq/analysis-service";
+import type { QuestionCluster } from "@/lib/pyq/types";
+import { resolveRequestUserId } from "@/lib/request-auth";
+
+export async function GET(request: NextRequest) {
+  try {
+    const auth = await resolveRequestUserId(request, { allowAnonymous: true });
+    if (!auth.ok) return auth.response;
+
+    const { searchParams } = new URL(request.url);
+    const subject = searchParams.get("subject")?.trim();
+
+    if (!subject) {
+      return NextResponse.json(
+        { error: "subject query parameter is required" },
+        { status: 400 }
+      );
+    }
+
+    const store = getPYQStore();
+    const groups = await store.getConsolidatedGroups(subject);
+
+    if (groups.length === 0) {
+      const questions = await store.getBySubject(subject);
+      if (questions.length === 0) {
+        return NextResponse.json({ patterns: [], topTopics: [] });
+      }
+
+      const topicMap = new Map<string, number>();
+      for (const question of questions) {
+        topicMap.set(question.topic, (topicMap.get(question.topic) || 0) + 1);
+      }
+
+      const topTopics = Array.from(topicMap.entries())
+        .map(([topic, frequency]) => ({ topic, frequency }))
+        .sort((a, b) => b.frequency - a.frequency)
+        .slice(0, 10);
+
+      const patterns = questions.slice(0, 20).map((question) => ({
+        canonicalQuestion: question.questionText,
+        frequency: 1,
+        yearsAsked: [String(question.year)],
+        probabilityScore: 0.5,
+        averageMarks: question.marks,
+      }));
+
+      return NextResponse.json({ patterns, topTopics, subject });
+    }
+
+    const clusters: QuestionCluster[] = groups.map((group) => ({
+      id: group.id || group.canonicalQuestion,
+      canonicalQuestion: group.canonicalQuestion,
+      frequency: group.askedCount,
+      yearsAsked: group.askedYears.map(String),
+      averageMarks: group.marks,
+      marksValues: group.occurrences?.map((occ) => occ.marks) || [group.marks],
+    }));
+
+    const analysis = buildClusterAnalysis(clusters);
+
+    return NextResponse.json({
+      subject,
+      patterns: analysis.questionAnalytics.map((item) => ({
+        canonicalQuestion: item.canonicalQuestion,
+        frequency: item.frequency,
+        yearsAsked: item.yearsAsked,
+        probabilityScore: item.probabilityScore,
+        averageMarks: item.averageMarks,
+      })),
+      topTopics: analysis.mostImportantTopics.map((item) => ({
+        topic: item.topic,
+        frequency: item.frequency,
+      })),
+    });
+  } catch (error) {
+    console.error("[PYQ Patterns API] Error:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch PYQ patterns" },
+      { status: 500 }
+    );
+  }
+}
