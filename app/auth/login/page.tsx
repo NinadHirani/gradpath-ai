@@ -4,7 +4,7 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Mail, Lock, Loader2, ArrowRight, User } from "lucide-react";
+import { Mail, Lock, Loader2, ArrowRight } from "lucide-react";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -30,24 +30,6 @@ export default function LoginPage() {
       router.refresh();
     } catch (err: any) {
       setError(err.message || "Failed to sign in");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleGuestLogin = async () => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const { error } = await supabase.auth.signInAnonymously();
-      
-      if (error) throw error;
-
-      router.push("/dashboard");
-      router.refresh();
-    } catch (err: any) {
-      setError(err.message || "Guest access is currently unavailable. Please sign up.");
     } finally {
       setIsLoading(false);
     }
@@ -128,25 +110,6 @@ export default function LoginPage() {
                   <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </>
               )}
-            </button>
-
-            <div className="relative my-6">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-[var(--border-subtle)]"></div>
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-[var(--bg-secondary)] px-3 text-[var(--text-tertiary)] font-medium">Or continue with</span>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleGuestLogin}
-              disabled={isLoading}
-              className="w-full bg-[var(--bg-tertiary)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] font-medium py-3 px-4 rounded-xl border border-[var(--border-subtle)] transition-all flex items-center justify-center gap-2 group active:scale-[0.98]"
-            >
-              <User className="w-4 h-4 text-[var(--text-secondary)]" />
-              Continue as Guest
             </button>
           </form>
 

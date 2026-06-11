@@ -48,23 +48,24 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Onboarding gate
-  if (user && !request.nextUrl.pathname.startsWith("/onboarding") && !request.nextUrl.pathname.startsWith("/auth")) {
+  // Unified Profile Fetch (Gating + Role check)
+  if (user) {
     const { data: profile } = await supabase
       .from("user_profiles")
-      .select("onboarding_complete")
+      .select("onboarding_complete, role")
       .eq("user_id", user.id)
       .single();
 
-    if (!profile?.onboarding_complete) {
-      const url = request.nextUrl.clone();
-      url.pathname = "/onboarding";
-      return NextResponse.redirect(url);
+    // 1. Onboarding gate
+    if (!request.nextUrl.pathname.startsWith("/onboarding") && !request.nextUrl.pathname.startsWith("/auth")) {
+      if (!profile?.onboarding_complete) {
+        const url = request.nextUrl.clone();
+        url.pathname = "/onboarding";
+        return NextResponse.redirect(url);
+      }
     }
-  }
 
-  // Role-based route gating
-  if (user) {
+    // 2. Role-based route gating
     const pathname = request.nextUrl.pathname;
     const roleRestrictedRoutes = [
       { prefix: "/teacher", allowedRoles: ["teacher", "admin"] },
@@ -74,12 +75,6 @@ export async function middleware(request: NextRequest) {
 
     for (const route of roleRestrictedRoutes) {
       if (pathname.startsWith(route.prefix)) {
-        const { data: profile } = await supabase
-          .from("user_profiles")
-          .select("role")
-          .eq("user_id", user.id)
-          .single();
-
         if (profile && !route.allowedRoles.includes((profile as any).role)) {
           const url = request.nextUrl.clone();
           url.pathname = "/dashboard";

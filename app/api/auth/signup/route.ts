@@ -28,115 +28,52 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Create auth user
-    const { data: authData, error: authError } = await supabaseAdmin!.auth.admin.createUser({
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    
+    if (!supabaseUrl || !supabaseAnonKey) {
+      return NextResponse.json({ error: 'Supabase is not configured' }, { status: 500 });
+    }
+
+    // Use anon client for standard signup (enforces email verification if enabled)
+    const supabase = createClient(supabaseUrl, supabaseAnonKey);
+    const { data: authData, error: authError } = await supabase.auth.signUp({
       email,
       password,
-      email_confirm: true,
+      options: {
+        data: { role },
+        emailRedirectTo: `${new URL(req.url).origin}/auth/callback`,
+      },
     });
 
-    if (authError) {
-      console.error('[/api/auth/signup] Auth creation error:', authError);
+    if (authError || !authData.user) {
+      console.error('[/api/auth/signup] Auth error:', authError);
       return NextResponse.json(
-        { error: authError.message || 'Failed to create user' },
+        { error: authError?.message || 'Failed to create account' },
         { status: 400 }
       );
     }
 
     const userId = authData.user.id;
 
-    // Create profile
+    // Create user profile entry using admin client
     const { error: profileError } = await supabaseAdmin!
-      .from('profiles')
-      .insert({
+      .from('user_profiles')
+      .upsert({
         user_id: userId,
-        email,
-        role,
-        subscription_tier: 'free',
+        onboarding_complete: false,
       });
 
     if (profileError) {
       console.error('[/api/auth/signup] Profile creation error:', profileError);
-      // Rollback auth user
-      await supabaseAdmin!.auth.admin.deleteUser(userId);
-      return NextResponse.json(
-        { error: 'Failed to create user profile' },
-        { status: 500 }
-      );
     }
 
-    // Create daily credits (for students and teachers)
-    if (role === 'student' || role === 'teacher') {
-      const today = new Date().toISOString().split('T')[0];
-      const { error: creditsError } = await supabaseAdmin!
-        .from('user_credits')
-        .insert({
-          user_id: userId,
-          date: today,
-          chat_messages_used: 0,
-          documents_uploaded: 0,
-          roadmaps_generated: 0,
-        });
+    return NextResponse.json({
+      success: true,
+      message: 'Check your email for a confirmation link.',
+      userId,
+    }, { status: 201 });
 
-      if (creditsError) {
-        console.error('[/api/auth/signup] Credits creation error:', creditsError);
-        // Continue anyway - credits can be created on first use
-      }
-    }
-
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (!supabaseUrl || !supabaseAnonKey) {
-      return NextResponse.json(
-        { error: 'Supabase auth is not configured' },
-        { status: 500 }
-      );
-    }
-
-    const authClient = createClient(supabaseUrl, supabaseAnonKey);
-    const { data: sessionData, error: sessionError } = await authClient.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    if (sessionError) {
-      console.error('[/api/auth/signup] Session creation error:', sessionError);
-      return NextResponse.json(
-        { error: 'Failed to create session' },
-        { status: 500 }
-      );
-    }
-
-    // Build response with cookies
-    const response = NextResponse.json(
-      {
-        user_id: userId,
-        email,
-        role,
-        subscription_tier: 'free',
-        access_token: sessionData.session?.access_token,
-      },
-      { status: 201 }
-    );
-
-    // Set session cookies
-    if (sessionData.session) {
-      response.cookies.set('sb-access-token', sessionData.session.access_token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 60 * 60 * 24 * 365, // 1 year
-      });
-
-      response.cookies.set('sb-refresh-token', sessionData.session.refresh_token || '', {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 60 * 60 * 24 * 365,
-      });
-    }
-
-    return response;
   } catch (error) {
     console.error('[/api/auth/signup] Unexpected error:', error);
     return NextResponse.json(
