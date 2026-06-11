@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
 
     // Verify recruiter role
     const { data: profile } = await supabaseAdmin!
-      .from('profiles')
+      .from('user_profiles')
       .select('role')
       .eq('user_id', auth.userId)
       .single();
@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
       .select(`
         id, applied_at, status, cover_note,
         recruiter_jobs!inner ( id, title, company, recruiter_id ),
-        profiles:student_id ( email )
+        student:user_profiles!student_id ( email )
       `)
       .eq('recruiter_jobs.recruiter_id', auth.userId)
       .order('applied_at', { ascending: false });
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
 
     // Verify student role
     const { data: profile } = await supabaseAdmin!
-      .from('profiles')
+      .from('user_profiles')
       .select('role')
       .eq('user_id', auth.userId)
       .single();

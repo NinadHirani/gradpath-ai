@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
 
     // Verify recruiter role
     const { data: profile } = await supabaseAdmin!
-      .from('profiles')
+      .from('user_profiles')
       .select('role')
       .eq('user_id', auth.userId)
       .single();
@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
 
     // Verify recruiter role
     const { data: profile } = await supabaseAdmin!
-      .from('profiles')
+      .from('user_profiles')
       .select('role')
       .eq('user_id', auth.userId)
       .single();

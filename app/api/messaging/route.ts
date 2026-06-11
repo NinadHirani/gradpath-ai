@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
       .from('class_messages')
       .select(`
         *,
-        sender:profiles!sender_id (
+        sender:user_profiles!sender_id (
           full_name,
           email
         )

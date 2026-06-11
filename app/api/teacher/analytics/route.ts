@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
 
     // Verify teacher role
     const { data: profile } = await supabaseAdmin!
-      .from('profiles')
+      .from('user_profiles')
       .select('role')
       .eq('user_id', auth.userId)
       .single();
@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
 
     // Count total students
     const { count: totalStudents } = await supabaseAdmin!
-      .from('profiles')
+      .from('user_profiles')
       .select('*', { count: 'exact', head: true })
       .eq('role', 'student');
 
@@ -55,7 +55,7 @@ export async function GET(req: NextRequest) {
 
     // Get premium vs free distribution
     const { data: tierDistribution } = await supabaseAdmin!
-      .from('profiles')
+      .from('user_profiles')
       .select('subscription_tier')
       .eq('role', 'student');
 

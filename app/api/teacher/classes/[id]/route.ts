@@ -37,7 +37,7 @@ export async function GET(
       .from('class_enrollments')
       .select(`
         enrolled_at,
-        student:profiles!inner (
+        student:user_profiles!inner (
           user_id,
           email,
           subscription_tier,

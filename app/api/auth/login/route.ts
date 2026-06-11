@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
 
     // Fetch profile
     const { data: profile, error: profileError } = await supabaseAdmin!
-      .from('profiles')
+      .from('user_profiles')
       .select('role, subscription_tier, email')
       .eq('user_id', userId)
       .single();

@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
 
     // Verify teacher role
     const { data: profile } = await supabaseAdmin!
-      .from('profiles')
+      .from('user_profiles')
       .select('role')
       .eq('user_id', auth.userId)
       .single();
@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
 
     // Fetch student profiles (students who have profiles)
     const { data: students, error } = await supabaseAdmin!
-      .from('profiles')
+      .from('user_profiles')
       .select('user_id, email, created_at')
       .eq('role', 'student')
       .order('created_at', { ascending: false })
@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
 
     // Verify teacher role
     const { data: profile } = await supabaseAdmin!
-      .from('profiles')
+      .from('user_profiles')
       .select('role')
       .eq('user_id', auth.userId)
       .single();
@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
 
     // Check if student exists
     const { data: studentProfile, error: findError } = await supabaseAdmin!
-      .from('profiles')
+      .from('user_profiles')
       .select('user_id, email, role')
       .eq('email', email)
       .single();

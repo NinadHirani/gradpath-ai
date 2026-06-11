@@ -156,7 +156,7 @@ export class PYQStore {
         marks: question.marks,
         year: question.year,
         semester: question.semester,
-        university: question.university || 'GTU',
+        university: question.university || 'Standard University',
       })
       .select()
       .single();
@@ -186,7 +186,7 @@ export class PYQStore {
       marks: q.marks,
       year: q.year,
       semester: q.semester,
-      university: q.university || 'GTU',
+      university: q.university || 'Standard University',
     }));
 
     const { data, error } = await supabase

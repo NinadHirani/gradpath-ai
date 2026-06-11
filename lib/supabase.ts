@@ -38,9 +38,16 @@ export const supabaseAdmin = process.env.SUPABASE_SERVICE_ROLE_KEY
 export interface UserProfile {
   id: string;
   user_id: string;
+  email?: string;
+  role: 'student' | 'teacher' | 'recruiter' | 'admin';
+  subscription_tier: 'free' | 'pro' | 'institute';
+  onboarding_complete: boolean;
+  show_to_recruiters: boolean;
   weak_topics: string[];
+  strong_topics: string[];
   repeated_questions: string[];
   learning_patterns: Record<string, unknown>;
+  preferences: Record<string, unknown>;
   created_at: string;
   updated_at: string;
 }

@@ -351,8 +351,8 @@ export async function searchSyllabus(query: string): Promise<{
 
 /**
  * PRIMARY approach: Use the LLM's extensive training data to generate
- * an accurate syllabus. Most Indian university syllabi (GTU, SPPU, VTU, 
- * AKTU, MU, etc.) are well-documented in LLM training data.
+ * an accurate syllabus. Most university syllabi (e.g. major technical universities, 
+ * state colleges, etc.) are well-documented in LLM training data.
  * Web search results are used as supplementary context for accuracy.
  */
 export async function parseSyllabus(
@@ -376,7 +376,7 @@ export async function parseSyllabus(
 YOUR PRIMARY TASK: Generate the EXACT, ACCURATE, and COMPLETE syllabus for the requested subject, university, and semester.
 
 CRITICAL RULES:
-1. Use your training knowledge as the PRIMARY source — you know the standard syllabi of major universities (GTU, SPPU, VTU, AKTU, Mumbai University, Anna University, JNTU, etc.)
+1. Use your training knowledge as the PRIMARY source — you know the standard syllabi of major universities across India and worldwide.
 2. If web search results are provided, use them to VERIFY and SUPPLEMENT your knowledge — but do NOT limit yourself to just what's in the search snippets
 3. Generate ALL units (typically 5-8 units for Indian university subjects) with COMPLETE topics and subtopics
 4. Each unit MUST have 3-8 specific topics with 2-5 subtopics each
@@ -389,7 +389,7 @@ CRITICAL RULES:
   const userPrompt = `Generate the COMPLETE and ACCURATE syllabus for:
 
 Subject: ${pq.subject}
-University: ${pq.university || "Not specified — use standard Indian engineering curriculum"}
+University: ${pq.university || "Standard Engineering Curriculum"}
 Semester: ${pq.semester || "Not specified"}
 
 ${webContext ? `\nWeb search context (use to verify/supplement your knowledge):\n${webContext}` : ""}

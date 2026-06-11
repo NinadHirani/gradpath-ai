@@ -17,7 +17,7 @@ export async function getUserSubscription(userId: string): Promise<UserSubscript
   try {
     // Fetch user profile
     const { data: profile, error: profileError } = await supabase
-      .from('profiles')
+      .from('user_profiles')
       .select('subscription_tier')
       .eq('user_id', userId)
       .single();
@@ -49,7 +49,7 @@ export async function getUserSubscription(userId: string): Promise<UserSubscript
     if (subError && subError.code === 'PGRST116') {
       // No active subscription found - reset to free
       await supabase
-        .from('profiles')
+        .from('user_profiles')
         .update({ subscription_tier: 'free' })
         .eq('user_id', userId);
 
@@ -64,7 +64,7 @@ export async function getUserSubscription(userId: string): Promise<UserSubscript
     // Check if subscription has expired
     if (subscription && new Date(subscription.expires_at) < new Date()) {
       await supabase
-        .from('profiles')
+        .from('user_profiles')
         .update({ subscription_tier: 'free' })
         .eq('user_id', userId);
 
@@ -168,7 +168,7 @@ export async function updateSubscriptionTier(
 ): Promise<boolean> {
   try {
     const { error } = await supabase
-      .from('profiles')
+      .from('user_profiles')
       .update({ subscription_tier: tier })
       .eq('user_id', userId);
 

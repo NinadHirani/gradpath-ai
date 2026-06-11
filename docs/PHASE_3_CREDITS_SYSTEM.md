@@ -178,7 +178,7 @@ interface UserSubscription {
  */
 export async function getUserSubscription(userId: string): Promise<UserSubscription> {
   const { data: profile } = await supabaseClient
-    .from('profiles')
+    .from('user_profiles')
     .select('subscription_tier')
     .eq('user_id', userId)
     .single();
@@ -203,7 +203,7 @@ export async function getUserSubscription(userId: string): Promise<UserSubscript
     // Subscription expired or cancelled
     // Reset tier to free
     await supabaseClient
-      .from('profiles')
+      .from('user_profiles')
       .update({ subscription_tier: 'free' })
       .eq('user_id', userId);
 

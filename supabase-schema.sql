@@ -11,10 +11,17 @@ CREATE EXTENSION IF NOT EXISTS "vector";
 -- =============================================
 
 -- User profiles table
+-- User profiles table (Unified)
 CREATE TABLE IF NOT EXISTS user_profiles (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   user_id TEXT UNIQUE NOT NULL,
+  email TEXT,
+  role TEXT DEFAULT 'student',
+  subscription_tier TEXT DEFAULT 'free',
+  onboarding_complete BOOLEAN DEFAULT FALSE,
+  show_to_recruiters BOOLEAN DEFAULT FALSE,
   weak_topics TEXT[] DEFAULT '{}',
+  strong_topics TEXT[] DEFAULT '{}',
   repeated_questions TEXT[] DEFAULT '{}',
   learning_patterns JSONB DEFAULT '{}',
   preferences JSONB DEFAULT '{}',
@@ -22,19 +29,8 @@ CREATE TABLE IF NOT EXISTS user_profiles (
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- User interactions history
-CREATE TABLE IF NOT EXISTS user_interactions (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id TEXT NOT NULL,
-  message TEXT NOT NULL,
-  response TEXT NOT NULL,
-  topics_detected TEXT[] DEFAULT '{}',
-  confidence_level TEXT,
-  mode TEXT DEFAULT 'study',
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-
--- Index for faster user lookups
+CREATE INDEX IF NOT EXISTS idx_user_profiles_user_id ON user_profiles(user_id);
+CREATE INDEX IF NOT EXISTS idx_user_profiles_role ON user_profiles(role);
 CREATE INDEX IF NOT EXISTS idx_user_profiles_user_id ON user_profiles(user_id);
 CREATE INDEX IF NOT EXISTS idx_user_interactions_user_id ON user_interactions(user_id);
 CREATE INDEX IF NOT EXISTS idx_user_interactions_created_at ON user_interactions(created_at DESC);

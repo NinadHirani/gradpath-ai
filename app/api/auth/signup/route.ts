@@ -61,6 +61,8 @@ export async function POST(req: NextRequest) {
       .from('user_profiles')
       .upsert({
         user_id: userId,
+        email,
+        role,
         onboarding_complete: false,
       });
 

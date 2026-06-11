@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
 
     // Fetch user profile to get email
     const { data: profile, error: profileError } = await supabaseAdmin!
-      .from('profiles')
+      .from('user_profiles')
       .select('email')
       .eq('user_id', auth.userId)
       .single();

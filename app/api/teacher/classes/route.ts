@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
 
     // Check if user is a teacher
     const { data: profile, error: profileError } = await supabaseAdmin!
-      .from('profiles')
+      .from('user_profiles')
       .select('role')
       .eq('user_id', userId)
       .single();
@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
 
     // Check if user is a teacher
     const { data: profile, error: profileError } = await supabaseAdmin!
-      .from('profiles')
+      .from('user_profiles')
       .select('role')
       .eq('user_id', userId)
       .single();

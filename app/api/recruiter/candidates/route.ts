@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
 
     // Verify recruiter role
     const { data: profile } = await supabaseAdmin!
-      .from('profiles')
+      .from('user_profiles')
       .select('role')
       .eq('user_id', auth.userId)
       .single();
@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
 
     // Fetch students who opted in
     const { data: candidates, error } = await supabaseAdmin!
-      .from('profiles')
+      .from('user_profiles')
       .select('user_id, email, created_at')
       .eq('role', 'student')
       .eq('show_to_recruiters', true)
