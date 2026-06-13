@@ -118,7 +118,7 @@ export default function OnboardingPage() {
   };
 
   return (
-    <main className="container-premium py-12">
+    <main className="container-premium section-spacing">
       <div className="mx-auto max-w-2xl">
         <div className="mb-8">
           <p className="mb-3 text-xs font-medium uppercase tracking-[0.08em] text-[var(--accent-blue)]">

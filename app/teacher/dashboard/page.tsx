@@ -131,7 +131,7 @@ export default function TeacherDashboard() {
   }
 
   return (
-    <div className="container-premium" style={{ paddingTop: '6rem', paddingBottom: '4rem', minHeight: '100vh' }}>
+    <div className="container-premium section-spacing" style={{ minHeight: '100vh' }}>
       {/* Page Header */}
       <div style={{ marginBottom: '2.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
         <div>

@@ -33,6 +33,14 @@ type PrimaryIntent =
 
 export type StudentEnergy = "chill" | "focused" | "stressed" | "confused";
 
+export interface ExamCountdown {
+  examDate: string | null;
+  daysRemaining: number | null;
+  isFinalDay: boolean;
+  isUrgent: boolean; // <= 7 days
+  isApproaching: boolean; // <= 14 days
+}
+
 export interface ProactiveInsight {
   type: "srs_due" | "high_exam_priority" | "weakness_detected" | "repeated_topic" | "onboarding";
   priority: "high" | "medium" | "low";
@@ -61,6 +69,7 @@ export interface IntelligencePackage {
     strategy: string | null;
     topicFrequencies: Array<{ topic: string; frequency: number; percentage: number }>;
     relevanceScore: number;
+    countdown: ExamCountdown;
   };
   dashboard: {
     learningVelocity: "up" | "down" | "stable" | null;
@@ -254,6 +263,32 @@ function detectStudentEnergy(message: string): StudentEnergy {
   return "chill";
 }
 
+function computeExamCountdown(nextExamDate?: string): ExamCountdown {
+  if (!nextExamDate) {
+    return { examDate: null, daysRemaining: null, isFinalDay: false, isUrgent: false, isApproaching: false };
+  }
+  
+  const date = new Date(nextExamDate);
+  if (isNaN(date.getTime())) {
+    return { examDate: null, daysRemaining: null, isFinalDay: false, isUrgent: false, isApproaching: false };
+  }
+  
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  date.setHours(0, 0, 0, 0);
+  
+  const diffTime = date.getTime() - now.getTime();
+  const daysRemaining = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+  return {
+    examDate: nextExamDate,
+    daysRemaining: daysRemaining >= 0 ? daysRemaining : null,
+    isFinalDay: daysRemaining === 0,
+    isUrgent: daysRemaining >= 0 && daysRemaining <= 7,
+    isApproaching: daysRemaining > 7 && daysRemaining <= 14,
+  };
+}
+
 function classifyIntent(message: string, hasDocuments: boolean): { intent: PrimaryIntent; confidence: number } {
   const normalized = message.toLowerCase().trim();
 
@@ -388,10 +423,26 @@ function generateProactiveInsights(
             "Casually mention they have a few things pending from last time. Keep it light, no urgency, no topic list.",
         },
       ];
-    }
+      }
 
-    return [];
-  }
+      if (exam.countdown.isUrgent) {
+      const shown = sessionId ? hasInsightBeenShown(userId, sessionId, "high_exam_priority") : false;
+      if (!shown) {
+        if (sessionId) markInsightShown(userId, sessionId, "high_exam_priority");
+        return [
+          {
+            type: "high_exam_priority",
+            priority: "high",
+            emoji: "🚨",
+            message: `Exam is in ${exam.countdown.daysRemaining} days! Give a light nudge to focus on high-frequency PYQ topics and SRS reviews.`,
+          },
+        ];
+      }
+      }
+
+      return [];
+      }
+
 
   const insights: ProactiveInsight[] = [];
   const words = tokenize(message);
@@ -629,11 +680,14 @@ export async function assembleIntelligence(
     }
   }
 
+  const examCountdown = computeExamCountdown(userProfile.preferences?.nextExamDate || (userProfile as any).nextExamDate);
+
   const exam = {
     hasData: Boolean(examStrategy),
     strategy: examStrategy ? examStrategy.slice(0, 500) : null,
     topicFrequencies,
     relevanceScore: computeExamRelevanceScore(message, examStrategy, academicContext.subject),
+    countdown: examCountdown,
   };
 
   const student: IntelligencePackage["student"] = {
@@ -869,6 +923,21 @@ export function buildUnifiedSystemPrompt(
     );
   }
 
+  if (intelligence.exam.countdown.isUrgent || intelligence.exam.countdown.isApproaching) {
+    const isFinalDay = intelligence.exam.countdown.isFinalDay;
+    const days = intelligence.exam.countdown.daysRemaining;
+
+    sections.push(
+      [
+        `[EXAM COUNTDOWN MODE: ${isFinalDay ? "FINAL DAY" : `${days} DAYS REMAINING`}]`,
+        isFinalDay
+          ? "Today is the exam day. Be extremely calm, supportive, and confidence-building. Avoid complex new details unless asked. Focus on quick reminders and encouragement."
+          : `The exam is approaching fast (${days} days). Prioritize high-frequency topics from PYQs and overdue SRS reviews. Keep the student focused on high-yield activities and gently redirect tangents back to the exam subject.`,
+        "Maintain a supportive but disciplined 'coach' persona.",
+      ].join("\n")
+    );
+  }
+
   const modeLower = mode.toLowerCase();
   if (modeLower === "study") {
     sections.push(
@@ -1048,15 +1117,19 @@ export function buildUnifiedSystemPrompt(
 export function generateDailyBriefing(intelligence: IntelligencePackage): string {
   const dueTopics = intelligence.reviews.dueTopics.join(", ") || "none";
   const weakAreas = intelligence.student.weakAreas.join(", ") || "none";
+  const isUrgent = intelligence.exam.countdown.isUrgent;
 
   return [
     "[DAILY BRIEFING - USE THIS TO ANSWER]",
     `Due reviews today: ${intelligence.reviews.dueCount} topics - ${dueTopics}`,
     `Weak areas to address: ${weakAreas}`,
     `Exam data available: ${intelligence.exam.hasData ? "yes" : "no"}`,
+    isUrgent ? `EXAM URGENCY: ${intelligence.exam.countdown.daysRemaining} days remaining. TIGHTEN PLAN.` : "",
     "",
     "INSTRUCTION: Give a specific actionable daily plan.",
-    "Suggest: (1) start with due reviews, (2) tackle one weak area, (3) learn one new topic.",
+    isUrgent 
+      ? "Suggest: (1) quick review of overdue SRS cards, (2) intense focus on top 2 high-frequency PYQ topics, (3) 15-min flashcard blast. Prioritize marks-heavy topics."
+      : "Suggest: (1) start with due reviews, (2) tackle one weak area, (3) learn one new topic.",
     "Keep it energetic and motivating. Max 200 words.",
   ].join("\n");
 }

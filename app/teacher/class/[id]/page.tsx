@@ -79,7 +79,7 @@ export default function ClassDetailPage() {
   if (!classInfo) return null;
 
   return (
-    <div className="container-premium" style={{ paddingTop: '6rem', paddingBottom: '4rem', minHeight: '100vh' }}>
+    <div className="container-premium section-spacing" style={{ minHeight: '100vh' }}>
       {/* Navigation */}
       <Link href="/teacher/dashboard" style={{ 
         display: 'inline-flex', alignItems: 'center', gap: '0.5rem', 

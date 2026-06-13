@@ -76,7 +76,7 @@ export default async function DashboardPage() {
     });
 
     return (
-        <main className="max-w-5xl mx-auto px-6 py-8 animate-in fade-in duration-500">
+        <main className="container-premium section-spacing animate-in fade-in duration-500">
             {/* AI Learning Profile - shows detected strengths/weaknesses with edit option */}
             <DashboardProfileWrapper userId={userId} />
 
