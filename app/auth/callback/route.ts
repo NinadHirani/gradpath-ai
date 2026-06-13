@@ -32,12 +32,25 @@ export async function GET(request: Request) {
         },
       }
     );
+
     const { error } = await supabase.auth.exchangeCodeForSession(code);
+
     if (!error) {
-      return NextResponse.redirect(`${origin}${next}`);
+      // Successful auth — redirect to the intended page
+      const redirectUrl = new URL(next, origin);
+      return NextResponse.redirect(redirectUrl.toString());
     }
+
+    // Log error details in server console for debugging
+    console.error("[auth/callback] exchangeCodeForSession error:", error.message);
+
+    // Redirect to error page with message info
+    const errorUrl = new URL("/auth/auth-code-error", origin);
+    errorUrl.searchParams.set("reason", error.message);
+    return NextResponse.redirect(errorUrl.toString());
   }
 
-  // return the user to an error page with instructions
-  return NextResponse.redirect(`${origin}/auth/auth-code-error`);
+  // No code present — redirect to error page
+  console.error("[auth/callback] No code in query params");
+  return NextResponse.redirect(new URL("/auth/auth-code-error", origin).toString());
 }
