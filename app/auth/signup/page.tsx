@@ -57,22 +57,22 @@ export default function SignupPage() {
         throw new Error(data.error || "Failed to create account");
       }
 
-      // Sign in on the client side to set the Supabase session cookie
+      // Try to sign in immediately — this will only work if email
+      // confirmation is DISABLED in Supabase. Otherwise we show
+      // the "check your inbox" screen.
       const { error: signInError } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
 
       if (signInError) {
-        if (signInError.message.toLowerCase().includes("email not confirmed")) {
-          setSuccess(true);
-        } else {
-          setError(signInError.message);
-        }
+        // Email confirmation is required — show the "check inbox" screen
+        // This is the expected path when Supabase has email verification ON
+        setSuccess(true);
         return;
       }
 
-      // Redirect based on role
+      // Email confirmation is off — user is signed in directly
       const redirectMap: Record<UserRole, string> = {
         student: "/dashboard",
         teacher: "/teacher/dashboard",

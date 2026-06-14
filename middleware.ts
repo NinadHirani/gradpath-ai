@@ -2,6 +2,14 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
+  // CRITICAL: Skip middleware entirely for auth callback.
+  // The callback route handles its own Supabase session exchange.
+  // Running getUser() here races with exchangeCodeForSession/verifyOtp
+  // and can corrupt the session cookies.
+  if (request.nextUrl.pathname.startsWith("/auth/callback")) {
+    return NextResponse.next();
+  }
+
   let response = NextResponse.next({
     request: {
       headers: request.headers,

@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { supabaseAdmin } from '@/lib/supabase';
 
 export async function POST(req: NextRequest) {
   try {
@@ -30,10 +29,18 @@ export async function POST(req: NextRequest) {
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
     
     if (!supabaseUrl || !supabaseAnonKey) {
       return NextResponse.json({ error: 'Supabase is not configured' }, { status: 500 });
     }
+
+    // Determine the correct origin for redirect URL
+    // On Vercel, use NEXT_PUBLIC_SITE_URL or VERCEL_URL; locally fall back to req.url
+    const siteUrl =
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null) ||
+      new URL(req.url).origin;
 
     // Use anon client for standard signup (enforces email verification if enabled)
     const supabase = createClient(supabaseUrl, supabaseAnonKey);
@@ -42,7 +49,7 @@ export async function POST(req: NextRequest) {
       password,
       options: {
         data: { role },
-        emailRedirectTo: `${new URL(req.url).origin}/auth/callback`,
+        emailRedirectTo: `${siteUrl}/auth/callback`,
       },
     });
 
@@ -56,18 +63,30 @@ export async function POST(req: NextRequest) {
 
     const userId = authData.user.id;
 
-    // Create user profile entry using admin client
-    const { error: profileError } = await supabaseAdmin!
-      .from('user_profiles')
-      .upsert({
-        user_id: userId,
-        email,
-        role,
-        onboarding_complete: false,
+    // Create user profile entry using admin client (if service role key is available)
+    if (serviceRoleKey) {
+      const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false,
+        },
       });
 
-    if (profileError) {
-      console.error('[/api/auth/signup] Profile creation error:', profileError);
+      const { error: profileError } = await supabaseAdmin
+        .from('user_profiles')
+        .upsert({
+          user_id: userId,
+          email,
+          role,
+          onboarding_complete: false,
+        });
+
+      if (profileError) {
+        console.error('[/api/auth/signup] Profile creation error:', profileError);
+        // Don't fail signup — profile will be created on first login if needed
+      }
+    } else {
+      console.warn('[/api/auth/signup] SUPABASE_SERVICE_ROLE_KEY not set — skipping profile creation');
     }
 
     return NextResponse.json({
