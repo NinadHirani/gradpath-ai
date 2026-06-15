@@ -88,6 +88,8 @@ export default function OnboardingPage() {
 
       window.localStorage.setItem("onboarding_done", "true");
       window.localStorage.removeItem("onboarding_deferred");
+      // Clear onboarding_deferred cookie
+      document.cookie = "onboarding_deferred=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
       router.push("/");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to complete onboarding");
@@ -114,6 +116,8 @@ export default function OnboardingPage() {
         subjectConfidence,
       })
     );
+    // Set onboarding_deferred cookie for middleware
+    document.cookie = "onboarding_deferred=true; path=/; max-age=31536000; SameSite=Lax";
     router.push("/");
   };
 

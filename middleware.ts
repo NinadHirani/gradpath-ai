@@ -66,7 +66,8 @@ export async function middleware(request: NextRequest) {
 
     // 1. Onboarding gate
     if (!request.nextUrl.pathname.startsWith("/onboarding") && !request.nextUrl.pathname.startsWith("/auth")) {
-      if (!profile?.onboarding_complete) {
+      const isDeferred = request.cookies.get("onboarding_deferred")?.value === "true";
+      if (!profile?.onboarding_complete && !isDeferred) {
         const url = request.nextUrl.clone();
         url.pathname = "/onboarding";
         return NextResponse.redirect(url);

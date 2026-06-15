@@ -101,6 +101,11 @@ export default function Header() {
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
+    window.localStorage.removeItem("onboarding_deferred");
+    window.localStorage.removeItem("onboarding_step");
+    window.localStorage.removeItem("onboarding_data");
+    window.localStorage.removeItem("onboarding_done");
+    document.cookie = "onboarding_deferred=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
     router.push("/auth/login");
     router.refresh();
   };

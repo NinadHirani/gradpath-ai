@@ -145,6 +145,7 @@ export default function Home() {
             <button
               onClick={() => {
                 window.localStorage.setItem("onboarding_deferred", "true");
+                document.cookie = "onboarding_deferred=true; path=/; max-age=31536000; SameSite=Lax";
                 setShowOnboardingBanner(false);
               }}
               className="header-btn"
