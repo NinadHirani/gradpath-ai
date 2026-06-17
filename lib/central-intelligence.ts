@@ -14,6 +14,7 @@ import { generateEmbedding } from "@/lib/embeddings";
 import { getDashboardInsights, getUserInsights } from "@/lib/dashboard-store";
 import { getActiveRoadmap } from "@/lib/copilot-engine";
 import { getCareerProfile } from "@/lib/career-engine";
+import { supabaseAdmin } from "@/lib/supabase";
 import {
   getCached,
   hasInsightBeenShown,
@@ -84,6 +85,13 @@ export interface IntelligencePackage {
     targetRole: string;
     alignedSubjects: string[];
     gapSkills: string[];
+  } | null;
+  studyPlan: {
+    hasActivePlan: boolean;
+    examName: string | null;
+    daysRemaining: number | null;
+    readinessScore: number | null;
+    currentTopic: string | null;
   } | null;
   reviews: {
     dueCount: number;
@@ -203,6 +211,7 @@ const CACHE_TTLS = {
   careerProfile: 10 * 60 * 1000,
   dashboardInsights: 5 * 60 * 1000,
   userInsights: 5 * 60 * 1000,
+  studyPlan: 10 * 60 * 1000,
 };
 
 function clamp(value: number, min = 0, max = 1): number {
@@ -580,6 +589,40 @@ export async function assembleIntelligence(
   const shouldFetchRoadmap = !userInsightsPrefetch?.activeRoadmapSubject;
   const shouldFetchCareer = !userInsightsPrefetch?.targetRole;
 
+  const studyPlanTask = cachedFetch(userId, "studyPlan", CACHE_TTLS.studyPlan, async () => {
+    if (!supabaseAdmin) return null;
+    try {
+      const { data: plan } = await supabaseAdmin
+        .from('study_plans')
+        .select('*, topics:study_plan_topics(*)')
+        .eq('user_id', userId)
+        .eq('status', 'active')
+        .maybeSingle();
+      
+      if (!plan) return null;
+      
+      const currentTopic = plan.topics?.sort((a: any, b: any) => a.order_index - b.order_index).find((t: any) => t.status !== 'completed');
+      
+      const examDate = new Date(plan.exam_date);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      examDate.setHours(0, 0, 0, 0);
+      const diffTime = examDate.getTime() - today.getTime();
+      const daysRemaining = Math.max(0, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
+
+      return {
+        hasActivePlan: true,
+        examName: plan.exam_name,
+        daysRemaining,
+        readinessScore: plan.readiness_score,
+        currentTopic: currentTopic?.name || null
+      };
+    } catch (e) {
+      console.error("[Intelligence] Study plan fetch failed:", e);
+      return null;
+    }
+  });
+
   const [
     studentProfileRes,
     weakAreasRes,
@@ -592,6 +635,7 @@ export async function assembleIntelligence(
     dashboardRes,
     activeRoadmapRes,
     careerProfileRes,
+    studyPlanRes,
   ] = await Promise.allSettled([
     cachedFetch(userId, "studentProfile", CACHE_TTLS.studentProfile, () => getStudentProfile(userId)),
     cachedFetch(userId, "weakAreas", CACHE_TTLS.weakAreas, () => getWeakAreas(userId)),
@@ -610,6 +654,7 @@ export async function assembleIntelligence(
     shouldFetchCareer
       ? cachedFetch(userId, "careerProfile", CACHE_TTLS.careerProfile, () => getCareerProfile(userId))
       : Promise.resolve(null),
+    studyPlanTask,
   ]);
 
   if (studentProfileRes.status === "rejected") errors.push(`student profile failed: ${toErrorMessage(studentProfileRes.reason)}`);
@@ -623,6 +668,7 @@ export async function assembleIntelligence(
   if (dashboardRes.status === "rejected") errors.push(`dashboard insights failed: ${toErrorMessage(dashboardRes.reason)}`);
   if (activeRoadmapRes.status === "rejected") errors.push(`active roadmap failed: ${toErrorMessage(activeRoadmapRes.reason)}`);
   if (careerProfileRes.status === "rejected") errors.push(`career profile failed: ${toErrorMessage(careerProfileRes.reason)}`);
+  if (studyPlanRes.status === "rejected") errors.push(`study plan failed: ${toErrorMessage(studyPlanRes.reason)}`);
 
   const studentProfile = safeSettled(studentProfileRes, null as Awaited<ReturnType<typeof getStudentProfile>> | null);
   const weakAreas = safeSettled(weakAreasRes, [] as string[]);
@@ -652,6 +698,10 @@ export async function assembleIntelligence(
   const careerProfile = safeSettled(
     careerProfileRes,
     null as Awaited<ReturnType<typeof getCareerProfile>>
+  );
+  const studyPlan = safeSettled(
+    studyPlanRes,
+    null as any
   );
 
   const dueTopics = (dueReviews || [])
@@ -747,6 +797,7 @@ export async function assembleIntelligence(
           gapSkills: careerProfile?.gapSkills || userInsights?.gapSkills || [],
         }
       : null,
+    studyPlan,
     reviews,
     documents,
     proactiveInsights,
@@ -844,6 +895,19 @@ export function buildUnifiedSystemPrompt(
         `Solid on: ${strongAreas}.`,
         goalLine,
         "Treat this as background knowledge a friend would have, not a report to recite.",
+      ].join("\n")
+    );
+  }
+
+  if (intelligence.studyPlan?.hasActivePlan) {
+    sections.push(
+      [
+        "[STUDY PLAN CONTEXT]",
+        `Current Exam Goal: ${intelligence.studyPlan.examName}.`,
+        `Time Left: ${intelligence.studyPlan.daysRemaining} days.`,
+        `Current Readiness: ${intelligence.studyPlan.readinessScore}%.`,
+        `Working on Topic: ${intelligence.studyPlan.currentTopic || "Final Review"}.`,
+        "You naturally reference their study progress to keep them on track.",
       ].join("\n")
     );
   }

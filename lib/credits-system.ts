@@ -4,15 +4,19 @@ export const DAILY_LIMITS = {
   chat_messages: 5,
   documents_uploaded: 2,
   roadmaps_generated: 1,
+  study_plans_generated: 1,
+  topic_notes_generated: 3,
 };
 
-export type CreditType = 'chat_messages' | 'documents_uploaded' | 'roadmaps_generated';
-type CreditUsageField = 'chat_messages_used' | 'documents_uploaded' | 'roadmaps_generated';
+export type CreditType = 'chat_messages' | 'documents_uploaded' | 'roadmaps_generated' | 'study_plans_generated' | 'topic_notes_generated';
+type CreditUsageField = 'chat_messages_used' | 'documents_uploaded' | 'roadmaps_generated' | 'study_plans_generated_used' | 'topic_notes_generated_used';
 
 const CREDIT_USAGE_FIELDS: Record<CreditType, CreditUsageField> = {
   chat_messages: 'chat_messages_used',
   documents_uploaded: 'documents_uploaded',
   roadmaps_generated: 'roadmaps_generated',
+  study_plans_generated: 'study_plans_generated_used',
+  topic_notes_generated: 'topic_notes_generated_used',
 };
 
 export interface DailyCredits {
@@ -22,6 +26,8 @@ export interface DailyCredits {
   chat_messages_used: number;
   documents_uploaded: number;
   roadmaps_generated: number;
+  study_plans_generated_used: number;
+  topic_notes_generated_used: number;
   reset_at: string;
 }
 
@@ -50,6 +56,8 @@ export async function getUserCredits(userId: string): Promise<DailyCredits | nul
           chat_messages_used: 0,
           documents_uploaded: 0,
           roadmaps_generated: 0,
+          study_plans_generated_used: 0,
+          topic_notes_generated_used: 0,
         })
         .select()
         .single();

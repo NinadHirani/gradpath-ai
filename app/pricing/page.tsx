@@ -165,7 +165,7 @@ export default function PricingPage() {
                   )}
                 </button>
               ) : plan.cta === 'Contact Sales' ? (
-                <a href="mailto:contact@gtuaic.com" className="pricing-cta-link">
+                <a href="mailto:support@gradepath.ai" className="pricing-cta-link">
                   <button className="pricing-cta-btn pricing-cta-secondary">
                     {plan.cta}
                   </button>
@@ -231,7 +231,7 @@ export default function PricingPage() {
             },
             {
               q: 'Is there a student discount?',
-              a: 'Yes! Show your college ID and get 30% off annually. Contact: contact@gtuaic.com',
+              a: 'Yes! Show your college ID and get 30% off annually. Contact: support@gradepath.ai',
             },
           ].map((faq, i) => (
             <div key={i} className="pricing-faq-item card-premium">

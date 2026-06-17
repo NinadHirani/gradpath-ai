@@ -227,7 +227,7 @@ function parseQueryParts(query: string): {
     if (/sem(ester)?\s*\d+/i.test(lower) || /\d+\s*(st|nd|rd|th)\s*sem/i.test(lower)) {
       semester = part;
     } else if (
-      /university|univ\.|institute|iit|nit|gtu|mu|sppu|vtu|aktu|jntu|rgpv|btu|anna|calicut|kerala|makaut|cusat|wbut/i.test(lower)
+      /university|univ\.|institute|iit|nit|mu|sppu|vtu|aktu|jntu|rgpv|btu|anna|calicut|kerala|makaut|cusat|wbut/i.test(lower)
     ) {
       university = part;
     } else {
@@ -483,7 +483,7 @@ RULES:
 
   const userPrompt = `Generate the complete syllabus:
 Subject: ${subject}
-University: ${university || "Standard Indian Engineering Curriculum (common across GTU, VTU, SPPU, etc.)"}
+University: ${university || "Standard Engineering Curriculum"}
 Semester: ${semester || "Standard"}
 
 JSON format:

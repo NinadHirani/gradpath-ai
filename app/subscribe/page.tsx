@@ -66,7 +66,7 @@ function CheckoutContent() {
           subscription_id: data.subscription_id,
           name: 'AI Academic Strategist',
           description: `Subscribe to ${planNames[planId]}`,
-          image: 'https://gtuaic.com/logo.png', // Update with your logo
+          image: '/favicon.ico', // Local icon fallback
           handler: onPaymentSuccess,
           prefill: {
             email: undefined, // Will be filled from user session

@@ -1,4 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// Mock supabase before importing the tested module
+vi.mock("./supabase", () => ({
+  supabase: {},
+  supabaseAdmin: {},
+}));
+
+// Mock user-profile-json
+vi.mock("./user-profile-json", () => ({
+  getUserProfile: vi.fn(),
+  updateUserProfile: vi.fn(),
+}));
+
 import { extractWeaknesses, extractStrengths } from "./profile-updater-v2";
 
 describe("profile-updater-v2 extraction", () => {

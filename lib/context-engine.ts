@@ -25,7 +25,6 @@ export type AcademicIntent =
 
 const UNIVERSITY_PATTERNS: Record<string, string> = {
   // Indian Universities
-  "gtu": "Gujarat Technological University",
   "mumbai university": "University of Mumbai",
   "mu": "University of Mumbai",
   "du": "Delhi University",
