@@ -1,0 +1,634 @@
+/* ============================================================================
+   AUTH PAGES — Dark Glassmorphism Design System
+   Derived from LOGIN_PAGE_DESIGN_SPEC.md
+   ============================================================================ */
+
+/* ── Auth-Scoped Tokens ─────────────────────────────────── */
+.auth-page {
+  /* Background */
+  --auth-bg-page: #1a1a1a;
+  --auth-bg-doodles: rgba(255, 255, 255, 0.04);
+
+  /* Card */
+  --auth-card-bg: rgba(38, 38, 38, 0.92);
+  --auth-card-border: rgba(255, 255, 255, 0.08);
+  --auth-card-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+
+  /* Lock Icon Chip */
+  --auth-icon-chip-bg: rgba(50, 50, 50, 0.95);
+  --auth-icon-chip-border: rgba(255, 255, 255, 0.10);
+  --auth-icon-chip-shadow: 0 8px 24px rgba(0, 0, 0, 0.40);
+
+  /* Typography */
+  --auth-text-primary: #FFFFFF;
+  --auth-text-secondary: rgba(255, 255, 255, 0.55);
+  --auth-text-muted: rgba(255, 255, 255, 0.35);
+  --auth-text-link: #FFFFFF;
+  --auth-text-link-hover: rgba(255, 255, 255, 0.75);
+
+  /* Inputs */
+  --auth-input-bg: rgba(50, 50, 50, 0.80);
+  --auth-input-border: rgba(255, 255, 255, 0.10);
+  --auth-input-border-focus: rgba(255, 255, 255, 0.30);
+  --auth-input-text: rgba(255, 255, 255, 0.85);
+  --auth-input-placeholder: rgba(255, 255, 255, 0.30);
+  --auth-input-icon: rgba(255, 255, 255, 0.35);
+
+  /* Sign In Button */
+  --auth-btn-primary-bg: rgba(68, 68, 68, 0.90);
+  --auth-btn-primary-text: #FFFFFF;
+  --auth-btn-primary-hover-bg: rgba(85, 85, 85, 0.95);
+
+  /* Google Button */
+  --auth-btn-google-bg: rgba(55, 55, 55, 0.85);
+  --auth-btn-google-text: #FFFFFF;
+  --auth-btn-google-hover-bg: rgba(70, 70, 70, 0.95);
+
+  /* Divider */
+  --auth-divider-color: rgba(255, 255, 255, 0.12);
+
+  /* Footer Chrome */
+  --auth-footer-text: rgba(255, 255, 255, 0.40);
+  --auth-avatar-bg: rgba(50, 50, 50, 0.80);
+  --auth-avatar-border: rgba(255, 255, 255, 0.12);
+  --auth-star-color: rgba(255, 255, 255, 0.85);
+
+  /* Error */
+  --auth-error-border: #FF6B6B;
+  --auth-error-text: #FF6B6B;
+  --auth-error-bg: rgba(255, 107, 107, 0.08);
+
+  /* Font Stack */
+  --auth-font-sans: 'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* ── Page Layout ────────────────────────────────────────── */
+.auth-page {
+  background: var(--auth-bg-page);
+  min-height: calc(100vh - 48px); /* fits inside sidebar shell, below TopBar */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  font-family: var(--auth-font-sans);
+}
+
+/* ── Background Academic Doodles ────────────────────────── */
+.auth-bg-illustrations {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.auth-bg-illustrations svg {
+  position: absolute;
+  opacity: 0.04;
+  stroke: #ffffff;
+  fill: none;
+  stroke-width: 1.5;
+}
+
+/* Ambient glow orbs */
+.auth-bg-illustrations .orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.035;
+}
+
+.auth-bg-illustrations .orb-1 {
+  width: 400px;
+  height: 400px;
+  background: #6366f1;
+  top: -10%;
+  left: -5%;
+}
+
+.auth-bg-illustrations .orb-2 {
+  width: 350px;
+  height: 350px;
+  background: #a855f7;
+  bottom: -10%;
+  right: -5%;
+}
+
+/* ── Card Container (with floating chip offset) ─────────── */
+.auth-card-container {
+  position: relative;
+  z-index: 1;
+  width: 460px;
+  max-width: calc(100vw - 32px);
+  margin-top: 44px;
+  animation: authFadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes authFadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Floating Icon Chip ─────────────────────────────────── */
+.auth-icon-chip {
+  position: absolute;
+  top: -44px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: var(--auth-icon-chip-bg);
+  border: 1px solid var(--auth-icon-chip-border);
+  box-shadow: var(--auth-icon-chip-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.auth-icon-chip svg {
+  width: 28px;
+  height: 28px;
+  color: white;
+  stroke-width: 1.8;
+}
+
+/* ── Card ───────────────────────────────────────────────── */
+.auth-card {
+  padding: 48px 40px 36px 40px;
+  border-radius: 20px;
+  background: var(--auth-card-bg);
+  border: 1px solid var(--auth-card-border);
+  box-shadow: var(--auth-card-shadow);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  position: relative;
+}
+
+/* ── Card Header ────────────────────────────────────────── */
+.auth-card-header {
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.auth-card-header h1 {
+  font-size: clamp(28px, 4vw, 36px);
+  font-weight: 700;
+  color: var(--auth-text-primary);
+  letter-spacing: -0.5px;
+  margin: 0 0 8px;
+  line-height: 1.2;
+}
+
+.auth-card-header p {
+  font-size: 15px;
+  color: var(--auth-text-secondary);
+  margin: 0;
+  font-weight: 400;
+}
+
+.auth-card-header p em {
+  font-style: italic;
+  color: var(--auth-text-secondary);
+}
+
+/* ── Field Group ────────────────────────────────────────── */
+.auth-field-group {
+  margin-bottom: 20px;
+}
+
+.auth-field-group label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--auth-text-secondary);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.auth-field-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.auth-field-label-row label {
+  margin-bottom: 0;
+}
+
+.auth-field-label-row a {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--auth-text-link);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.auth-field-label-row a:hover {
+  color: var(--auth-text-link-hover);
+}
+
+/* ── Input Wrapper ──────────────────────────────────────── */
+.auth-input-wrapper {
+  display: flex;
+  align-items: center;
+  background: var(--auth-input-bg);
+  border: 1px solid var(--auth-input-border);
+  border-radius: 10px;
+  padding: 0 14px;
+  height: 48px;
+  gap: 10px;
+  transition: border-color 0.2s ease;
+}
+
+.auth-input-wrapper:focus-within {
+  border-color: var(--auth-input-border-focus);
+}
+
+.auth-input-wrapper.error {
+  border-color: var(--auth-error-border);
+}
+
+.auth-input-wrapper input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 15px;
+  color: var(--auth-input-text);
+  font-family: var(--auth-font-sans);
+  min-width: 0;
+}
+
+.auth-input-wrapper input::placeholder {
+  color: var(--auth-input-placeholder);
+}
+
+.auth-input-icon,
+.auth-input-suffix {
+  color: var(--auth-input-icon);
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.auth-input-icon svg,
+.auth-input-suffix svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Password toggle */
+.auth-password-toggle {
+  color: var(--auth-input-icon);
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  transition: color 0.2s;
+}
+
+.auth-password-toggle:hover {
+  color: var(--auth-text-secondary);
+}
+
+.auth-password-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ── Sign In / Primary Button ───────────────────────────── */
+.auth-btn-primary {
+  width: 100%;
+  height: 50px;
+  border-radius: 10px;
+  background: var(--auth-btn-primary-bg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--auth-btn-primary-text);
+  font-size: 15px;
+  font-weight: 500;
+  font-family: var(--auth-font-sans);
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  margin-bottom: 20px;
+}
+
+.auth-btn-primary:hover {
+  background: var(--auth-btn-primary-hover-bg);
+}
+
+.auth-btn-primary:active {
+  transform: scale(0.98);
+}
+
+.auth-btn-primary:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.4);
+  outline-offset: 2px;
+}
+
+.auth-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-btn-primary svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ── Divider Row ────────────────────────────────────────── */
+.auth-divider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--auth-text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  margin-bottom: 16px;
+}
+
+.auth-divider-row hr {
+  flex: 1;
+  border: none;
+  border-top: 1px solid var(--auth-divider-color);
+}
+
+/* ── Google Button ──────────────────────────────────────── */
+.auth-btn-google {
+  width: 100%;
+  height: 50px;
+  border-radius: 10px;
+  background: var(--auth-btn-google-bg);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--auth-btn-google-text);
+  font-size: 15px;
+  font-weight: 500;
+  font-family: var(--auth-font-sans);
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.auth-btn-google:hover {
+  background: var(--auth-btn-google-hover-bg);
+}
+
+.auth-btn-google:active {
+  transform: scale(0.98);
+}
+
+.auth-btn-google:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.4);
+  outline-offset: 2px;
+}
+
+.auth-btn-google .google-icon-wrapper {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.auth-btn-google .google-icon-wrapper svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ── Signup Link ────────────────────────────────────────── */
+.auth-signup-link {
+  font-size: 13px;
+  color: var(--auth-text-secondary);
+  text-align: center;
+  margin: 0;
+}
+
+.auth-signup-link a {
+  color: var(--auth-text-link);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.auth-signup-link a:hover {
+  color: var(--auth-text-link-hover);
+}
+
+/* ── Footer Chrome ──────────────────────────────────────── */
+.auth-footer {
+  margin-top: 24px;
+  text-align: center;
+}
+
+.auth-footer-link {
+  font-size: 12px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--auth-footer-text);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.auth-footer-link:hover {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Avatar chip (bottom-left) */
+.auth-avatar-chip {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--auth-avatar-bg);
+  border: 1px solid var(--auth-avatar-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--auth-text-primary);
+  z-index: 10;
+}
+
+/* Star icon (bottom-right) */
+.auth-star-icon {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  color: var(--auth-star-color);
+  font-size: 28px;
+  z-index: 10;
+  line-height: 1;
+}
+
+/* ── Error Message ──────────────────────────────────────── */
+.auth-error-message {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--auth-error-bg);
+  border: 1px solid rgba(255, 107, 107, 0.2);
+  color: var(--auth-error-text);
+  font-size: 13px;
+  margin-bottom: 16px;
+  animation: authShake 0.3s ease-in-out;
+}
+
+@keyframes authShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+/* ── Success State ──────────────────────────────────────── */
+.auth-success-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(34, 197, 94, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 24px;
+}
+
+.auth-success-icon svg {
+  width: 32px;
+  height: 32px;
+  color: #22c55e;
+}
+
+/* ── Role Selector (Signup) ─────────────────────────────── */
+.auth-role-selector {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.auth-role-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--auth-input-border);
+  background: var(--auth-input-bg);
+  color: var(--auth-text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: var(--auth-font-sans);
+}
+
+.auth-role-option:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.auth-role-option.active {
+  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--auth-text-primary);
+}
+
+.auth-role-option svg {
+  width: 20px;
+  height: 20px;
+}
+
+.auth-role-option span {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.auth-role-description {
+  font-size: 11px;
+  color: var(--auth-text-muted);
+  text-align: center;
+  margin-top: -12px;
+  margin-bottom: 20px;
+}
+
+/* ── Loading Spinner ────────────────────────────────────── */
+.auth-spinner {
+  animation: authSpin 0.8s linear infinite;
+}
+
+@keyframes authSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 40px 24px 28px;
+    border-radius: 16px;
+  }
+
+  .auth-card-container {
+    margin: 0 16px;
+    margin-top: 44px;
+    width: auto;
+  }
+
+  .auth-card-header h1 {
+    font-size: 26px;
+  }
+
+  .auth-icon-chip {
+    width: 64px;
+    height: 64px;
+    top: -36px;
+    border-radius: 16px;
+  }
+
+  .auth-icon-chip svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* ── Hide TopBar when auth page is active ────────────── */
+/* Auth pages have their own dark aesthetic; hide the TopBar strip */
+body:has(.auth-page) .topbar {
+  display: none !important;
+}
+
+/* Make auth-page fill the full main area when TopBar is hidden */
+body:has(.auth-page) .gradpath-main {
+  display: flex;
+  flex-direction: column;
+}
+
+body:has(.auth-page) .auth-page {
+  min-height: 100vh;
+  flex: 1;
+}

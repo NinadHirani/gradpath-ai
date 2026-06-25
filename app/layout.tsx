@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { EB_Garamond, Inter } from "next/font/google";
-import Header from "./components/Header";
-import Footer from "./components/Footer";
-import CtaBand from "./components/CtaBand";
+import Sidebar from "./components/Sidebar";
+import TopBar from "./components/TopBar";
 import { Toaster } from "sonner";
 import "./globals.css";
 
@@ -19,9 +18,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "AI Academic Strategist",
-  description: "Study smarter. Explore deeper. Your AI-powered academic companion for effective learning and research.",
-  keywords: ["AI", "Academic", "Study", "Education", "Learning", "Research"],
+  title: "GradPath AI",
+  description: "Your AI-powered academic strategist for GTU engineering students.",
+  keywords: ["AI", "Academic", "Study", "Education", "Learning", "Research", "GTU"],
 };
 
 /* Inline script to set theme before paint — prevents FOUC */
@@ -50,11 +49,12 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <div className="app-container">
-          <Header />
-          {children}
-          <CtaBand />
-          <Footer />
+        <div className="gradpath-shell">
+          <Sidebar />
+          <main className="gradpath-main">
+            <TopBar />
+            {children}
+          </main>
         </div>
         <Toaster position="bottom-right" richColors />
       </body>

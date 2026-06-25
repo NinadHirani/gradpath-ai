@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { Loader2 } from "lucide-react";
+import { Loader2, CheckCircle } from "lucide-react";
+import AuthCard from "@/app/components/auth/AuthCard";
+import { AuthPrimaryButton } from "@/app/components/auth/AuthButton";
 
 /**
  * /auth/confirm
@@ -56,26 +58,31 @@ export default function AuthConfirmPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--bg-primary)] p-6">
-        <div className="w-full max-w-md bg-[var(--bg-secondary)] border border-[var(--border-subtle)] p-10 rounded-2xl shadow-2xl text-center">
-          <p className="text-red-500 mb-4">{error}</p>
-          <a
-            href="/auth/login"
-            className="text-[var(--accent-primary)] hover:underline font-semibold"
-          >
-            Go to Login
-          </a>
-        </div>
-      </div>
+      <AuthCard
+        icon={<CheckCircle />}
+        title="Confirmation Failed"
+        subtitle="Something went wrong while confirming your account"
+      >
+        <div className="auth-error-message">{error}</div>
+        <AuthPrimaryButton type="button" onClick={() => router.push("/auth/login")}>
+          Go to Login
+        </AuthPrimaryButton>
+      </AuthCard>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--bg-primary)]">
-      <div className="text-center">
-        <Loader2 className="w-8 h-8 animate-spin text-[var(--accent-primary)] mx-auto mb-4" />
-        <p className="text-[var(--text-secondary)]">Confirming your account…</p>
+    <AuthCard
+      icon={<CheckCircle />}
+      title="Confirming..."
+      subtitle="We're verifying your account"
+    >
+      <div style={{ display: "flex", justifyContent: "center", padding: "24px 0" }}>
+        <Loader2 style={{ width: 32, height: 32, color: "white" }} className="auth-spinner" />
       </div>
-    </div>
+      <p style={{ color: "rgba(255,255,255,0.55)", textAlign: "center", fontSize: 14 }}>
+        Confirming your account…
+      </p>
+    </AuthCard>
   );
 }
