@@ -12,7 +12,7 @@ import { generateExamStrategy, getTopicFrequencies } from "@/lib/pyq/analyzer";
 import { retrieveContext, type RAGConfig } from "@/lib/rag";
 import { generateEmbedding } from "@/lib/embeddings";
 import { getDashboardInsights, getUserInsights } from "@/lib/dashboard-store";
-import { getActiveRoadmap } from "@/lib/copilot-engine";
+import { getActiveRoadmap, searchWeb } from "@/lib/copilot-engine";
 import { getCareerProfile } from "@/lib/career-engine";
 import { supabaseAdmin } from "@/lib/supabase";
 import {
@@ -107,6 +107,7 @@ export interface IntelligencePackage {
   intentConfidence: number;
   assemblyTimeMs: number;
   errors: string[];
+  webCurriculumText?: string | null;
 }
 
 const INTENT_SIGNALS: Record<PrimaryIntent, { weight: number; keywords: string[] }> = {
@@ -771,6 +772,25 @@ export async function assembleIntelligence(
     sessionId
   );
 
+  // Web search curriculum helper
+  const university = userProfile.university || academicContext.university || null;
+  const isCurriculumQuery = /\b(syllabus|curriculum|course|subjects|exam pattern|units)\b/i.test(message);
+  
+  let webCurriculumText: string | null = null;
+  if (university && isCurriculumQuery) {
+    try {
+      const searchQuery = `${university} ${academicContext.subject || ""} syllabus curriculum`;
+      const searchResults = await searchWeb(searchQuery, 3);
+      if (searchResults && searchResults.length > 0) {
+        webCurriculumText = searchResults
+          .map(r => `Source: ${r.url}\nTitle: ${r.title}\nContent: ${r.snippet}`)
+          .join("\n\n");
+      }
+    } catch (e) {
+      console.warn("[Intelligence] Web search for curriculum failed:", e);
+    }
+  }
+
   return {
     message,
     userId,
@@ -805,6 +825,7 @@ export async function assembleIntelligence(
     intentConfidence: intentResult.confidence,
     assemblyTimeMs: Date.now() - startedAt,
     errors,
+    webCurriculumText,
   };
 }
 
@@ -934,6 +955,17 @@ export function buildUnifiedSystemPrompt(
         intelligence.proactiveInsights.length > 0
           ? `Additional internal nudge: ${intelligence.proactiveInsights[0]?.message || "none"}`
           : "No proactive nudge needed right now.",
+      ].join("\n")
+    );
+  }
+
+  if (intelligence.webCurriculumText) {
+    sections.push(
+      [
+        "[WEB CURRICULUM CONTEXT]",
+        "Below is search result context about this university's syllabus/curriculum for reference:",
+        intelligence.webCurriculumText,
+        "Use this information to answer syllabus or subjects questions related to this university.",
       ].join("\n")
     );
   }

@@ -55,6 +55,7 @@ export default function OnboardingPage() {
   const [error, setError] = useState<string | null>(null);
   const [subjectConfidence, setSubjectConfidence] = useState<Record<string, string>>({});
   const [showRoadmapModal, setShowRoadmapModal] = useState(false);
+  const [showToRecruiters, setShowToRecruiters] = useState(false);
 
   // New Goal-Based state
   const [examName, setExamName] = useState("");
@@ -93,6 +94,7 @@ export default function OnboardingPage() {
           university: university.trim(),
           subjects,
           nextExamDate,
+          showToRecruiters,
         }),
       });
       const data = await response.json();
@@ -395,6 +397,19 @@ export default function OnboardingPage() {
                     <span>Light</span>
                     <span>Intense</span>
                   </div>
+                </div>
+
+                <div className="flex items-center gap-3 pt-2">
+                  <input
+                    type="checkbox"
+                    id="show-to-recruiters"
+                    className="h-4 w-4 rounded border-[var(--border-subtle)] bg-[var(--bg-input)] text-[var(--accent-blue)] accent-[var(--accent-blue)] transition focus:ring-2 focus:ring-[var(--accent-blue)]"
+                    checked={showToRecruiters}
+                    onChange={(e) => setShowToRecruiters(e.target.checked)}
+                  />
+                  <label htmlFor="show-to-recruiters" className="text-sm font-medium text-[var(--text-secondary)] cursor-pointer select-none">
+                    Allow recruiters to view my student profile for job opportunities
+                  </label>
                 </div>
               </div>
 

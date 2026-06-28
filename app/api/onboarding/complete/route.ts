@@ -33,6 +33,7 @@ export async function POST(request: NextRequest) {
       ? body.subjects.filter((s: unknown): s is string => typeof s === "string" && s.trim().length > 0)
       : [];
     const nextExamDate = typeof body?.nextExamDate === "string" ? body.nextExamDate.trim() : "";
+    const showToRecruiters = Boolean(body?.showToRecruiters);
 
     if (!name || !university || subjects.length === 0) {
       return NextResponse.json(
@@ -55,6 +56,7 @@ export async function POST(request: NextRequest) {
         user_id: userId,
         weak_topics: subjects,
         onboarding_complete: true,
+        show_to_recruiters: showToRecruiters,
         repeated_questions: [],
         learning_patterns: {
           repeatedQuestions: [],

@@ -4,6 +4,7 @@ import Sidebar from "./components/Sidebar";
 import TopBar from "./components/TopBar";
 import { Toaster } from "sonner";
 import "./globals.css";
+import "./layout-shell.css";
 
 const ebGaramond = EB_Garamond({
   subsets: ["latin"],

@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
+import Link from "next/link";
+import { TrendingUp, Briefcase, Compass, Sparkles, Send, Paperclip } from "lucide-react";
 import { RoadmapTree } from "./CopilotWidgets";
 import { PromptBlock } from "./PromptWidgets";
 import MentorPopup from "./MentorPopup";
@@ -615,9 +617,10 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
   };
 
   const isWelcomeMessage = messages.length === 1 && messages[0].id === "welcome";
+  const showLogo = isWelcomeMessage && inputValue.trim() === "";
 
   return (
-    <div className="chat-panel">
+    <div className="chat-panel home-chat-panel">
       <div className="chat-header">
         <div className="chat-header-left">
           <div className="chat-header-icon">{content.icon}</div>
@@ -781,21 +784,31 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
       )}
       <div className="chat-messages">
         {isWelcomeMessage ? (
-          <div className="welcome-message">
-            <div className="welcome-icon">🧠</div>
-            <h3 className="welcome-title">AI Academic Strategist</h3>
-            <p className="welcome-subtitle">
-              {activeMode === "study"
-                ? "Generate study roadmaps, build exam prompts, or ask academic questions."
-                : "I'll help you explore topics in depth with structured research."}
-            </p>
-            <div className="quick-actions">
-              {quickActions.map((action, i) => (
-                <button key={i} className="quick-action-btn" onClick={() => handleSendMessage(action.label)}>
-                  {action.emoji} {action.label}
-                </button>
-              ))}
+          <div className="welcome-message flex flex-col items-center justify-center flex-1 h-full min-h-[60vh] relative px-4 py-8 select-none">
+            {/* Logo watermark */}
+            <div
+              className="chat-logo-watermark"
+              aria-hidden="true"
+              style={{
+                opacity: showLogo ? 1 : 0,
+                pointerEvents: "none",
+                transition: "opacity 0.35s ease",
+              }}
+            >
+              <svg className="text-[var(--color-primary)]" style={{ width: "180px", height: "180px", opacity: 0.07 }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                {/* Graduation Cap */}
+                <path d="M2 10 L12 5 L22 10 L12 15 Z" fill="currentColor" fillOpacity="0.1" />
+                <path d="M6 12 v4 c0 1.5 3 2.5 6 2.5 s6-1 6-2.5 v-4" />
+                <path d="M20 10 v4" />
+                {/* Path winding downwards */}
+                <path d="M12 15 c-1.5 1.5-1.5 3 0 4.5 c1.5 1.5 1.5 3 0 4.5" />
+              </svg>
             </div>
+
+            {/* Central Ask Text */}
+            <h2 className="text-xl sm:text-2xl font-medium text-zinc-500 text-center tracking-tight z-10 max-w-xl">
+              Ask GradPath AI about your academic strategy...
+            </h2>
           </div>
         ) : (
           messages.map((message) => (
@@ -917,32 +930,62 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
       </div>
 
       <div className="chat-input-container">
-        <div className="chat-input-wrapper">
+        <div className="chat-input-wrapper relative flex items-center w-full max-w-4xl mx-auto rounded-full border border-[var(--border-subtle)] bg-[rgba(255,255,255,0.01)] backdrop-blur-md focus-within:border-[var(--color-primary)] transition duration-200">
           <button
-            className="attach-btn"
+            className="attach-btn p-3 pl-4 text-zinc-500 hover:text-zinc-300 transition"
             onClick={() => onRequestUpload?.()}
             title="Upload documents for Q&A"
             type="button"
           >
-            <span style={{ fontSize: '1.2rem', opacity: 0.7 }}>⊕</span>
+            <Paperclip size={18} />
           </button>
+          
           <input
             type="text"
-            className="chat-input"
+            className="chat-input w-full bg-transparent border-0 outline-none text-white text-sm py-3 px-2 placeholder-zinc-500 focus:ring-0"
             placeholder={documents && documents.length > 0 ? `Ask about your ${documents.filter(d => d.status === "ready").length} uploaded doc(s)...` : content.placeholder}
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyPress}
             disabled={isLoading}
           />
+          
+          <div className="flex items-center gap-2 pr-3">
+            <Sparkles size={16} className="text-zinc-500" />
+            
+            <button
+              className="send-btn p-2 rounded-full bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-active)] transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              onClick={() => handleSendMessage()}
+              disabled={isLoading || !inputValue.trim()}
+            >
+              {isLoading ? (
+                <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin block"></span>
+              ) : (
+                <Send size={14} />
+              )}
+            </button>
+          </div>
         </div>
-        <button
-          className="send-btn"
-          onClick={() => handleSendMessage()}
-          disabled={isLoading || !inputValue.trim()}
-        >
-          {isLoading ? <span className="loading-spinner"></span> : "↑"}
-        </button>
+
+        {isWelcomeMessage && (
+          <div className="home-chips">
+            <Link href="/dashboard" className="home-chip">
+              Academic Dashboard
+            </Link>
+            <Link href="/career" className="home-chip">
+              Career Simulator
+            </Link>
+            <Link href="/copilot" className="home-chip">
+              Academic Copilot
+            </Link>
+            <Link href="/pyq" className="home-chip">
+              PYQ Hub
+            </Link>
+            <Link href="/sandbox" className="home-chip">
+              Mini GPT Lab
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   );

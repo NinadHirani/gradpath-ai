@@ -1,51 +1,57 @@
 -- ============================================================
--- Phase 3: Monetization Gate — Database Schema
+-- Phase 3: Monetization Gate — Database Schema (Aligned to user_profiles)
 -- Run this in Supabase Dashboard → SQL Editor
 -- ============================================================
 
--- 1. PROFILES TABLE
+-- 1. USER_PROFILES TABLE
 -- Stores user role and subscription tier
 -- ============================================================
-CREATE TABLE IF NOT EXISTS profiles (
+CREATE TABLE IF NOT EXISTS user_profiles (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL UNIQUE,
+  user_id TEXT UNIQUE NOT NULL,
   email TEXT UNIQUE NOT NULL,
   role TEXT NOT NULL DEFAULT 'student' CHECK (role IN ('student', 'teacher', 'recruiter', 'admin')),
   subscription_tier TEXT NOT NULL DEFAULT 'free' CHECK (subscription_tier IN ('free', 'premium', 'pro')),
+  onboarding_complete BOOLEAN DEFAULT false,
   show_to_recruiters BOOLEAN DEFAULT false,
+  weak_topics TEXT[] DEFAULT '{}',
+  strong_topics TEXT[] DEFAULT '{}',
+  repeated_questions TEXT[] DEFAULT '{}',
+  learning_patterns JSONB DEFAULT '{}',
+  preferences JSONB DEFAULT '{}',
   created_at TIMESTAMPTZ DEFAULT now(),
   updated_at TIMESTAMPTZ DEFAULT now()
 );
 
 -- Index for fast lookups
-CREATE INDEX IF NOT EXISTS idx_profiles_user_id ON profiles(user_id);
-CREATE INDEX IF NOT EXISTS idx_profiles_role ON profiles(role);
+CREATE INDEX IF NOT EXISTS idx_user_profiles_user_id ON user_profiles(user_id);
+CREATE INDEX IF NOT EXISTS idx_user_profiles_role ON user_profiles(role);
 
 -- RLS
-ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE user_profiles ENABLE ROW LEVEL SECURITY;
 
 -- Users can read their own profile
 CREATE POLICY "Users can view own profile"
-  ON profiles FOR SELECT
-  USING (auth.uid() = user_id);
+  ON user_profiles FOR SELECT
+  USING (auth.uid()::text = user_id);
 
 -- Users can update their own profile
 CREATE POLICY "Users can update own profile"
-  ON profiles FOR UPDATE
-  USING (auth.uid() = user_id);
+  ON user_profiles FOR UPDATE
+  USING (auth.uid()::text = user_id);
 
 -- Service role can insert (signup API route uses supabaseAdmin)
 CREATE POLICY "Service role can insert profiles"
-  ON profiles FOR INSERT
+  ON user_profiles FOR INSERT
   WITH CHECK (true);
 
 -- Teachers can view student profiles in their institute
 CREATE POLICY "Teachers can view student profiles"
-  ON profiles FOR SELECT
+  ON user_profiles FOR SELECT
   USING (
     EXISTS (
-      SELECT 1 FROM profiles AS teacher
-      WHERE teacher.user_id = auth.uid()
+      SELECT 1 FROM user_profiles AS teacher
+      WHERE teacher.user_id = auth.uid()::text
       AND teacher.role IN ('teacher', 'admin')
     )
     AND role = 'student'
@@ -53,11 +59,11 @@ CREATE POLICY "Teachers can view student profiles"
 
 -- Recruiters can view opted-in student profiles
 CREATE POLICY "Recruiters can view opted-in students"
-  ON profiles FOR SELECT
+  ON user_profiles FOR SELECT
   USING (
     EXISTS (
-      SELECT 1 FROM profiles AS recruiter
-      WHERE recruiter.user_id = auth.uid()
+      SELECT 1 FROM user_profiles AS recruiter
+      WHERE recruiter.user_id = auth.uid()::text
       AND recruiter.role IN ('recruiter', 'admin')
     )
     AND show_to_recruiters = true
@@ -235,7 +241,7 @@ END;
 $$ language 'plpgsql';
 
 CREATE TRIGGER update_profiles_updated_at
-  BEFORE UPDATE ON profiles
+  BEFORE UPDATE ON user_profiles
   FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 CREATE TRIGGER update_subscriptions_updated_at
@@ -249,11 +255,3 @@ CREATE TRIGGER update_recruiter_jobs_updated_at
 CREATE TRIGGER update_recruiter_applications_updated_at
   BEFORE UPDATE ON recruiter_applications
   FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
-
--- ============================================================
--- DONE! Verify with:
--- SELECT table_name FROM information_schema.tables
--- WHERE table_schema = 'public'
--- ORDER BY table_name;
--- ============================================================

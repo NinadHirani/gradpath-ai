@@ -1,0 +1,547 @@
+/* ============================================================================
+   ROOT & SHELL CONSTRAINTS — Disable window scroll for sticky sidebar
+   ============================================================================ */
+
+html, body {
+  height: 100vh !important;
+  overflow: hidden !important;
+}
+
+.gradpath-shell {
+  display: flex !important;
+  height: 100vh !important;
+  overflow: hidden !important;
+  background: var(--bg-primary);
+}
+
+/* ── Sidebar ── */
+.sidebar-shell {
+  position: relative;
+  width: 64px;
+  height: 100vh;
+  background: rgba(18, 18, 20, 0.92);
+  border-right: 0.5px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px 0;
+  overflow: hidden;
+  transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  flex-shrink: 0;
+  z-index: 50;
+}
+
+/* Expand on hover */
+.sidebar-shell:hover {
+  width: 220px;
+}
+
+/* ── Logo row ── */
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px 20px 16px;
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.07);
+  margin-bottom: 8px;
+}
+
+/* CRITICAL: logo icon stays transparent — no background added */
+.sidebar-logo .logo-icon {
+  flex-shrink: 0;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.sidebar-logo .logo-wordmark {
+  font-size: 15px;
+  font-weight: 500;
+  color: #fff;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.18s ease 0.05s;
+}
+
+.sidebar-shell:hover .logo-wordmark {
+  opacity: 1;
+}
+
+/* ── Nav items ── */
+.sidebar-nav {
+  width: 100%;
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 16px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background 0.15s ease;
+  color: inherit;
+}
+
+.sidebar-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.sidebar-item.active {
+  background: rgba(124, 111, 247, 0.15);
+}
+
+/* Left accent bar for active */
+.sidebar-item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 20px;
+  background: #7c6ff7;
+  border-radius: 0 2px 2px 0;
+}
+
+/* ── Icons ── */
+.sidebar-icon {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 17px;
+  color: rgba(255, 255, 255, 0.5);
+  transition: color 0.15s ease;
+}
+
+.sidebar-item:hover .sidebar-icon {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.sidebar-item.active .sidebar-icon {
+  color: #a89af8;
+}
+
+/* ── Labels ── */
+.sidebar-label {
+  font-size: 13.5px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.55);
+  opacity: 0;
+  transition: opacity 0.18s ease 0.06s;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.sidebar-shell:hover .sidebar-label {
+  opacity: 1;
+}
+
+.sidebar-item:hover .sidebar-label {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.sidebar-item.active .sidebar-label {
+  color: #a89af8;
+  font-weight: 500;
+}
+
+/* ── Section label ── */
+.sidebar-section-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.28);
+  text-transform: uppercase;
+  padding: 14px 20px 4px 20px;
+  white-space: nowrap;
+  opacity: 0;
+  height: 0;
+  overflow: hidden;
+  transition: opacity 0.15s ease, height 0.2s ease;
+  width: 100%;
+}
+
+.sidebar-shell:hover .sidebar-section-label {
+  opacity: 1;
+  height: 28px;
+}
+
+/* ── Divider ── */
+.sidebar-divider {
+  width: calc(100% - 32px);
+  margin: 6px 16px;
+  height: 0.5px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* ── Badge ── */
+.sidebar-badge {
+  font-size: 10px;
+  font-weight: 500;
+  background: rgba(226, 75, 74, 0.2);
+  color: #f09595;
+  border-radius: 10px;
+  padding: 2px 6px;
+  opacity: 0;
+  transition: opacity 0.18s ease 0.06s;
+  flex-shrink: 0;
+}
+
+.sidebar-shell:hover .sidebar-badge {
+  opacity: 1;
+}
+
+/* ── Profile / bottom slot ── */
+.sidebar-bottom {
+  margin-top: auto;
+  width: 100%;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.07);
+  padding-top: 8px;
+}
+
+.sidebar-profile-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.sidebar-profile-details {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sidebar-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+  flex-shrink: 0;
+}
+
+.sidebar-profile-name {
+  font-size: 13.5px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 0.18s ease 0.06s;
+}
+
+.sidebar-shell:hover .sidebar-profile-name {
+  opacity: 1;
+}
+
+.sidebar-profile-action {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s ease, background 0.15s ease;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease 0.06s;
+}
+
+.sidebar-shell:hover .sidebar-profile-action {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sidebar-profile-action:hover {
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* ── Mobile & Main Layout ── */
+.gradpath-main {
+  flex: 1;
+  min-width: 0;
+  height: 100vh !important;
+  display: flex !important;
+  flex-direction: column;
+  background: var(--bg-primary);
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+.sidebar-hamburger {
+  display: none;
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 200;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  color: var(--text-primary);
+}
+
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 150;
+}
+
+@media (max-width: 768px) {
+  .sidebar-shell {
+    position: fixed;
+    left: -220px;
+    top: 0;
+    width: 220px;
+    height: 100vh;
+    z-index: 160;
+    transition: left 0.25s ease;
+    box-shadow: 4px 0 24px rgba(0,0,0,0.3);
+  }
+
+  .sidebar-shell:hover {
+    width: 220px;
+  }
+
+  .sidebar-shell.sidebar-open {
+    left: 0;
+  }
+
+  .sidebar-shell .sidebar-label,
+  .sidebar-shell .logo-wordmark,
+  .sidebar-shell .sidebar-badge {
+    opacity: 1;
+  }
+
+  .sidebar-shell .sidebar-section-label {
+    opacity: 1;
+    height: 28px;
+  }
+
+  .sidebar-shell .sidebar-profile-name,
+  .sidebar-shell .sidebar-profile-action {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sidebar-hamburger {
+    display: block;
+  }
+
+  .sidebar-overlay {
+    display: block;
+  }
+
+  .gradpath-main {
+    padding-top: 60px;
+  }
+}
+
+/* ============================================================================
+   TOPBAR
+   ============================================================================ */
+
+.topbar {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-primary);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.topbar-left, .topbar-right {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar-new-chat {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.topbar-new-chat:hover {
+  border-color: var(--border-default);
+}
+
+.topbar-signin {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.topbar-signin:hover {
+  color: var(--text-primary);
+}
+
+/* ── Chat logo watermark ── */
+.chat-logo-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 0;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .chat-logo-watermark {
+    transition: none !important;
+  }
+}
+
+/* ── Home Page Redesign Override ── */
+.home-chat-panel {
+  flex: 1;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* ── Suggestion Chips ── */
+.home-chips {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 14px;
+  width: 100%;
+}
+
+.home-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 0.5px solid rgba(255, 255, 255, 0.09);
+  cursor: pointer;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.4);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.home-chip:hover {
+  background: rgba(124, 111, 247, 0.1);
+  border-color: rgba(124, 111, 247, 0.3);
+  color: #a89af8;
+}
+
+/* ── Mode Toggle Switcher in TopBar ── */
+.mode-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 13px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  background: none;
+  border: 0.5px solid transparent;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.mode-btn.active {
+  background: rgba(124, 111, 247, 0.12);
+  border-color: rgba(124, 111, 247, 0.25);
+  color: #a89af8;
+}
+
+.mode-btn:not(.active):hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.mode-divider {
+  width: 0.5px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 0 2px;
+}
+
+/* Centered layout for home page inputs and chips */
+.home-chat-panel .chat-input-container {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  background: transparent !important;
+  border-top: none !important;
+  padding: 1.5rem 1.5rem 2.5rem !important;
+  width: 100% !important;
+  gap: 0px !important;
+}
+
+.home-chat-panel .chat-input-wrapper {
+  width: 100% !important;
+  max-width: 620px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 14px !important;
+}
+
+.home-chat-panel .chat-messages {
+  flex: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+

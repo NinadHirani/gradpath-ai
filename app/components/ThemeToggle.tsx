@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { Sun, Moon } from "lucide-react";
 
 export default function ThemeToggle() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
     const saved = localStorage.getItem("theme") as "light" | "dark" | null;
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -17,9 +19,18 @@ export default function ThemeToggle() {
 
   const toggle = () => {
     const next = theme === "light" ? "dark" : "light";
+    
+    // Add temporary transitioning class to enable smooth transition
+    document.documentElement.classList.add("theme-transition");
+    
     setTheme(next);
     localStorage.setItem("theme", next);
     document.documentElement.setAttribute("data-theme", next);
+    
+    // Remove the transitioning class after transition completes (300ms)
+    setTimeout(() => {
+      document.documentElement.classList.remove("theme-transition");
+    }, 300);
   };
 
   if (!mounted) return <div className="theme-toggle-placeholder" />;
@@ -27,27 +38,25 @@ export default function ThemeToggle() {
   return (
     <button
       onClick={toggle}
-      className="theme-toggle-btn"
+      className={`theme-switch ${theme === "dark" ? "theme-switch--dark" : "theme-switch--light"}`}
       aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
       title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
     >
-      {theme === "light" ? (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-        </svg>
-      ) : (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="5" />
-          <line x1="12" y1="1" x2="12" y2="3" />
-          <line x1="12" y1="21" x2="12" y2="23" />
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-          <line x1="1" y1="12" x2="3" y2="12" />
-          <line x1="21" y1="12" x2="23" y2="12" />
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-        </svg>
-      )}
+      <div className="theme-switch-track">
+        <div className="theme-switch-icon theme-switch-icon--light" aria-hidden="true">
+          <Sun size={12} strokeWidth={2.5} />
+        </div>
+        <div className="theme-switch-icon theme-switch-icon--dark" aria-hidden="true">
+          <Moon size={12} strokeWidth={2.5} />
+        </div>
+        <div className="theme-switch-thumb" aria-hidden="true">
+          {theme === "light" ? (
+            <Sun size={12} strokeWidth={2.5} className="theme-switch-thumb-sun" />
+          ) : (
+            <Moon size={12} strokeWidth={2.5} className="theme-switch-thumb-moon" />
+          )}
+        </div>
+      </div>
     </button>
   );
 }

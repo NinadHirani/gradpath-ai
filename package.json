@@ -14,6 +14,7 @@
   "dependencies": {
     "@supabase/ssr": "^0.10.2",
     "@supabase/supabase-js": "^2.97.0",
+    "@tabler/icons-webfont": "^3.44.0",
     "@vercel/og": "^0.11.1",
     "lucide-react": "^0.577.0",
     "mammoth": "^1.11.0",

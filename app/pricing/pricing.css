@@ -1,0 +1,305 @@
+.pricing-page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 48px 24px 64px;
+  background-color: #0f0f11;
+  min-height: 100vh;
+}
+
+/* Hero */
+.pricing-hero {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.pricing-title {
+  font-size: 28px;
+  font-weight: 500;
+  color: #fff;
+  margin-bottom: 8px;
+}
+.pricing-subtitle {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* Toggle */
+.billing-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+.toggle-label {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.35);
+  transition: color 0.15s;
+}
+.toggle-label.active {
+  color: #fff;
+}
+.toggle-track {
+  width: 40px;
+  height: 22px;
+  background: rgba(124, 111, 247, 0.25);
+  border: 1px solid rgba(124, 111, 247, 0.4);
+  border-radius: 11px;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.2s;
+}
+.toggle-track.on {
+  background: #7c6ff7;
+}
+.toggle-thumb {
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  transition: left 0.2s;
+}
+.toggle-track.on .toggle-thumb {
+  left: 21px;
+}
+.save-pill {
+  background: rgba(34, 197, 94, 0.12);
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.2);
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 10px;
+}
+
+/* Grid */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Card base */
+.pricing-card {
+  border-radius: 16px;
+  padding: 22px 20px;
+  border: 0.5px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+}
+
+/* Featured card */
+.pricing-card.featured {
+  border: 1.5px solid rgba(124, 111, 247, 0.55);
+  background: rgba(124, 111, 247, 0.06);
+}
+
+/* Badge */
+.plan-badge {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #7c6ff7;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 500;
+  padding: 3px 14px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+/* Plan header */
+.plan-header {
+  margin-bottom: 16px;
+}
+.plan-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 2px;
+}
+.plan-subtitle {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+/* Price */
+.price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-bottom: 3px;
+}
+.price-main {
+  font-size: 28px;
+  font-weight: 500;
+  color: #fff;
+}
+.price-original {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.25);
+  text-decoration: line-through;
+}
+.price-per {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.4);
+}
+.price-note {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.28);
+  margin-bottom: 18px;
+}
+
+/* Divider */
+.card-divider {
+  height: 0.5px;
+  background: rgba(255, 255, 255, 0.08);
+  margin-bottom: 14px;
+}
+
+/* Section label */
+.section-label {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.28);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+/* Features */
+.feature-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex: 1;
+}
+.feature-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.65);
+  line-height: 1.4;
+}
+.feature-list li i {
+  font-size: 14px;
+  color: #7c6ff7;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.feature-list li.dim {
+  color: rgba(255, 255, 255, 0.25);
+}
+.feature-list li.dim i {
+  color: rgba(255, 255, 255, 0.18);
+}
+
+/* CTAs */
+.plan-cta {
+  width: 100%;
+  padding: 11px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  margin-top: auto;
+  transition: opacity 0.15s, background 0.15s;
+}
+.plan-cta:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.cta-ghost {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.5);
+  border: 0.5px solid rgba(255, 255, 255, 0.1);
+}
+.cta-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+.cta-primary {
+  background: #7c6ff7;
+  color: #fff;
+}
+.cta-primary:hover:not(:disabled) {
+  opacity: 0.88;
+}
+.cta-outline {
+  background: transparent;
+  color: #a89af8;
+  border: 1px solid rgba(124, 111, 247, 0.35);
+}
+.cta-outline:hover:not(:disabled) {
+  background: rgba(124, 111, 247, 0.1);
+}
+
+/* FAQ section styling consistency */
+.pricing-faq {
+  margin-top: 64px;
+}
+.pricing-faq-title {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 500;
+  color: #fff;
+  margin-bottom: 24px;
+}
+.pricing-faq-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.pricing-faq-item {
+  border-radius: 12px;
+  padding: 16px;
+  border: 0.5px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+}
+.pricing-faq-item h3 {
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+  margin-bottom: 8px;
+}
+.pricing-faq-item p {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.45);
+  line-height: 1.5;
+}
+
+.pricing-back {
+  text-align: center;
+  margin-top: 48px;
+}
+.pricing-back a {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.45);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.pricing-back a:hover {
+  color: #fff;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .pricing-grid {
+    grid-template-columns: 1fr;
+  }
+  .pricing-card.featured {
+    order: -1;
+  }
+  .pricing-faq-list {
+    grid-template-columns: 1fr;
+  }
+}

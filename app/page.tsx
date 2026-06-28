@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import ModeSwitcher from "./components/ModeSwitcher";
 import ChatPanel from "./components/ChatPanel";
 import FileUpload from "./components/FileUpload";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -14,6 +13,21 @@ import type { ChatMode, UploadedDocument } from "@/lib/types";
 export default function Home() {
   const router = useRouter();
   const [activeMode, setActiveMode] = useState<ChatMode>("study");
+
+  useEffect(() => {
+    const saved = localStorage.getItem("chat_mode") as ChatMode;
+    if (saved) {
+      setActiveMode(saved);
+    }
+
+    const handler = (e: Event) => {
+      const newMode = (e as CustomEvent).detail as ChatMode;
+      setActiveMode(newMode);
+    };
+
+    window.addEventListener("chat_mode_change", handler);
+    return () => window.removeEventListener("chat_mode_change", handler);
+  }, []);
   const [documents, setDocuments] = useState<UploadedDocument[]>([]);
   const [showUpload, setShowUpload] = useState(false);
 
@@ -106,39 +120,21 @@ export default function Home() {
   };
 
   return (
-    <main className="main-content container-premium section-spacing">
-      <div className="hero-section hero-enhanced">
-        <div className="hero-glow-orb" />
-        <h1 className="hero-title">AI Academic Strategist</h1>
-        <p className="hero-subtitle">Study smarter. Explore deeper. Retain longer.</p>
-        <div className="hero-stats-row">
-          <span className="hero-stat">🧠 Adaptive Memory</span>
-          <span className="hero-stat-divider">·</span>
-          <span className="hero-stat">📊 Smart Analytics</span>
-          <span className="hero-stat-divider">·</span>
-          <span className="hero-stat">🔄 Spaced Repetition</span>
-        </div>
-      </div>
-
-      <ModeSwitcher
-        activeMode={activeMode}
-        onModeChange={setActiveMode}
-      />
-
+    <main className="flex flex-col flex-1 h-[calc(100vh-64px)] overflow-hidden p-0 m-0 bg-transparent">
       {/* Onboarding Banner */}
       {showOnboardingBanner && (
-        <div className="onboarding-banner card-premium">
+        <div className="onboarding-banner card-premium mx-6 mt-4">
           <div className="onboarding-banner-content">
             <span className="onboarding-banner-icon">👤</span>
             <div className="onboarding-banner-text">
-              <p className="onboarding-banner-title">Complete your profile</p>
-              <p className="onboarding-banner-desc">2 min setup to get personalized study recommendations</p>
+              <p className="onboarding-banner-title text-sm font-semibold">Complete your profile</p>
+              <p className="onboarding-banner-desc text-xs text-[var(--text-secondary)]">2 min setup to get personalized study recommendations</p>
             </div>
           </div>
           <div className="onboarding-banner-actions">
             <button
               onClick={() => router.push("/onboarding")}
-              className="btn-premium px-4 py-2 text-sm"
+              className="btn-premium px-4 py-2 text-xs"
             >
               Start Setup
             </button>
@@ -148,7 +144,7 @@ export default function Home() {
                 document.cookie = "onboarding_deferred=true; path=/; max-age=31536000; SameSite=Lax";
                 setShowOnboardingBanner(false);
               }}
-              className="header-btn"
+              className="header-btn text-xs px-3 py-1.5"
             >
               Skip for now
             </button>
@@ -156,50 +152,27 @@ export default function Home() {
         </div>
       )}
 
-      <div className="quick-access-grid">
-        <a href="/dashboard" className="feature-card card-premium">
-          <span className="feature-card-icon">📈</span>
-          <div className="feature-card-info">
-            <h3>Academic Dashboard</h3>
-            <p>Track your learning velocity and retention score.</p>
+      {/* File Upload Modal */}
+      {showUpload && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="relative w-full max-w-2xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-6 shadow-2xl">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-semibold text-white">Upload Study Materials</h3>
+              <button 
+                onClick={() => setShowUpload(false)}
+                className="text-zinc-400 hover:text-white transition text-sm font-medium cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+            <FileUpload onDocumentsChange={handleDocumentsChange} onGenerateStudyMaterial={handleGenerateStudyMaterial} />
           </div>
-        </a>          
-        <a href="/career" className="feature-card card-premium">
-          <span className="feature-card-icon">💼</span>
-          <div className="feature-card-info">
-            <h3>Career Simulator</h3>
-            <p>Align coursework with industry roadmap and skills.</p>
-          </div>
-        </a>
-        <a href="/copilot" className="feature-card card-premium">
-          <span className="feature-card-icon">🎓</span>
-          <div className="feature-card-info">
-            <h3>Academic Copilot</h3>
-            <p>Build study roadmaps for any university syllabus.</p>
-          </div>
-        </a>
-      </div>
-
-      <div className="document-section">
-        <div className="section-header">
-          <span className="section-title">
-            📚 Study Materials {documents.filter(d => d.status === "ready").length > 0 && (
-              <span className="doc-count-inline">({documents.filter(d => d.status === "ready").length} loaded)</span>
-            )}
-          </span>
-          <button
-            className="toggle-upload-btn btn-premium px-4 py-2 text-xs"
-            onClick={() => setShowUpload(!showUpload)}
-          >
-            {showUpload ? "Hide" : "Upload Files"}
-          </button>
         </div>
+      )}
 
-        {showUpload && (
-          <FileUpload onDocumentsChange={handleDocumentsChange} onGenerateStudyMaterial={handleGenerateStudyMaterial} />
-        )}
-      </div>
 
+
+      {/* Study Modal */}
       {activeStudyType && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 shadow-2xl">
@@ -232,15 +205,18 @@ export default function Home() {
         </div>
       )}
 
-      <ErrorBoundary>
-        <ChatPanel
-          activeMode={activeMode}
-          documents={documents}
-          onRequestUpload={handleRequestUpload}
-          onClearDocuments={handleClearDocuments}
-          onDocumentsChange={handleDocumentsChange}
-        />
-      </ErrorBoundary>
+      {/* Chat Area (Expanded) */}
+      <div className="flex-1 overflow-hidden flex flex-col relative">
+        <ErrorBoundary>
+          <ChatPanel
+            activeMode={activeMode}
+            documents={documents}
+            onRequestUpload={handleRequestUpload}
+            onClearDocuments={handleClearDocuments}
+            onDocumentsChange={handleDocumentsChange}
+          />
+        </ErrorBoundary>
+      </div>
     </main>
   );
 }

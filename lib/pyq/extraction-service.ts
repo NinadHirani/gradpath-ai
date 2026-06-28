@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 import { processDocumentFile } from "@/lib/document-processor";
 import { ocrImageWithGroq } from "@/lib/pyq/ocr-service";
 import { ExtractedQuestion, UploadedPaper } from "@/lib/pyq/types";
+import { llmCompleteJSON } from "@/lib/llm-provider";
 
 function parseMarks(text: string): number {
   const patterns = [
@@ -94,8 +95,18 @@ async function extractRawText(paper: UploadedPaper): Promise<string> {
   return extracted;
 }
 
-export async function extractQuestionsFromPaper(paper: UploadedPaper): Promise<ExtractedQuestion[]> {
-  const rawText = await extractRawText(paper);
+interface ExtractedQuestionsJSON {
+  questions: Array<{
+    questionNumber?: string;
+    questionText: string;
+    marks?: number;
+  }>;
+}
+
+export async function extractQuestionsFromPaperHeuristic(
+  paper: UploadedPaper,
+  rawText: string
+): Promise<ExtractedQuestion[]> {
   const lines = rawText
     .split(/\r?\n/)
     .map((line) => line.trim())
@@ -151,6 +162,48 @@ export async function extractQuestionsFromPaper(paper: UploadedPaper): Promise<E
       } as ExtractedQuestion;
     })
     .filter((q): q is ExtractedQuestion => Boolean(q));
+}
+
+export async function extractQuestionsFromPaper(paper: UploadedPaper): Promise<ExtractedQuestion[]> {
+  const rawText = await extractRawText(paper);
+
+  const systemPrompt = `You are an expert exam parser. Your job is to extract individual questions from the raw text of a past exam paper.
+Extract each question with its:
+1. "questionNumber" (e.g. "1a", "2", "3b")
+2. "questionText" (the actual text of the question, cleaned of number/marks details)
+3. "marks" (the marks allocated to this question, as an integer. If not specified, default to 5)
+
+Respond ONLY with a JSON object containing a "questions" array. Do not include markdown wraps or anything else outside the JSON.`;
+
+  const prompt = `Here is the raw text of the exam paper:
+---
+${rawText}
+---
+Extract all individual questions.`;
+
+  try {
+    const res = await llmCompleteJSON<ExtractedQuestionsJSON>(prompt, systemPrompt, { jsonMode: true });
+    const year = inferPaperYear(paper, rawText);
+    const seasonLabel = inferSeasonLabel(paper, rawText, year);
+
+    if (Array.isArray(res.questions) && res.questions.length > 0) {
+      return res.questions.map((q) => ({
+        id: randomUUID(),
+        paperId: paper.id,
+        subject: paper.subject,
+        paperYear: year,
+        paperSeason: seasonLabel,
+        questionNumber: q.questionNumber || undefined,
+        questionText: q.questionText,
+        marks: q.marks || 5,
+        rawLine: `${q.questionNumber || ""} ${q.questionText} [${q.marks || 5} marks]`,
+      }));
+    }
+  } catch (error) {
+    console.error("[LLM Extraction] Failed, falling back to heuristics:", error);
+  }
+
+  return extractQuestionsFromPaperHeuristic(paper, rawText);
 }
 
 export async function extractQuestionsFromPapers(papers: UploadedPaper[]): Promise<ExtractedQuestion[]> {

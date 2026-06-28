@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "@tabler/icons-webfont/dist/tabler-icons.min.css";
+
 
 @theme {
   --color-background: var(--color-canvas);
@@ -206,49 +208,49 @@
 
 [data-theme="dark"] {
   /* Primary Action */
-  --color-primary: #e7e5e4;
-  --color-primary-active: #ffffff;
+  --color-primary: #8251ee;
+  --color-primary-active: #9366f5;
 
   /* Surfaces */
-  --color-canvas: #0c0a09;
-  --color-canvas-soft: #141210;
+  --color-canvas: #09090b;
+  --color-canvas-soft: #121214;
   --color-canvas-deep: #f5f5f5;
-  --color-surface-card: #1c1917;
-  --color-surface-strong: #292524;
-  --color-surface-dark: #f5f5f5;
-  --color-surface-dark-elevated: #292524;
+  --color-surface-card: #121214;
+  --color-surface-strong: #1c1c1e;
+  --color-surface-dark: #fafafa;
+  --color-surface-dark-elevated: #27272a;
 
   /* Hairlines */
-  --color-hairline: #292524;
-  --color-hairline-soft: #1c1917;
-  --color-hairline-strong: #44403c;
+  --color-hairline: #1c1c1e;
+  --color-hairline-soft: #121214;
+  --color-hairline-strong: #27272a;
 
   /* Text */
-  --color-ink: #fafaf9;
-  --color-body: #d6d3d1;
-  --color-body-strong: #e7e5e4;
-  --color-muted: #a8a29e;
-  --color-muted-soft: #78716c;
-  --color-on-primary: #0c0a09;
-  --color-on-dark: #0c0a09;
-  --color-on-dark-soft: #78716c;
+  --color-ink: #ffffff;
+  --color-body: #a1a1aa;
+  --color-body-strong: #f4f4f5;
+  --color-muted: #71717a;
+  --color-muted-soft: #52525b;
+  --color-on-primary: #ffffff;
+  --color-on-dark: #ffffff;
+  --color-on-dark-soft: #a1a1aa;
 
   /* Atmospheric Gradient Orbs — dimmed for dark mode */
-  --gradient-mint: #2d7a63;
-  --gradient-peach: #8b6240;
-  --gradient-lavender: #6b5a8a;
-  --gradient-sky: #4a6a8a;
-  --gradient-rose: #8a5a6a;
+  --gradient-mint: #115e59;
+  --gradient-peach: #7c2d12;
+  --gradient-lavender: #4c1d95;
+  --gradient-sky: #0c4a6e;
+  --gradient-rose: #701a75;
 
   /* Shadows — lighter for dark bg */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.4);
-  --shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.2);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.8);
+  --shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.4);
 
   --color-warning: #fbbf24;
   --color-info: #38bdf8;
-  --color-purple: #c084fc;
+  --color-purple: #8251ee;
   --bg-primary: var(--color-canvas);
   --bg-secondary: var(--color-surface-card);
   --bg-tertiary: var(--color-surface-strong);
@@ -269,7 +271,7 @@
   --accent-amber: var(--color-warning);
   --accent-red: var(--color-error);
   --accent-blue-dim: rgba(56, 189, 248, 0.14);
-  --accent-purple-dim: rgba(192, 132, 252, 0.14);
+  --accent-purple-dim: rgba(130, 81, 238, 0.14);
   --accent-green-dim: rgba(22, 163, 74, 0.16);
   --accent-amber-dim: rgba(251, 191, 36, 0.16);
   --color-surface: var(--color-surface-card);
@@ -491,34 +493,117 @@ body {
 }
 
 /* ============================================================================
-   THEME TOGGLE
+   THEME TOGGLE SWITCH
    ============================================================================ */
 
-.theme-toggle-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
+.theme-switch {
+  position: relative;
+  width: 56px;
+  height: 30px;
   background: var(--color-surface-strong);
   border: 1px solid var(--color-hairline);
-  border-radius: var(--rounded-full);
-  color: var(--color-body);
+  border-radius: var(--rounded-pill);
   cursor: pointer;
-  transition: all 0.25s ease;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
   flex-shrink: 0;
 }
 
-.theme-toggle-btn:hover {
-  background: var(--color-surface-card);
+.theme-switch:hover {
   border-color: var(--color-hairline-strong);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 3px rgba(130, 81, 238, 0.12);
+}
+
+/* Track layout */
+.theme-switch-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 7px;
+}
+
+/* Icons inside the track */
+.theme-switch-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-muted);
+  transition: color 0.3s ease, opacity 0.3s ease;
+  z-index: 1;
+}
+
+.theme-switch--light .theme-switch-icon--light {
   color: var(--color-ink);
-  transform: rotate(15deg);
+  opacity: 0.9;
+}
+
+.theme-switch--light .theme-switch-icon--dark {
+  opacity: 0.4;
+}
+
+.theme-switch--dark .theme-switch-icon--dark {
+  color: var(--color-ink);
+  opacity: 0.9;
+}
+
+.theme-switch--dark .theme-switch-icon--light {
+  opacity: 0.4;
+}
+
+/* Sliding thumb */
+.theme-switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-surface-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s ease;
+  z-index: 2;
+}
+
+.theme-switch-thumb-sun {
+  color: #f59e0b; /* Amber sun */
+  fill: #f59e0b;
+}
+
+.theme-switch-thumb-moon {
+  color: #818cf8; /* Indigo moon */
+  fill: #818cf8;
+}
+
+/* Translate the thumb on dark mode */
+.theme-switch--dark .theme-switch-thumb {
+  transform: translateX(26px);
 }
 
 .theme-toggle-placeholder {
-  width: 36px;
-  height: 36px;
+  width: 56px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+   SMOOTH THEME TRANSITION HANDLER
+   ============================================================================ */
+
+.theme-transition,
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+  transition: background 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, fill 0.3s ease, stroke 0.3s ease, box-shadow 0.3s ease !important;
 }
 
 /* Header */
@@ -4374,3 +4459,4 @@ body {
   from, to { opacity: 0; }
   50% { opacity: 1; }
 }
+
