@@ -79,7 +79,12 @@ export async function POST(req: NextRequest) {
           email,
           role,
           onboarding_complete: false,
-        });
+          preferences: {
+            email,
+            role,
+            onboarding_complete: false,
+          },
+        }, { onConflict: 'user_id' });
 
       if (profileError) {
         console.error('[/api/auth/signup] Profile creation error:', profileError);

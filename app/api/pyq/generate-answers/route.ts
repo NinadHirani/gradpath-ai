@@ -26,8 +26,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const selectedClusters =
-      mode === "top_repeated"
+    const selectedClusters = Array.isArray(body.clusterIds) && body.clusterIds.length > 0
+      ? job.clusters.filter((c) => body.clusterIds.includes(c.id))
+      : mode === "top_repeated"
         ? [...job.clusters].sort((a, b) => b.frequency - a.frequency).slice(0, limit)
         : job.clusters;
 

@@ -422,7 +422,7 @@ Return JSON in this EXACT format — every unit MUST have real topics:
 
 IMPORTANT: Generate 5-8 units minimum. Each unit must have 3-8 real topics. This is for academic study — completeness matters.`;
 
-  const json = await callGroqJSON(systemPrompt, userPrompt);
+  const json = await callGroqJSON(systemPrompt, userPrompt, validateSyllabus);
 
   // Validate and return
   if (!json.units || !Array.isArray(json.units) || json.units.length === 0) {
@@ -511,7 +511,7 @@ JSON format:
   "totalTopics": <number>
 }`;
 
-  const json = await callGroqJSON(systemPrompt, userPrompt);
+  const json = await callGroqJSON(systemPrompt, userPrompt, validateSyllabus);
 
   let topicCount = 0;
   (json.units || []).forEach((unit: any, ui: number) => {
@@ -600,7 +600,7 @@ Return JSON:
   ]
 }`;
 
-  const json = await callGroqJSON(systemPrompt, userPrompt);
+  const json = await callGroqJSON(systemPrompt, userPrompt, validateRoadmap);
 
   // Validate
   if (!json.units || !Array.isArray(json.units)) {
@@ -748,7 +748,7 @@ Return JSON:
   "pastYearPatterns": "How this topic appears in exams — common question types, marks allocation, important theorems/proofs to know..."
 }`;
 
-  const json = await callGroqJSON(systemPrompt, userPrompt);
+  const json = await callGroqJSON(systemPrompt, userPrompt, validateTopicExpansion);
 
   return {
     topicId: topic.id,
@@ -792,12 +792,146 @@ export async function validateLinks(
 }
 
 // ============================================================================
+// Structure Validation Functions
+// ============================================================================
+
+export function validateSyllabus(obj: any): string | null {
+  if (!obj || typeof obj !== "object") return "Expected an object representing a syllabus";
+  const errors: string[] = [];
+  if (!obj.subject || typeof obj.subject !== "string" || obj.subject.trim() === "") {
+    errors.push("Missing or empty 'subject' field");
+  }
+  if (!obj.university || typeof obj.university !== "string" || obj.university.trim() === "") {
+    errors.push("Missing or empty 'university' field");
+  }
+  if (!obj.semester || typeof obj.semester !== "string" || obj.semester.trim() === "") {
+    errors.push("Missing or empty 'semester' field");
+  }
+  if (!Array.isArray(obj.units) || obj.units.length === 0) {
+    errors.push("Missing or empty 'units' array");
+  } else {
+    obj.units.forEach((unit: any, ui: number) => {
+      const prefix = `Unit ${ui + 1} (Number: ${unit.unitNumber || 'unknown'})`;
+      if (!unit.title || typeof unit.title !== "string" || unit.title.trim() === "") {
+        errors.push(`${prefix} has missing or empty 'title'`);
+      }
+      if (!Array.isArray(unit.topics) || unit.topics.length === 0) {
+        errors.push(`${prefix} has missing or empty 'topics' array`);
+      } else {
+        unit.topics.forEach((topic: any, ti: number) => {
+          const tPrefix = `${prefix}, Topic ${ti + 1} ('${topic.name || 'unnamed'}')`;
+          if (!topic.name || typeof topic.name !== "string" || topic.name.trim() === "") {
+            errors.push(`${tPrefix} has missing or empty 'name'`);
+          }
+          if (!Array.isArray(topic.subtopics) || topic.subtopics.length === 0) {
+            errors.push(`${tPrefix} has missing or empty 'subtopics' array`);
+          } else {
+            topic.subtopics.forEach((sub: any, si: number) => {
+              if (!sub.name || typeof sub.name !== "string" || sub.name.trim() === "") {
+                errors.push(`${tPrefix}, Subtopic ${si + 1} is missing a 'name'`);
+              }
+            });
+          }
+        });
+      }
+    });
+  }
+  return errors.length > 0 ? errors.join("; ") : null;
+}
+
+export function validateRoadmap(obj: any): string | null {
+  if (!obj || typeof obj !== "object") return "Expected an object representing a roadmap";
+  const errors: string[] = [];
+  if (!Array.isArray(obj.units) || obj.units.length === 0) {
+    errors.push("Missing or empty 'units' array");
+  } else {
+    obj.units.forEach((unit: any, ui: number) => {
+      const prefix = `Unit ${ui + 1} (Title: ${unit.title || 'unknown'})`;
+      if (!Array.isArray(unit.topics) || unit.topics.length === 0) {
+        errors.push(`${prefix} has missing or empty 'topics' array`);
+      } else {
+        unit.topics.forEach((topic: any, ti: number) => {
+          const tPrefix = `${prefix}, Topic ${ti + 1} ('${topic.name || 'unnamed'}')`;
+          if (!topic.id) errors.push(`${tPrefix} is missing 'id'`);
+          if (!topic.name || typeof topic.name !== "string" || topic.name.trim() === "") {
+            errors.push(`${tPrefix} has missing or empty 'name'`);
+          }
+          if (!topic.difficulty || !["easy", "medium", "hard"].includes(topic.difficulty)) {
+            errors.push(`${tPrefix} has invalid difficulty '${topic.difficulty}' (expected easy/medium/hard)`);
+          }
+          if (typeof topic.estimatedMinutes !== "number" || topic.estimatedMinutes <= 0) {
+            errors.push(`${tPrefix} has invalid estimatedMinutes (must be a positive number)`);
+          }
+        });
+      }
+    });
+  }
+  if (!obj.revisionStrategy || typeof obj.revisionStrategy !== "string" || obj.revisionStrategy.trim() === "") {
+    errors.push("Missing or empty 'revisionStrategy' field");
+  }
+  if (!Array.isArray(obj.suggestedSchedule) || obj.suggestedSchedule.length === 0) {
+    errors.push("Missing or empty 'suggestedSchedule' array");
+  }
+  return errors.length > 0 ? errors.join("; ") : null;
+}
+
+export function validateTopicExpansion(obj: any): string | null {
+  if (!obj || typeof obj !== "object") return "Expected an object representing a topic expansion";
+  const errors: string[] = [];
+  if (!obj.conceptOverview || typeof obj.conceptOverview !== "string" || obj.conceptOverview.trim().length < 50) {
+    errors.push("Missing or too short 'conceptOverview' (should be a comprehensive overview)");
+  }
+  if (!Array.isArray(obj.examples) || obj.examples.length === 0) {
+    errors.push("Missing or empty 'examples' array");
+  } else {
+    obj.examples.forEach((example: any, ei: number) => {
+      if (typeof example !== "string" || example.trim().length < 10) {
+        errors.push(`Example ${ei + 1} is missing or too short`);
+      }
+    });
+  }
+  if (!obj.pastYearPatterns || typeof obj.pastYearPatterns !== "string" || obj.pastYearPatterns.trim() === "") {
+    errors.push("Missing or empty 'pastYearPatterns' field");
+  }
+  return errors.length > 0 ? errors.join("; ") : null;
+}
+
+export function validatePracticalProject(obj: any): string | null {
+  if (!obj || typeof obj !== "object") return "Expected an object representing a practical project";
+  const errors: string[] = [];
+  if (!obj.title || typeof obj.title !== "string" || obj.title.trim() === "") {
+    errors.push("Missing or empty 'title' field");
+  }
+  if (!obj.description || typeof obj.description !== "string" || obj.description.trim() === "") {
+    errors.push("Missing or empty 'description' field");
+  }
+  if (!obj.difficulty || !["beginner", "intermediate", "advanced"].includes(obj.difficulty)) {
+    errors.push("Missing or invalid 'difficulty' (expected beginner/intermediate/advanced)");
+  }
+  if (typeof obj.estimatedHours !== "number" || obj.estimatedHours <= 0) {
+    errors.push("Missing or invalid 'estimatedHours' (must be a positive number)");
+  }
+  if (!Array.isArray(obj.techStack) || obj.techStack.length === 0) {
+    errors.push("Missing or empty 'techStack' array");
+  }
+  if (!Array.isArray(obj.learningObjectives) || obj.learningObjectives.length === 0) {
+    errors.push("Missing or empty 'learningObjectives' array");
+  }
+  if (!Array.isArray(obj.steps) || obj.steps.length === 0) {
+    errors.push("Missing or empty 'steps' array");
+  }
+  return errors.length > 0 ? errors.join("; ") : null;
+}
+
+// ============================================================================
 // Groq LLM Helper — Structured JSON responses
 // ============================================================================
 
-async function callGroqJSON(
+export async function callGroqJSON(
   systemPrompt: string,
-  userPrompt: string
+  userPrompt: string,
+  validate?: (obj: any) => string | null,
+  options?: { temperature?: number }
 ): Promise<any> {
   const groqKey = getGroqKey();
   const openrouterKey = process.env.OPENROUTER_API_KEY;
@@ -820,117 +954,79 @@ async function callGroqJSON(
       .filter((m) => m !== GROQ_MODEL),
   ];
 
-  let lastGroqError: string | null = null;
-  for (const model of groqModels) {
-    const maxKeyRetries = groqKeyManager.keyCount;
+  const fallbackModels = (
+    process.env.OPENROUTER_MODELS ||
+    "meta-llama/llama-3.3-70b-instruct:free,google/gemma-3-27b-it:free,mistralai/mistral-small-3.1-24b-instruct:free,qwen/qwen3-coder:free"
+  )
+    .split(",")
+    .map((model) => model.trim())
+    .filter(Boolean)
+    // only keep free-tier models
+    .filter((m) => m.toLowerCase().includes(":free"));
+
+  // Build the list of all models in priority order
+  const executionQueue: Array<{ provider: "groq" | "openrouter"; model: string }> = [
+    ...groqModels.map(m => ({ provider: "groq" as const, model: m })),
+    ...(openrouterKey ? fallbackModels.map(m => ({ provider: "openrouter" as const, model: m })) : []),
+  ];
+
+  let queueIndex = 0;
+  let isCorrectionActive = false;
+  let lastFailedOutput: string | null = null;
+  let lastValidationError: string | null = null;
+
+  // Prompts that will be used for execution
+  let activeSystemPrompt = systemPrompt;
+  let activeUserPrompt = userPrompt;
+
+  let lastErrorMsg: string | null = null;
+
+  while (queueIndex < executionQueue.length) {
+    const { provider, model } = executionQueue[queueIndex];
     let keyAttempt = 0;
+    const maxKeyRetries = provider === "groq" ? groqKeyManager.keyCount : 1;
+
+    let modelExecutionFailed = false;
 
     while (keyAttempt < maxKeyRetries) {
-      const groqKey = groqKeyManager.getCurrentKey();
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), LLM_TIMEOUT);
-
-      try {
-        console.log(`[Copilot] Trying Groq model: ${model} with key ${groqKeyManager.currentIndex + 1}`);
-        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${groqKey}`,
-          },
-          body: JSON.stringify({
-            model,
-            messages: [
-              { role: "system", content: systemPrompt },
-              { role: "user", content: userPrompt },
-            ],
-            temperature: 0.1,
-            max_tokens: 16000,
-            response_format: { type: "json_object" },
-          }),
-          signal: controller.signal,
-        });
-        clearTimeout(timeout);
-
-        if (res.ok) {
-          const data = await res.json();
-          const content = data.choices?.[0]?.message?.content || "{}";
-          console.log(`[Copilot] Success with Groq model: ${model}`);
-          return parseJsonContent(content);
-        }
-
-        const err = await res.json().catch(() => ({}));
-        lastGroqError = `Groq ${model} failed (${res.status}): ${err.error?.message || res.statusText}`;
-
-        // Rate-limited or quota exceeded → try next key
-        if (res.status === 429 || res.status === 402 || res.status === 403) {
-          console.warn(`[Copilot] ${lastGroqError}. Rotating key...`);
-          groqKeyManager.rotateKey();
-          keyAttempt++;
-          continue; // Try same model with next key
-        }
-
-        // Model not found or other non-rate-limit error → try next model
-        console.warn(`[Copilot] ${lastGroqError}`);
-        break; // Exit key loop to try next model
-      } catch (e: any) {
-        clearTimeout(timeout);
-        if (e.name === "AbortError") {
-          lastGroqError = `Groq ${model} timed out`;
-          console.warn(`[Copilot] ${lastGroqError}, trying next model...`);
-          break;
-        }
-        if (e instanceof SyntaxError) {
-          lastGroqError = `Groq ${model} returned invalid JSON`;
-          console.warn(`[Copilot] ${lastGroqError}, trying next model...`);
-          break;
-        }
-        lastGroqError = e?.message || String(e);
-        console.warn(`[Copilot] Groq ${model} error: ${lastGroqError}`);
+      const apiKey = provider === "groq" ? groqKeyManager.getCurrentKey() : openrouterKey;
+      if (!apiKey) {
         break;
       }
-    }
-  }
 
-  console.warn(`[Copilot] All Groq models exhausted. Last error: ${lastGroqError}. Trying OpenRouter...`);
-
-  // 2) Try OpenRouter fallback
-  if (openrouterKey) {
-    const fallbackModels = (
-      process.env.OPENROUTER_MODELS ||
-      "meta-llama/llama-3.3-70b-instruct:free,google/gemma-3-27b-it:free,mistralai/mistral-small-3.1-24b-instruct:free,qwen/qwen3-coder:free"
-    )
-      .split(",")
-      .map((model) => model.trim())
-      .filter(Boolean)
-      // only keep free-tier models
-      .filter((m) => m.toLowerCase().includes(":free"));
-
-    let lastOpenRouterError: string | null = null;
-
-    for (const model of fallbackModels) {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), LLM_TIMEOUT);
 
       try {
-        const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        console.log(`[Copilot] Requesting ${provider} model: ${model} (Correction Active: ${isCorrectionActive})`);
+        
+        let url = "";
+        let headers: Record<string, string> = { "Content-Type": "application/json" };
+        let bodyPayload: any = {
+          model,
+          messages: [
+            { role: "system", content: activeSystemPrompt },
+            { role: "user", content: activeUserPrompt },
+          ],
+          temperature: options?.temperature !== undefined ? options.temperature : 0.1,
+          max_tokens: 16000,
+          response_format: { type: "json_object" },
+        };
+
+        if (provider === "groq") {
+          url = "https://api.groq.com/openai/v1/chat/completions";
+          headers["Authorization"] = `Bearer ${apiKey}`;
+        } else {
+          url = "https://openrouter.ai/api/v1/chat/completions";
+          headers["Authorization"] = `Bearer ${apiKey}`;
+          headers["HTTP-Referer"] = "http://localhost:3000";
+          headers["X-Title"] = "AI Academic Copilot";
+        }
+
+        const res = await fetch(url, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${openrouterKey}`,
-            "HTTP-Referer": "http://localhost:3000",
-            "X-Title": "AI Academic Copilot",
-          },
-          body: JSON.stringify({
-            model,
-            messages: [
-              { role: "system", content: systemPrompt },
-              { role: "user", content: userPrompt },
-            ],
-            temperature: 0.1,
-            max_tokens: 16000,
-            response_format: { type: "json_object" },
-          }),
+          headers,
+          body: JSON.stringify(bodyPayload),
           signal: controller.signal,
         });
         clearTimeout(timeout);
@@ -938,39 +1034,96 @@ async function callGroqJSON(
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
           const message = err.error?.message || res.statusText;
-          lastOpenRouterError = `OpenRouter model ${model} failed (${res.status}): ${message}`;
+          lastErrorMsg = `${provider} ${model} failed (${res.status}): ${message}`;
+          console.warn(`[Copilot] ${lastErrorMsg}`);
 
-          // Endpoint/model unavailable, decommissioned, or no access -> try next model
-          if (res.status === 404 || res.status === 401 || res.status === 402 || res.status === 403 || res.status === 429) {
-            console.warn(`[Copilot] ${lastOpenRouterError}. Trying next model...`);
+          if (provider === "groq" && (res.status === 429 || res.status === 402 || res.status === 403)) {
+            console.warn(`[Copilot] Rotating Groq key...`);
+            groqKeyManager.rotateKey();
+            keyAttempt++;
             continue;
           }
 
-          throw new Error(`OpenRouter API error ${res.status}: ${message}`);
+          modelExecutionFailed = true;
+          break;
         }
 
         const data = await res.json();
         const content = data.choices?.[0]?.message?.content || "{}";
-        return parseJsonContent(content);
+        console.log(`[Copilot] Received response from ${provider} model: ${model}`);
+
+        let parsed: any;
+        try {
+          parsed = parseJsonContent(content);
+          
+          let validationError: string | null = null;
+          if (validate) {
+            validationError = validate(parsed);
+          }
+
+          if (validationError) {
+            throw new Error(`Validation failed: ${validationError}`);
+          }
+
+          console.log(`[Copilot] JSON validation passed for model: ${model}`);
+          return parsed;
+        } catch (e: any) {
+          const errorMsg = e.message || String(e);
+          console.warn(`[Copilot] JSON validation/parsing failed for model ${model}:`, errorMsg);
+          lastErrorMsg = errorMsg;
+
+          if (!isCorrectionActive) {
+            console.log(`[Copilot] Attempting self-correction retry on the same model: ${model}`);
+            isCorrectionActive = true;
+            lastFailedOutput = content;
+            lastValidationError = errorMsg;
+
+            activeSystemPrompt = `You are a JSON repair assistant. Fix the JSON output to make it syntactically correct and structurally match the schema requirements.`;
+            activeUserPrompt = `The previous JSON response failed validation.
+Error detail: ${lastValidationError}
+
+Here is the failed JSON content that needs to be fixed:
+\`\`\`
+${lastFailedOutput}
+\`\`\`
+
+Provide the complete, corrected JSON object. Return ONLY valid JSON, no markdown fences, no explanation text.`;
+            
+            continue;
+          } else {
+            console.log(`[Copilot] Correction attempt failed on ${model}. Escalating to the next model...`);
+            lastFailedOutput = content;
+            lastValidationError = errorMsg;
+
+            activeSystemPrompt = `You are a JSON repair assistant. Fix the JSON output to make it syntactically correct and structurally match the schema requirements.`;
+            activeUserPrompt = `The previous JSON response failed validation.
+Error detail: ${lastValidationError}
+
+Here is the failed JSON content that needs to be fixed:
+\`\`\`
+${lastFailedOutput}
+\`\`\`
+
+Provide the complete, corrected JSON object. Return ONLY valid JSON, no markdown fences, no explanation text.`;
+
+            isCorrectionActive = true;
+            modelExecutionFailed = true;
+            break;
+          }
+        }
       } catch (e: any) {
         clearTimeout(timeout);
-        if (e.name === "AbortError") {
-          throw new Error("OpenRouter request timed out — try a shorter query or try again");
-        }
-        if (e instanceof SyntaxError) {
-          throw new Error("OpenRouter returned invalid JSON — please try again");
-        }
-        if (String(e?.message || "").includes("OpenRouter API error")) {
-          throw e;
-        }
-        lastOpenRouterError = e?.message || String(e);
+        lastErrorMsg = e?.message || String(e);
+        console.warn(`[Copilot] Request error with ${provider} model ${model}: ${lastErrorMsg}`);
+        modelExecutionFailed = true;
+        break;
       }
     }
 
-    throw new Error(lastOpenRouterError || "OpenRouter fallback failed for all configured models");
+    queueIndex++;
   }
 
-  throw new Error("All LLM providers failed or rate limited");
+  throw new Error(`All LLM models and fallbacks failed to return valid JSON. Last error: ${lastErrorMsg}`);
 }
 
 // ============================================================================
@@ -1122,6 +1275,35 @@ export async function getActiveRoadmap(userId: string): Promise<ActiveRoadmapRec
       totalUnits: fallback.totalUnits || 0,
       updatedAt: fallback.updatedAt || new Date(0).toISOString(),
     };
+  } catch {
+    return null;
+  }
+}
+
+export async function getFullActiveRoadmap(userId: string): Promise<StudyRoadmap | null> {
+  if (!userId) return null;
+
+  try {
+    const { data, error } = await supabase
+      .from("active_roadmaps")
+      .select("roadmap_data")
+      .eq("user_id", userId)
+      .order("updated_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (!error && data && (data as any).roadmap_data) {
+      return (data as any).roadmap_data as StudyRoadmap;
+    }
+  } catch {
+    // Fallback handled below
+  }
+
+  try {
+    const profile = getUserProfile(userId);
+    const fallback = profile.preferences?.activeRoadmap as any;
+    if (!fallback?.roadmapData) return null;
+    return fallback.roadmapData as StudyRoadmap;
   } catch {
     return null;
   }

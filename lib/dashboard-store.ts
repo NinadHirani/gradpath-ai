@@ -1,6 +1,10 @@
-import { supabase } from "@/lib/supabase";
+import { supabase, supabaseAdmin } from "@/lib/supabase";
 import { getCached, invalidateCache, setCached } from "@/lib/intelligence-cache";
 import { getUserProfile, updateUserProfile } from "@/lib/user-profile-json";
+
+// Use the admin (service role) client when available for server-side calls,
+// falling back to the browser client for client-side usage.
+const dbClient = supabaseAdmin || supabase;
 
 export interface DashboardInsights {
   learningVelocity: "up" | "down" | "stable" | null;
@@ -66,7 +70,7 @@ export async function saveUserInsights(userId: string, insights: Partial<UserIns
   const updatedAt = new Date().toISOString();
 
   try {
-    const { error } = await supabase.from("user_insights").upsert({
+    const { error } = await dbClient.from("user_insights").upsert({
       user_id: userId,
       learning_velocity: normalized.learningVelocity,
       retention_score: normalized.retentionScore,
@@ -113,7 +117,7 @@ export async function getUserInsights(userId: string): Promise<UserInsights | nu
   if (cached) return cached;
 
   try {
-    const { data, error } = await supabase
+    const { data, error } = await dbClient
       .from("user_insights")
       .select("*")
       .eq("user_id", userId)

@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
@@ -16,9 +17,12 @@ export async function middleware(request: NextRequest) {
     },
   });
 
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    supabaseUrl,
+    supabaseAnonKey,
     {
       cookies: {
         getAll() {
@@ -58,16 +62,37 @@ export async function middleware(request: NextRequest) {
 
   // Unified Profile Fetch (Gating + Role check)
   if (user) {
-    const { data: profile } = await supabase
+    const supabaseAdmin = process.env.SUPABASE_SERVICE_ROLE_KEY
+      ? createClient(supabaseUrl, process.env.SUPABASE_SERVICE_ROLE_KEY, {
+          auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+          },
+        })
+      : null;
+
+    const dbClient = supabaseAdmin || supabase;
+
+    const { data: profile, error: profileError } = await dbClient
       .from("user_profiles")
-      .select("onboarding_complete, role")
+      .select("preferences, onboarding_complete, role")
       .eq("user_id", user.id)
       .single();
 
+    if (profileError) {
+      console.error("[Middleware] Profile fetch error:", profileError.message, "for user:", user.id);
+    }
+
+    const prefs = (profile?.preferences as Record<string, any>) || {};
+    const onboardingComplete = profile?.onboarding_complete === true || prefs.onboarding_complete === true;
+    const userRole = profile?.role || prefs.role || "student";
+
+    console.log("[Middleware Debug] Path:", request.nextUrl.pathname, "onboardingComplete:", onboardingComplete, "userRole:", userRole);
+
     // 1. Onboarding gate
-    if (!request.nextUrl.pathname.startsWith("/onboarding") && !request.nextUrl.pathname.startsWith("/auth")) {
+    if (!request.nextUrl.pathname.startsWith("/onboarding") && !request.nextUrl.pathname.startsWith("/auth") && !request.nextUrl.pathname.startsWith("/api")) {
       const isDeferred = request.cookies.get("onboarding_deferred")?.value === "true";
-      if (!profile?.onboarding_complete && !isDeferred) {
+      if (!onboardingComplete && !isDeferred) {
         const url = request.nextUrl.clone();
         url.pathname = "/onboarding";
         return NextResponse.redirect(url);
@@ -84,7 +109,7 @@ export async function middleware(request: NextRequest) {
 
     for (const route of roleRestrictedRoutes) {
       if (pathname.startsWith(route.prefix)) {
-        if (profile && !route.allowedRoles.includes((profile as any).role)) {
+        if (!route.allowedRoles.includes(userRole)) {
           const url = request.nextUrl.clone();
           url.pathname = "/dashboard";
           url.searchParams.set("error", "unauthorized_role");

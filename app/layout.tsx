@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { EB_Garamond, Inter } from "next/font/google";
-import Sidebar from "./components/Sidebar";
-import TopBar from "./components/TopBar";
+import AppShell from "./components/AppShell";
 import { Toaster } from "sonner";
 import "./globals.css";
 import "./layout-shell.css";
@@ -50,13 +49,7 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <div className="gradpath-shell">
-          <Sidebar />
-          <main className="gradpath-main">
-            <TopBar />
-            {children}
-          </main>
-        </div>
+        <AppShell>{children}</AppShell>
         <Toaster position="bottom-right" richColors />
       </body>
     </html>

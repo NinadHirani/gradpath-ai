@@ -2,8 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { resolveRequestUserId } from "@/lib/request-auth";
 import { getUserProfile, updateUserProfile } from "@/lib/user-profile-json";
 import { saveUserInsights } from "@/lib/dashboard-store";
-import { supabase } from "@/lib/supabase";
+import { supabase, supabaseAdmin } from "@/lib/supabase";
 import { runFullPipeline, saveActiveRoadmap } from "@/lib/copilot-engine";
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
 
 const ONBOARDING_ROADMAP_TIMEOUT_MS = 60 * 1000;
 
@@ -29,13 +31,17 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const name = typeof body?.name === "string" ? body.name.trim() : "";
     const university = typeof body?.university === "string" ? body.university.trim() : "";
+    const semester = typeof body?.semester === "string" ? body.semester.trim() : "";
+    const goal = typeof body?.goal === "string" ? body.goal.trim() : "";
     const subjects = Array.isArray(body?.subjects)
       ? body.subjects.filter((s: unknown): s is string => typeof s === "string" && s.trim().length > 0)
       : [];
     const nextExamDate = typeof body?.nextExamDate === "string" ? body.nextExamDate.trim() : "";
     const showToRecruiters = Boolean(body?.showToRecruiters);
 
-    if (!name || !university || subjects.length === 0) {
+    const skip = Boolean(body?.skip);
+
+    if (!skip && (!name || !university || subjects.length === 0)) {
       return NextResponse.json(
         { success: false, error: "name, university and at least one subject are required" },
         { status: 400 }
@@ -46,42 +52,88 @@ export async function POST(request: NextRequest) {
     const profile = getUserProfile(userId);
     updateUserProfile(userId, {
       ...profile,
-      name,
-      university,
+      ...(skip ? {} : { name, university }),
       onboarding_complete: true,
     });
 
-    try {
-      await supabase.from("user_profiles").upsert({
-        user_id: userId,
-        weak_topics: subjects,
-        onboarding_complete: true,
-        show_to_recruiters: showToRecruiters,
-        repeated_questions: [],
-        learning_patterns: {
-          repeatedQuestions: [],
-          difficultConcepts: subjects,
-          averageSessionLength: 0,
-          totalSessions: 0,
+    const cookieStore = await cookies();
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+    const supabaseServer = createServerClient(supabaseUrl, supabaseAnonKey, {
+      cookies: {
+        getAll() { return cookieStore.getAll(); },
+        setAll(cookiesToSet) {
+          try {
+            cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+          } catch {}
         },
-      });
-    } catch {
-      // Non-blocking fallback; profile JSON already saved.
-    }
-
-    await saveUserInsights(userId, {
-      nextExamDate: nextExamDate || null,
-      activeRoadmapSubject: subjects[0] || null,
-      activeRoadmapUnit: 1,
-      activeRoadmapTotalUnits: null,
+      },
     });
 
-    // Fire-and-forget roadmap generation so onboarding response stays fast.
-    const firstSubject = subjects[0];
-    if (firstSubject) {
-      void preGenerateRoadmap(userId, firstSubject, university).catch((error) => {
-        console.warn("[Onboarding] roadmap pre-generation skipped:", error);
+    const { data: { user } } = await supabaseServer.auth.getUser();
+    const email = user?.email || "";
+
+    const dbClient = supabaseAdmin || supabaseServer;
+
+    const { data: dbProfile } = await dbClient
+      .from("user_profiles")
+      .select("*")
+      .eq("user_id", userId)
+      .single();
+
+    const currentPrefs = dbProfile?.preferences as Record<string, any> || {};
+    const existingRepeatedQuestions = dbProfile?.repeated_questions || [];
+    const existingLearningPatterns = dbProfile?.learning_patterns as Record<string, any> || {};
+
+    const { error: upsertError } = await dbClient.from("user_profiles").upsert({
+      user_id: userId,
+      email: email || dbProfile?.email || "",
+      onboarding_complete: true,
+      show_to_recruiters: showToRecruiters,
+      weak_topics: skip ? [] : subjects,
+      preferences: {
+        ...currentPrefs,
+        onboarding_complete: true,
+        ...(skip ? {} : {
+          full_name: name,
+          university,
+          semester,
+          primary_goal: goal,
+          subjects,
+          show_to_recruiters: showToRecruiters,
+        }),
+      },
+      repeated_questions: existingRepeatedQuestions,
+      learning_patterns: {
+        ...existingLearningPatterns,
+        difficultConcepts: skip ? (existingLearningPatterns.difficultConcepts || []) : subjects,
+        averageSessionLength: existingLearningPatterns.averageSessionLength || 0,
+        totalSessions: existingLearningPatterns.totalSessions || 0,
+      },
+    }, { onConflict: "user_id" });
+
+    if (upsertError) {
+      console.error("[Onboarding Complete API] Supabase upsert error:", upsertError);
+      return NextResponse.json(
+        { success: false, error: `Supabase upsert error: ${upsertError.message} (Code: ${upsertError.code})` },
+        { status: 500 }
+      );
+    }
+
+    if (!skip) {
+      await saveUserInsights(userId, {
+        nextExamDate: nextExamDate || null,
+        activeRoadmapSubject: subjects[0] || null,
+        activeRoadmapUnit: 1,
+        activeRoadmapTotalUnits: null,
       });
+
+      const firstSubject = subjects[0];
+      if (firstSubject) {
+        void preGenerateRoadmap(userId, firstSubject, university).catch((error) => {
+          console.warn("[Onboarding] roadmap pre-generation skipped:", error);
+        });
+      }
     }
 
     return NextResponse.json({ success: true });

@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
 
   // Where to redirect after successful auth
-  const next = searchParams.get("next") ?? "/dashboard";
+  const next = searchParams.get("next") ?? "/";
 
   // ── 1. Handle Supabase error redirects ────────────────────────────
   const error = searchParams.get("error");

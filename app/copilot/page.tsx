@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
+import katex from "katex";
+import "katex/dist/katex.min.css";
 import type {
   CopilotPipelineState,
   StudyRoadmap,
@@ -10,6 +12,46 @@ import type {
   WebResource,
   DifficultyLevel,
 } from "@/lib/copilot-types";
+
+// ============================================================================
+// Math Formula Rendering Helper
+// ============================================================================
+
+function renderMathAndText(text: string) {
+  if (!text) return "";
+  
+  // Regex to split block math $$, \[, and inline math \(\) or single $
+  const parts = text.split(/(\$\$[\s\S]+?\$\$|\\\(.+?\\\)|\\\[[\s\S]+?\\\]|\$.+?\$)/g);
+  
+  return parts.map((part, index) => {
+    try {
+      if (part.startsWith("$$") && part.endsWith("$$")) {
+        const formula = part.slice(2, -2);
+        const html = katex.renderToString(formula, { displayMode: true, throwOnError: false });
+        return <div key={index} dangerouslySetInnerHTML={{ __html: html }} />;
+      }
+      if (part.startsWith("\\[") && part.endsWith("\\]")) {
+        const formula = part.slice(2, -2);
+        const html = katex.renderToString(formula, { displayMode: true, throwOnError: false });
+        return <div key={index} dangerouslySetInnerHTML={{ __html: html }} />;
+      }
+      if (part.startsWith("\\(") && part.endsWith("\\)")) {
+        const formula = part.slice(2, -2);
+        const html = katex.renderToString(formula, { displayMode: false, throwOnError: false });
+        return <span key={index} dangerouslySetInnerHTML={{ __html: html }} />;
+      }
+      if (part.startsWith("$") && part.endsWith("$")) {
+        const formula = part.slice(1, -1);
+        const html = katex.renderToString(formula, { displayMode: false, throwOnError: false });
+        return <span key={index} dangerouslySetInnerHTML={{ __html: html }} />;
+      }
+      return <span key={index}>{part}</span>;
+    } catch (e) {
+      console.warn("Katex rendering error:", e);
+      return <span key={index}>{part}</span>;
+    }
+  });
+}
 
 // ============================================================================
 // Main Copilot Page
@@ -25,6 +67,148 @@ export default function CopilotPage() {
     roadmap: null,
     expandedTopics: {},
   });
+
+  // ---- Load active roadmap on mount ----
+  useEffect(() => {
+    async function loadActiveRoadmap() {
+      try {
+        const res = await fetch("/api/copilot/active");
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success && data.roadmap) {
+            // Reconstruct syllabus structure from active roadmap
+            const syllabus = {
+              subject: data.roadmap.subject,
+              university: data.roadmap.university,
+              semester: data.roadmap.semester,
+              units: data.roadmap.units.map((u: any) => ({
+                id: u.id,
+                unitNumber: u.unitNumber,
+                title: u.title,
+                topics: u.topics.map((t: any) => ({
+                  id: t.id,
+                  name: t.name,
+                  subtopics: t.subtopics,
+                })),
+              })),
+              totalTopics: data.roadmap.units.reduce((acc: number, u: any) => acc + u.topics.length, 0),
+            };
+
+            setState({
+              step: "done",
+              query: data.roadmap.subject,
+              searchResults: [],
+              syllabus,
+              roadmap: data.roadmap,
+              expandedTopics: {},
+            });
+          }
+        }
+      } catch (err) {
+        console.error("[Copilot] Failed to load active roadmap:", err);
+      }
+    }
+    loadActiveRoadmap();
+  }, []);
+
+  // ---- Save roadmap changes to DB ----
+  const saveRoadmap = useCallback(async (updatedRoadmap: StudyRoadmap) => {
+    try {
+      await fetch("/api/copilot/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roadmap: updatedRoadmap }),
+      });
+    } catch (e) {
+      console.error("[Copilot] Failed to save updated roadmap:", e);
+    }
+  }, []);
+
+  // ---- Topic customization handlers ----
+  const handleToggleTopicStatus = useCallback((topicId: string) => {
+    setState((s) => {
+      if (!s.roadmap) return s;
+      const updatedUnits = s.roadmap.units.map((u) => {
+        const updatedTopics = u.topics.map((t) => {
+          if (t.id === topicId) {
+            const nextStatus = t.status === "completed" ? "not-started" : "completed";
+            return { ...t, status: nextStatus };
+          }
+          return t;
+        });
+        return { ...u, topics: updatedTopics };
+      });
+      const updatedRoadmap = { ...s.roadmap, units: updatedUnits };
+      saveRoadmap(updatedRoadmap);
+      return { ...s, roadmap: updatedRoadmap };
+    });
+  }, [saveRoadmap]);
+
+  const handleUpdateTopicDifficulty = useCallback((topicId: string, diff: DifficultyLevel) => {
+    setState((s) => {
+      if (!s.roadmap) return s;
+      const updatedUnits = s.roadmap.units.map((u) => {
+        const updatedTopics = u.topics.map((t) => {
+          if (t.id === topicId) {
+            return { ...t, difficulty: diff };
+          }
+          return t;
+        });
+        return { ...u, topics: updatedTopics };
+      });
+      const updatedRoadmap = { ...s.roadmap, units: updatedUnits };
+      saveRoadmap(updatedRoadmap);
+      return { ...s, roadmap: updatedRoadmap };
+    });
+  }, [saveRoadmap]);
+
+  const handleUpdateTopicTime = useCallback((topicId: string, minutes: number) => {
+    setState((s) => {
+      if (!s.roadmap) return s;
+      const updatedUnits = s.roadmap.units.map((u) => {
+        const updatedTopics = u.topics.map((t) => {
+          if (t.id === topicId) {
+            return { ...t, estimatedMinutes: minutes };
+          }
+          return t;
+        });
+        
+        // Recalculate unit total minutes
+        const totalMin = updatedTopics.reduce((sum, t) => sum + t.estimatedMinutes, 0);
+        return { ...u, topics: updatedTopics, totalEstimatedMinutes: totalMin };
+      });
+      
+      // Recalculate total estimated hours
+      const totalMinutes = updatedUnits.reduce((sum, u) => sum + u.totalEstimatedMinutes, 0);
+      const totalHours = Math.round(totalMinutes / 60);
+
+      const updatedRoadmap = {
+        ...s.roadmap,
+        units: updatedUnits,
+        totalEstimatedHours: totalHours,
+      };
+      saveRoadmap(updatedRoadmap);
+      return { ...s, roadmap: updatedRoadmap };
+    });
+  }, [saveRoadmap]);
+
+  const handleUpdateTopicNotes = useCallback((topicId: string, notes: string) => {
+    setState((s) => {
+      if (!s.roadmap) return s;
+      const updatedUnits = s.roadmap.units.map((u) => {
+        const updatedTopics = u.topics.map((t) => {
+          if (t.id === topicId) {
+            return { ...t, revisionNotes: notes };
+          }
+          return t;
+        });
+        return { ...u, topics: updatedTopics };
+      });
+      const updatedRoadmap = { ...s.roadmap, units: updatedUnits };
+      saveRoadmap(updatedRoadmap);
+      return { ...s, roadmap: updatedRoadmap };
+    });
+  }, [saveRoadmap]);
 
   // ---- Run full pipeline ----
   const handleSearch = useCallback(async () => {
@@ -201,7 +385,6 @@ export default function CopilotPage() {
         </p>
       </div>
 
-
       {/* Search Bar */}
       <div className="copilot-search-bar">
         <input
@@ -264,6 +447,10 @@ export default function CopilotPage() {
           expandedTopics={state.expandedTopics}
           onExpand={handleExpand}
           onGenerateProject={handleGenerateProject}
+          onToggleStatus={handleToggleTopicStatus}
+          onUpdateDifficulty={handleUpdateTopicDifficulty}
+          onUpdateTime={handleUpdateTopicTime}
+          onUpdateNotes={handleUpdateTopicNotes}
         />
       )}
 
@@ -366,6 +553,15 @@ function SyllabusHeader({
 }) {
   if (!syllabus) return null;
 
+  const allTopics = roadmap.units.flatMap(u => u.topics);
+  const completedCount = allTopics.filter(t => t.status === "completed").length;
+  const totalCount = allTopics.length;
+
+  const remainingMin = allTopics
+    .filter(t => t.status !== "completed")
+    .reduce((sum, t) => sum + t.estimatedMinutes, 0);
+  const remainingHours = Math.round(remainingMin / 60 * 10) / 10;
+
   return (
     <div className="copilot-syllabus-header">
       <div className="copilot-syllabus-meta">
@@ -380,8 +576,8 @@ function SyllabusHeader({
       </div>
       <div className="copilot-stats-row">
         <StatCard label="Units" value={syllabus.units.length} icon="📦" />
-        <StatCard label="Topics" value={syllabus.totalTopics} icon="📚" />
-        <StatCard label="Est. Hours" value={roadmap.totalEstimatedHours} icon="⏱️" />
+        <StatCard label="Topics Done" value={`${completedCount}/${totalCount}`} icon="✅" />
+        <StatCard label="Remaining Hours" value={`${remainingHours}h`} icon="⏱️" />
         <StatCard label="Schedule" value={`${roadmap.suggestedSchedule.length} days`} icon="📅" />
       </div>
       {roadmap.revisionStrategy && (
@@ -412,11 +608,19 @@ function RoadmapTree({
   expandedTopics,
   onExpand,
   onGenerateProject,
+  onToggleStatus,
+  onUpdateDifficulty,
+  onUpdateTime,
+  onUpdateNotes,
 }: {
   roadmap: StudyRoadmap;
   expandedTopics: Record<string, TopicExpansion | any>;
   onExpand: (topic: RoadmapTopic) => void;
   onGenerateProject?: (topicName: string) => void;
+  onToggleStatus: (topicId: string) => void;
+  onUpdateDifficulty: (topicId: string, diff: DifficultyLevel) => void;
+  onUpdateTime: (topicId: string, minutes: number) => void;
+  onUpdateNotes: (topicId: string, notes: string) => void;
 }) {
   const [openUnits, setOpenUnits] = useState<Set<string>>(
     new Set(roadmap.units.map((u) => u.id))
@@ -444,6 +648,10 @@ function RoadmapTree({
             expandedTopics={expandedTopics}
             onExpand={onExpand}
             onGenerateProject={onGenerateProject}
+            onToggleStatus={onToggleStatus}
+            onUpdateDifficulty={onUpdateDifficulty}
+            onUpdateTime={onUpdateTime}
+            onUpdateNotes={onUpdateNotes}
           />
         ))}
       </div>
@@ -458,6 +666,10 @@ function UnitNode({
   expandedTopics,
   onExpand,
   onGenerateProject,
+  onToggleStatus,
+  onUpdateDifficulty,
+  onUpdateTime,
+  onUpdateNotes,
 }: {
   unit: RoadmapUnit;
   isOpen: boolean;
@@ -465,6 +677,10 @@ function UnitNode({
   expandedTopics: Record<string, TopicExpansion | any>;
   onExpand: (topic: RoadmapTopic) => void;
   onGenerateProject?: (topicName: string) => void;
+  onToggleStatus: (topicId: string) => void;
+  onUpdateDifficulty: (topicId: string, diff: DifficultyLevel) => void;
+  onUpdateTime: (topicId: string, minutes: number) => void;
+  onUpdateNotes: (topicId: string, notes: string) => void;
 }) {
   const hours = Math.round(unit.totalEstimatedMinutes / 60 * 10) / 10;
 
@@ -489,6 +705,10 @@ function UnitNode({
                 expansion={expandedTopics[topic.id]}
                 onExpand={() => onExpand(topic)}
                 onGenerateProject={onGenerateProject}
+                onToggleStatus={() => onToggleStatus(topic.id)}
+                onUpdateDifficulty={(diff) => onUpdateDifficulty(topic.id, diff)}
+                onUpdateTime={(min) => onUpdateTime(topic.id, min)}
+                onUpdateNotes={(notes) => onUpdateNotes(topic.id, notes)}
               />
             ))}
         </div>
@@ -502,11 +722,19 @@ function TopicNode({
   expansion,
   onExpand,
   onGenerateProject,
+  onToggleStatus,
+  onUpdateDifficulty,
+  onUpdateTime,
+  onUpdateNotes,
 }: {
   topic: RoadmapTopic;
   expansion?: TopicExpansion | any;
   onExpand: () => void;
   onGenerateProject?: (topicName: string) => void;
+  onToggleStatus: () => void;
+  onUpdateDifficulty: (diff: DifficultyLevel) => void;
+  onUpdateTime: (minutes: number) => void;
+  onUpdateNotes: (notes: string) => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const isLoading = expansion?.loading === true;
@@ -517,28 +745,44 @@ function TopicNode({
     if (!hasExpansion && !isLoading) {
       onExpand();
     } else if (hasFailed) {
-      // Allow retry on failed expansions
       onExpand();
     }
     setIsOpen(!isOpen);
   };
 
+  const isCompleted = topic.status === "completed";
+
   return (
-    <div className="copilot-topic-node">
-      <div className="copilot-topic-header" onClick={handleClick}>
-        <span className="copilot-topic-chevron">
-          {isLoading ? <span className="copilot-spinner-sm" /> : isOpen ? "▾" : "▸"}
-        </span>
-        <span className="copilot-topic-order">#{topic.recommendedOrder}</span>
-        <span className="copilot-topic-name">{topic.name}</span>
-        <DifficultyBadge level={topic.difficulty} />
-        <span className="copilot-topic-time">{topic.estimatedMinutes}min</span>
-        {hasFailed && <span className="copilot-retry-badge" title="Click to retry">🔄</span>}
+    <div className={`copilot-topic-node ${isCompleted ? "completed" : ""}`} style={isCompleted ? { opacity: 0.6 } : undefined}>
+      <div className="copilot-topic-header" style={{ display: 'flex', alignItems: 'center' }}>
+        <input
+          type="checkbox"
+          checked={isCompleted}
+          onChange={(e) => {
+            e.stopPropagation();
+            onToggleStatus();
+          }}
+          className="copilot-topic-checkbox"
+          style={{ marginRight: '10px', cursor: 'pointer', width: '16px', height: '16px' }}
+        />
+        
+        <div className="flex-1" onClick={handleClick} style={{ display: 'flex', alignItems: 'center', width: '100%', cursor: 'pointer' }}>
+          <span className="copilot-topic-chevron" style={{ marginRight: '8px' }}>
+            {isLoading ? <span className="copilot-spinner-sm" /> : isOpen ? "▾" : "▸"}
+          </span>
+          <span className="copilot-topic-order">#{topic.recommendedOrder}</span>
+          <span className="copilot-topic-name" style={isCompleted ? { textDecoration: 'line-through' } : undefined}>
+            {topic.name}
+          </span>
+          <DifficultyBadge level={topic.difficulty} />
+          <span className="copilot-topic-time" style={{ marginLeft: 'auto' }}>{topic.estimatedMinutes}min</span>
+          {hasFailed && <span className="copilot-retry-badge" title="Click to retry" style={{ marginLeft: '8px' }}>🔄</span>}
+        </div>
       </div>
 
-      {/* Subtopics (always visible when open) */}
       {isOpen && (
-        <div className="copilot-topic-body">
+        <div className="copilot-topic-body" style={{ paddingLeft: '28px' }}>
+          {/* Subtopics (always visible when open) */}
           {topic.subtopics.length > 0 && (
             <div className="copilot-subtopics">
               {topic.subtopics.map((st, i) => (
@@ -555,11 +799,58 @@ function TopicNode({
             </p>
           )}
 
-          {topic.revisionNotes && (
-            <p className="copilot-revision-note">
-              💡 {topic.revisionNotes}
-            </p>
-          )}
+          {/* Inline Controls for Customization */}
+          <div 
+            className="copilot-topic-controls" 
+            style={{ 
+              display: 'flex', 
+              flexWrap: 'wrap', 
+              gap: '15px', 
+              padding: '10px 0', 
+              borderTop: '1px solid var(--color-hairline)', 
+              borderBottom: '1px solid var(--color-hairline)', 
+              margin: '10px 0', 
+              fontSize: '0.85rem' 
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+              <strong>Difficulty:</strong>
+              <select
+                value={topic.difficulty}
+                onChange={(e) => onUpdateDifficulty(e.target.value as DifficultyLevel)}
+                className="bg-transparent border border-gray-600 rounded px-1 py-0.5 text-xs"
+                style={{ background: 'var(--color-canvas)', color: 'var(--color-ink)' }}
+              >
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+              <strong>Est. Time:</strong>
+              <input
+                type="number"
+                value={topic.estimatedMinutes}
+                onChange={(e) => onUpdateTime(Math.max(1, Number(e.target.value)))}
+                className="bg-transparent border border-gray-600 rounded px-1 text-xs"
+                style={{ width: '60px', background: 'var(--color-canvas)', color: 'var(--color-ink)' }}
+              />
+              <span>min</span>
+            </div>
+
+            <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '5px' }}>
+              <strong>Revision Notes:</strong>
+              <textarea
+                value={topic.revisionNotes || ""}
+                onChange={(e) => onUpdateNotes(e.target.value)}
+                placeholder="Type your notes here..."
+                rows={2}
+                className="w-full bg-transparent border border-gray-600 rounded p-1 text-xs"
+                style={{ background: 'var(--color-canvas)', color: 'var(--color-ink)', resize: 'vertical' }}
+              />
+            </div>
+          </div>
 
           {/* Loading */}
           {isLoading && (
@@ -625,7 +916,7 @@ function TopicExpansionView({ expansion, onGenerateProject }: { expansion: Topic
         <div className="copilot-exp-content">
           <div className="copilot-concept-overview">
             {expansion.conceptOverview.split("\n").map((p, i) => (
-              <p key={i}>{p}</p>
+              <p key={i}>{renderMathAndText(p)}</p>
             ))}
           </div>
 
@@ -633,7 +924,7 @@ function TopicExpansionView({ expansion, onGenerateProject }: { expansion: Topic
             <div className="copilot-math-section">
               <h4>🧮 Mathematical Explanation</h4>
               <div className="copilot-math-content">
-                {expansion.mathematicalExplanation}
+                {renderMathAndText(expansion.mathematicalExplanation)}
               </div>
             </div>
           )}
@@ -644,7 +935,7 @@ function TopicExpansionView({ expansion, onGenerateProject }: { expansion: Topic
               {expansion.examples.map((ex, i) => (
                 <div key={i} className="copilot-example-card">
                   <span className="copilot-example-num">#{i + 1}</span>
-                  {ex}
+                  {renderMathAndText(ex)}
                 </div>
               ))}
             </div>
@@ -675,7 +966,7 @@ function TopicExpansionView({ expansion, onGenerateProject }: { expansion: Topic
         <div className="copilot-exp-content">
           <div className="copilot-exam-patterns">
             <h4>📝 Past Year Question Patterns</h4>
-            <p>{expansion.pastYearPatterns}</p>
+            <p>{renderMathAndText(expansion.pastYearPatterns)}</p>
           </div>
         </div>
       )}

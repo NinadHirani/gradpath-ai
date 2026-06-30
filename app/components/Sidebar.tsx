@@ -38,7 +38,7 @@ export default function Sidebar() {
 
   const navItems = [
     { href: "/", label: "Home", icon: "home" },
-    { href: "/dashboard", label: "Academic Dashboard", icon: "chart-bar" },
+    { href: "/dashboard", label: "Dashboard", icon: "chart-bar" },
     { href: "/career", label: "Career Simulator", icon: "briefcase" },
     { href: "/pyq", label: "PYQ Hub", icon: "file-text" },
     { href: "/copilot", label: "Academic Copilot", icon: "robot" },

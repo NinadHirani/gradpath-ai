@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import ChatPanel from "./components/ChatPanel";
 import FileUpload from "./components/FileUpload";
@@ -120,7 +120,7 @@ export default function Home() {
   };
 
   return (
-    <main className="flex flex-col flex-1 h-[calc(100vh-64px)] overflow-hidden p-0 m-0 bg-transparent">
+    <main className="flex flex-col flex-1 min-h-0 overflow-hidden p-0 m-0 bg-transparent">
       {/* Onboarding Banner */}
       {showOnboardingBanner && (
         <div className="onboarding-banner card-premium mx-6 mt-4">
@@ -208,13 +208,15 @@ export default function Home() {
       {/* Chat Area (Expanded) */}
       <div className="flex-1 overflow-hidden flex flex-col relative">
         <ErrorBoundary>
-          <ChatPanel
-            activeMode={activeMode}
-            documents={documents}
-            onRequestUpload={handleRequestUpload}
-            onClearDocuments={handleClearDocuments}
-            onDocumentsChange={handleDocumentsChange}
-          />
+          <Suspense fallback={<div className="flex-1 flex items-center justify-center text-zinc-500">Loading chat...</div>}>
+            <ChatPanel
+              activeMode={activeMode}
+              documents={documents}
+              onRequestUpload={handleRequestUpload}
+              onClearDocuments={handleClearDocuments}
+              onDocumentsChange={handleDocumentsChange}
+            />
+          </Suspense>
         </ErrorBoundary>
       </div>
     </main>

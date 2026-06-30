@@ -4,27 +4,29 @@
 const INLINE_STYLE = <T,>(o: T): T => o;
 /* eslint-disable react/no-inline-styles */
 
-
 import { useState, useEffect } from "react";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid,
   Tooltip as RechartsTooltip, ResponsiveContainer,
 } from "recharts";
 
-// ── Using real data passed as props ──────────────────────────────────────────
-
-// ── Static config ────────────────────────────────────────────────────────────
-const SUBJECT_EMOJI: Record<string,string> = { Mathematics: "📐", Physics: "⚡️", Chemistry: "🧪", Biology: "🧬" };
-
-interface IntensityConfig { bg: string; border: string; text: string; label: string; }
-const INTENSITY: Record<number,IntensityConfig> = {
-  0: { bg: "#1f1f1f", border: "#2a2a2a", text: "#737373", label: "" },
-  1: { bg: "#FFFBEB", border: "#FCD34D", text: "#B45309", label: "Low" },
-  2: { bg: "rgba(245,158,11,0.12)", border: "#FB923C", text: "#f59e0b", label: "Mid" },
-  3: { bg: "rgba(239,68,68,0.12)", border: "#ef4444", text: "#ef4444", label: "High" },
+// ── Theme-friendly config ───────────────────────────────────────────────────
+const SUBJECT_EMOJI: Record<string, string> = { 
+  Mathematics: "📐", 
+  Physics: "⚡️", 
+  Chemistry: "🧪", 
+  Biology: "🧬" 
 };
 
-// ── Stat card icon components (inline SVGs — no lucide dep needed in preview) ─
+interface IntensityConfig { bg: string; border: string; text: string; label: string; }
+const INTENSITY: Record<number, IntensityConfig> = {
+  0: { bg: "var(--bg-tertiary)", border: "var(--border-subtle)", text: "var(--text-tertiary)", label: "" },
+  1: { bg: "rgba(245,158,11,0.06)", border: "rgba(245,158,11,0.25)", text: "var(--accent-amber)", label: "Low" },
+  2: { bg: "rgba(245,158,11,0.12)", border: "var(--accent-amber)", text: "var(--accent-amber)", label: "Mid" },
+  3: { bg: "rgba(220,38,38,0.12)", border: "var(--accent-red)", text: "var(--accent-red)", label: "High" },
+};
+
+// ── Stat card icon components (inline SVGs — no lucide dep needed) ──────────
 interface SVGIconProps { color: string; }
 const IconBookOpen: React.FC<SVGIconProps> = ({ color }) => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -48,10 +50,16 @@ interface ChartTooltipProps { active?: boolean; payload?: any[]; label?: string;
 function ChartTooltip({ active, payload, label }: ChartTooltipProps) {
   if (!active || !payload?.length) return null;
   return (
-    <div style={{ background: "#171717", border: "1px solid #2a2a2a", borderRadius: 10, padding: "10px 14px", boxShadow: "0 4px 16px rgba(0,0,0,0.1)" }}>
-      <p style={{ margin: 0, fontSize: 12, color: "#737373", fontWeight: 600 }}>{label}</p>
-      <p style={{ margin: "4px 0 0", fontSize: 18, fontWeight: 700, color: "#fafafa" }}>
-        {payload[0].value} <span style={{ fontSize: 12, color: "#737373", fontWeight: 400 }}>topics</span>
+    <div style={{ 
+      background: "var(--bg-secondary)", 
+      border: "1px solid var(--border-subtle)", 
+      borderRadius: 10, 
+      padding: "10px 14px", 
+      boxShadow: "var(--shadow-md)" 
+    }}>
+      <p style={{ margin: 0, fontSize: 12, color: "var(--text-tertiary)", fontWeight: 600 }}>{label}</p>
+      <p style={{ margin: "4px 0 0", fontSize: 18, fontWeight: 700, color: "var(--text-primary)" }}>
+        {payload[0].value} <span style={{ fontSize: 12, color: "var(--text-tertiary)", fontWeight: 400 }}>topics</span>
       </p>
     </div>
   );
@@ -67,11 +75,11 @@ function ArcGauge({ score, color }: ArcGaugeProps) {
   const largeArc = pct > 0.5 ? 1 : 0;
   return (
     <svg viewBox="0 0 200 96" width="100%" style={{ display: "block", maxWidth: 240, margin: "0 auto" }}>
-      <path d={`M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy}`} fill="none" stroke="rgba(16,163,249,0.12)" strokeWidth="14" strokeLinecap="round"/>
+      <path d={`M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy}`} fill="none" stroke="var(--bg-tertiary)" strokeWidth="14" strokeLinecap="round"/>
       <path d={`M ${cx-r} ${cy} A ${r} ${r} 0 ${largeArc} 1 ${endX.toFixed(2)} ${endY.toFixed(2)}`} fill="none" stroke={color} strokeWidth="14" strokeLinecap="round"/>
       <circle cx={endX} cy={endY} r="5" fill={color}/>
-      <text x={cx-r-4} y={cy+14} fontSize="9" fill="#737373" textAnchor="middle">0</text>
-      <text x={cx+r+4} y={cy+14} fontSize="9" fill="#737373" textAnchor="middle">100</text>
+      <text x={cx-r-4} y={cy+14} fontSize="9" fill="var(--text-tertiary)" textAnchor="middle">0</text>
+      <text x={cx+r+4} y={cy+14} fontSize="9" fill="var(--text-tertiary)" textAnchor="middle">100</text>
     </svg>
   );
 }
@@ -81,11 +89,11 @@ const card = (visible: boolean, delay: number, extra: React.CSSProperties = {}):
   opacity:    visible ? 1 : 0,
   transform:  visible ? "translateY(0)" : "translateY(14px)",
   transition: `opacity 0.45s ease ${delay}s, transform 0.45s ease ${delay}s`,
-  background: "#171717",
+  background: "var(--bg-secondary)",
   borderRadius: 16,
-  border:     "1px solid #2a2a2a",
+  border:     "1px solid var(--border-subtle)",
   padding:    "22px 20px",
-  boxShadow:  "0 1px 6px rgba(0,0,0,.04)",
+  boxShadow:  "var(--shadow-sm)",
   ...extra,
 });
 
@@ -113,8 +121,8 @@ interface DashboardChartsProps {
   errorMessage?: string;
 }
 
-// ── Main ─────────────────────────────────────────────────────────────────────
-export default function DashboardPreview({
+// ── Main Component ───────────────────────────────────────────────────────────
+export default function DashboardCharts({
   weeklyData,
   retentionScore,
   heatmapData,
@@ -149,263 +157,263 @@ export default function DashboardPreview({
     setTimeout(() => requestAnimationFrame(animate), 300);
   }, [resolvedRetentionScore]);
 
-  const gaugeColor = resolvedRetentionScore >= 80 ? "#22c55e" : resolvedRetentionScore >= 50 ? "#F59E0B" : "#EF4444";
-  const gaugeBg    = resolvedRetentionScore >= 80 ? "rgba(34,197,94,0.12)" : resolvedRetentionScore >= 50 ? "#FFFBEB" : "rgba(239,68,68,0.12)";
+  const gaugeColor = resolvedRetentionScore >= 80 ? "var(--accent-green)" : resolvedRetentionScore >= 50 ? "var(--accent-amber)" : "var(--accent-red)";
+  const gaugeBg    = resolvedRetentionScore >= 80 ? "rgba(22,163,74,0.12)" : resolvedRetentionScore >= 50 ? "rgba(245,158,11,0.12)" : "rgba(220,38,38,0.12)";
   const gaugeLabel = resolvedRetentionScore >= 80 ? "Excellent" : resolvedRetentionScore >= 50 ? "Good" : "Needs Work";
 
   const subjects = [...new Set(resolvedHeatmapData.map(d => d.subject))].sort();
-  // `subject` is a string, use typed lookup below
   const units    = [...new Set(resolvedHeatmapData.map(d => d.unit))].sort();
 
   const statCards = [
     {
-      Icon: IconBookOpen, iconColor: "#10a3f9", iconBg: "rgba(16,163,249,0.12)",
-      eyebrow: "All time",       eyebrowColor: "#737373",
-      label: "Topics Mastered",  value: String(resolvedTopicsMastered), valueColor: "#fafafa",
-      badge: `++${resolvedTopicsDelta}`, badgeColor: "#22c55e", badgeBg: "rgba(34,197,94,0.12)", badgeBorder: "rgba(34,197,94,0.35)",
+      Icon: IconBookOpen, iconColor: "var(--accent-blue)", iconBg: "rgba(16,163,249,0.12)",
+      eyebrow: "All time",       eyebrowColor: "var(--text-tertiary)",
+      label: "Topics Mastered",  value: String(resolvedTopicsMastered), valueColor: "var(--text-primary)",
+      badge: `++${resolvedTopicsDelta}`, badgeColor: "var(--accent-green)", badgeBg: "rgba(22,163,74,0.12)", badgeBorder: "rgba(22,163,74,0.35)",
     },
     {
-      Icon: IconBrain, iconColor: "#22c55e", iconBg: "rgba(34,197,94,0.12)",
-      eyebrow: "Current",              eyebrowColor: "#737373",
+      Icon: IconBrain, iconColor: "var(--accent-green)", iconBg: "rgba(22,163,74,0.12)",
+      eyebrow: "Current",              eyebrowColor: "var(--text-tertiary)",
       label: "Knowledge Retention",    value: `${resolvedRetentionScore}%`, valueColor: gaugeColor,
-      badge: "Health",  badgeColor: "#0369A1", badgeBg: "#F0F9FF", badgeBorder: "#BAE6FD",
+      badge: "Health",  badgeColor: "var(--accent-blue)", badgeBg: "rgba(16,163,249,0.12)", badgeBorder: "rgba(16,163,249,0.35)",
     },
     {
-      Icon: IconActivity, iconColor: "#3B82F6", iconBg: "#EFF6FF",
-      eyebrow: resolvedVelocityTrend,  eyebrowColor: "#3B82F6",
-      label: "Learning Velocity",     value: `+${resolvedVelocityPct}%`, valueColor: "#3B82F6",
-      badge: "vs Last Week", badgeColor: "#a855f7", badgeBg: "rgba(168,85,247,0.12)", badgeBorder: "rgba(168,85,247,0.3)",
+      Icon: IconActivity, iconColor: "var(--accent-blue)", iconBg: "rgba(16,163,249,0.12)",
+      eyebrow: resolvedVelocityTrend,  eyebrowColor: "var(--accent-blue)",
+      label: "Learning Velocity",     value: `+${resolvedVelocityPct}%`, valueColor: "var(--accent-blue)",
+      badge: "vs Last Week", badgeColor: "var(--accent-purple)", badgeBg: "rgba(168,85,247,0.12)", badgeBorder: "rgba(168,85,247,0.3)",
     },
   ];
 
   return (
-    <div style={{ fontFamily: "'Plus Jakarta Sans','Segoe UI',sans-serif", background: "#0a0a0a", minHeight: "100vh", padding: "32px 24px" }}>
+    <div className="space-y-6 mt-6">
       {isLoading && (
-        <div style={{ maxWidth: 960, margin: "0 auto 16px", background: "#171717", border: "1px solid #2a2a2a", borderRadius: 12, padding: "12px 16px", color: "#a3a3a3" }}>
+        <div style={{ background: "var(--bg-secondary)", border: "1px solid var(--border-subtle)", borderRadius: 12, padding: "12px 16px", color: "var(--text-secondary)" }}>
           Loading dashboard analytics...
         </div>
       )}
       {errorMessage && (
-        <div style={{ maxWidth: 960, margin: "0 auto 16px", background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.35)", borderRadius: 12, padding: "12px 16px", color: "#ef4444" }}>
+        <div style={{ background: "rgba(220,38,38,0.12)", border: "1px solid rgba(220,38,38,0.35)", borderRadius: 12, padding: "12px 16px", color: "var(--accent-red)" }}>
           {errorMessage}
         </div>
       )}
+      
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        button:focus { outline: none; }
-        @keyframes popIn { from { opacity:0; transform:translateX(-50%) translateY(6px); } to { opacity:1; transform:translateX(-50%) translateY(0); } }
+        @keyframes popIn { 
+          from { opacity:0; transform:translateX(-50%) translateY(6px); } 
+          to { opacity:1; transform:translateX(-50%) translateY(0); } 
+        }
       `}</style>
 
-      <div style={{ maxWidth: 960, margin: "0 auto" }}>
-
-        {/* Header */}
-        <div style={{ opacity: visible?1:0, transform: visible?"none":"translateY(-8px)", transition: "all 0.4s ease", marginBottom: 28 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{ width: 42, height: 42, borderRadius: 12, background: "linear-gradient(135deg,#10a3f9,#10a3f9)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 12px rgba(99,102,241,.3)", flexShrink: 0 }}>
-              <IconActivity color="#171717" />
-            </div>
-            <div>
-              <h1 style={{ fontSize: 22, fontWeight: 800, color: "#fafafa", letterSpacing: "-0.02em" }}>Study Analytics Dashboard</h1>
-              <p style={{ fontSize: 13, color: "#a3a3a3", marginTop: 2 }}>Track your learning velocity, memory retention, and knowledge gaps.</p>
-            </div>
+      {/* Header */}
+      <div style={{ opacity: visible?1:0, transform: visible?"none":"translateY(-8px)", transition: "all 0.4s ease", marginBottom: 20 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ width: 42, height: 42, borderRadius: 12, background: "var(--accent-blue)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 12px rgba(16,163,249,.2)", flexShrink: 0 }}>
+            <IconActivity color="var(--bg-secondary)" />
+          </div>
+          <div>
+            <h1 style={{ fontSize: 20, fontWeight: 800, color: "var(--text-primary)", letterSpacing: "-0.02em" }}>Study Analytics</h1>
+            <p style={{ fontSize: 13, color: "var(--text-secondary)", marginTop: 2 }}>Track your learning velocity, memory retention, and knowledge gaps.</p>
           </div>
         </div>
-
-        {/* ── Stat Cards ── */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 14, marginBottom: 18 }}>
-          {statCards.map((s, i) => (
-            <div key={i} style={card(visible, 0.05 + i * 0.07, { display: "flex", flexDirection: "column", gap: 16 })}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <div style={{ width: 36, height: 36, borderRadius: 10, background: s.iconBg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                  <s.Icon color={s.iconColor} />
-                </div>
-                <span style={{ fontSize: 11, fontWeight: 700, color: s.eyebrowColor, textTransform: "uppercase", letterSpacing: "0.08em" }}>
-                  {s.eyebrow}
-                </span>
-              </div>
-              <div>
-                <p style={{ fontSize: 11, fontWeight: 600, color: "#737373", textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: 8 }}>
-                  {s.label}
-                </p>
-                <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 8 }}>
-                  <span style={{ fontSize: 40, fontWeight: 800, color: s.valueColor, letterSpacing: "-0.03em", lineHeight: 1 }}>
-                    {s.value}
-                  </span>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: s.badgeColor, background: s.badgeBg, border: `1px solid ${s.badgeBorder}`, padding: "3px 10px", borderRadius: 20, marginBottom: 4, whiteSpace: "nowrap" }}>
-                    {s.badge}
-                  </span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* ── Charts Row ── */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18, marginBottom: 18 }}>
-
-          {/* Learning Velocity */}
-          <div style={card(visible, 0.2)}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 18 }}>
-              <div>
-                <h2 style={{ fontSize: 15, fontWeight: 700, color: "#fafafa" }}>Learning Velocity</h2>
-                <p style={{ fontSize: 12, color: "#737373", marginTop: 3 }}>Topics mastered per week</p>
-              </div>
-              <span style={{ fontSize: 11, fontWeight: 600, color: "#10a3f9", background: "rgba(16,163,249,0.12)", padding: "3px 10px", borderRadius: 20, border: "1px solid rgba(16,163,249,0.3)", flexShrink: 0 }}>
-                Weekly Trend
-              </span>
-            </div>
-            <div style={{ height: 215 }}>
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={resolvedWeeklyData} margin={{ top: 4, right: 8, left: -22, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="velGrad" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0%" stopColor="#10a3f9"/><stop offset="100%" stopColor="#8B5CF6"/>
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#0a0a0a"/>
-                  <XAxis dataKey="week" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#737373" }} dy={8}/>
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "#737373" }}/>
-                  <RechartsTooltip content={<ChartTooltip />} cursor={{ stroke: "#2a2a2a", strokeWidth: 2 }}/>
-                  <Line type="monotone" dataKey="topicsLearned" stroke="url(#velGrad)" strokeWidth={2.5}
-                    dot={{ r: 4, fill: "#171717", stroke: "#10a3f9", strokeWidth: 2.5 }}
-                    activeDot={{ r: 5.5, fill: "#10a3f9", stroke: "rgba(16,163,249,0.12)", strokeWidth: 3 }}/>
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-
-          {/* Retention Score */}
-          <div style={card(visible, 0.25, { display: "flex", flexDirection: "column" })}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 18 }}>
-              <div>
-                <h2 style={{ fontSize: 15, fontWeight: 700, color: "#fafafa" }}>Retention Score</h2>
-                <p style={{ fontSize: 12, color: "#737373", marginTop: 3 }}>Average memory health</p>
-              </div>
-              <span style={{ fontSize: 11, fontWeight: 600, color: "#a3a3a3", background: "#1f1f1f", padding: "3px 10px", borderRadius: 20, border: "1px solid #2a2a2a", flexShrink: 0 }}>
-                SM-2 Algorithm
-              </span>
-            </div>
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 20 }}>
-              <ArcGauge score={animScore} color={gaugeColor} />
-              <div style={{ textAlign: "center" }}>
-                <div style={{ fontSize: 52, fontWeight: 800, color: gaugeColor, letterSpacing: "-0.04em", lineHeight: 1 }}>
-                  {animScore}<span style={{ fontSize: 26, fontWeight: 700 }}>%</span>
-                </div>
-                <p style={{ fontSize: 13, color: "#a3a3a3", marginTop: 8, fontWeight: 500 }}>Average Memory Health</p>
-                <span style={{ display: "inline-block", marginTop: 10, fontSize: 12, fontWeight: 700, color: gaugeColor, background: gaugeBg, padding: "4px 16px", borderRadius: 20 }}>
-                  {gaugeLabel}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* ── Weakness Heatmap ── */}
-        <div style={card(visible, 0.35)}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 20, flexWrap: "wrap", gap: 12 }}>
-            <div>
-              <h2 style={{ fontSize: 15, fontWeight: 700, color: "#fafafa" }}>Weakness Heatmap</h2>
-              <p style={{ fontSize: 12, color: "#737373", marginTop: 3 }}>Identified knowledge gaps based on chat interactions and quizzes.</p>
-            </div>
-            <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-              {[["#1f1f1f","#2a2a2a","#737373","Good"],["#FFFBEB","#FCD34D","#B45309","Review"],["rgba(239,68,68,0.12)","#ef4444","#ef4444","Critical"]].map(([bg,bdr,txt,lbl]) => (
-                <div key={lbl} style={{ display: "flex", alignItems: "center", gap: 5 }}>
-                  <div style={{ width: 12, height: 12, borderRadius: 3, background: bg, border: `1.5px solid ${bdr}` }}/>
-                  <span style={{ fontSize: 11, fontWeight: 600, color: txt }}>{lbl}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div style={{ overflowX: "auto" }}>
-            <div style={{ minWidth: 520 }}>
-              {/* Column headers */}
-              <div style={{ display: "grid", gridTemplateColumns: `160px repeat(${units.length},1fr)`, gap: 8, marginBottom: 8 }}>
-                <div/>
-                {units.map(u => (
-                  <div key={u} style={{ textAlign: "center", fontSize: 11, fontWeight: 700, color: "#737373", textTransform: "uppercase", letterSpacing: "0.07em" }}>{u}</div>
-                ))}
-              </div>
-
-              {/* Subject rows */}
-              {subjects.map((subject, si) => (
-                <div key={subject} style={{
-                  display: "grid", gridTemplateColumns: `160px repeat(${units.length},1fr)`, gap: 8, marginBottom: 8,
-                  opacity: visible?1:0, transform: visible?"none":"translateY(8px)",
-                  transition: `opacity 0.4s ease ${0.4 + si*0.07}s, transform 0.4s ease ${0.4 + si*0.07}s`,
-                }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
-                    <div style={{ width: 32, height: 32, borderRadius: 8, background: "#1f1f1f", border: "1px solid #2a2a2a", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, flexShrink: 0 }}>
-                      {(SUBJECT_EMOJI as Record<string,string>)[subject] ?? "📖"}
-                    </div>
-                    <span style={{ fontSize: 13, fontWeight: 600, color: "#a3a3a3" }}>{subject}</span>
-                  </div>
-
-                  {units.map(unit => {
-                    const dp        = resolvedHeatmapData.find(d => d.subject === subject && d.unit === unit);
-                    const intensity = dp?.weaknessIntensity ?? 0;
-                    const topics    = dp?.topics ?? [];
-                    const cfg       = INTENSITY[intensity as number];
-                    const cellId    = `${subject}-${unit}`;
-                    const hovered   = tooltip === cellId;
-                    return (
-                      <div key={cellId} style={{ position: "relative", aspectRatio: "1" }}
-                        onMouseEnter={() => intensity > 0 && setTooltip(cellId)}
-                        onMouseLeave={() => setTooltip(null)}>
-                        <button disabled={intensity === 0} style={{
-                          width: "100%", height: "100%", borderRadius: 10,
-                          background: hovered ? cfg.border + "28" : cfg.bg,
-                          border: `1.5px solid ${cfg.border}`,
-                          cursor: intensity > 0 ? "pointer" : "default",
-                          display: "flex", alignItems: "center", justifyContent: "center",
-                          flexDirection: "column", gap: 2,
-                          transition: "all 0.18s ease",
-                          transform: hovered ? "scale(1.09)" : "scale(1)",
-                          boxShadow: hovered ? `0 4px 14px ${cfg.border}55` : "none",
-                        }}>
-                          {intensity > 0 && (
-                            <>
-                              <span style={{ fontSize: 15, fontWeight: 800, color: cfg.text, lineHeight: 1 }}>{intensity}</span>
-                              <span style={{ fontSize: 9, fontWeight: 700, color: cfg.text, opacity: 0.7, letterSpacing: "0.05em", textTransform: "uppercase" }}>{cfg.label}</span>
-                            </>
-                          )}
-                        </button>
-
-                        {hovered && topics.length > 0 && (
-                          <div style={{
-                            position: "absolute", bottom: "calc(100% + 10px)", left: "50%",
-                            transform: "translateX(-50%)",
-                            background: "#fafafa", borderRadius: 12, padding: "13px 15px",
-                            width: 205, zIndex: 99, pointerEvents: "none",
-                            boxShadow: "0 12px 40px rgba(0,0,0,.25)",
-                            animation: "popIn 0.15s ease",
-                          }}>
-                            <p style={{ fontSize: 11, fontWeight: 700, color: "#0a0a0a", paddingBottom: 8, marginBottom: 8, borderBottom: "1px solid rgba(255,255,255,.08)" }}>
-                              Needs Improvement
-                            </p>
-                            {topics.map((t, i) => (
-                              <div key={i} style={{ display: "flex", gap: 7, marginBottom: i < topics.length-1 ? 6 : 0, alignItems: "flex-start" }}>
-                                <span style={{ color: "#818CF8", fontSize: 10, marginTop: 2.5, flexShrink: 0 }}>◆</span>
-                                <span style={{ fontSize: 12, color: "#737373", lineHeight: 1.45 }}>{t}</span>
-                              </div>
-                            ))}
-                            <p style={{ fontSize: 10, color: "#a3a3a3", marginTop: 10, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,.07)", textAlign: "center", fontStyle: "italic" }}>
-                              Click to review with AI Copilot
-                            </p>
-                            <div style={{ position: "absolute", bottom: -5, left: "50%", transform: "translateX(-50%) rotate(45deg)", width: 9, height: 9, background: "#fafafa" }}/>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
       </div>
+
+      {/* ── Stat Cards ── */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        {statCards.map((s, i) => (
+          <div key={i} style={card(visible, 0.05 + i * 0.07, { display: "flex", flexDirection: "column", gap: 16 })}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div style={{ width: 36, height: 36, borderRadius: 10, background: s.iconBg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <s.Icon color={s.iconColor} />
+              </div>
+              <span style={{ fontSize: 11, fontWeight: 700, color: s.eyebrowColor, textTransform: "uppercase", letterSpacing: "0.08em" }}>
+                {s.eyebrow}
+              </span>
+            </div>
+            <div>
+              <p style={{ fontSize: 11, fontWeight: 600, color: "var(--text-tertiary)", textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: 8 }}>
+                {s.label}
+              </p>
+              <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 8 }}>
+                <span style={{ fontSize: 36, fontWeight: 800, color: s.valueColor, letterSpacing: "-0.03em", lineHeight: 1 }}>
+                  {s.value}
+                </span>
+                <span style={{ fontSize: 11, fontWeight: 700, color: s.badgeColor, background: s.badgeBg, border: `1px solid ${s.badgeBorder}`, padding: "3px 10px", borderRadius: 20, marginBottom: 4, whiteSpace: "nowrap" }}>
+                  {s.badge}
+                </span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* ── Charts Row ── */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+
+        {/* Learning Velocity */}
+        <div style={card(visible, 0.2)}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 18 }}>
+            <div>
+              <h2 style={{ fontSize: 15, fontWeight: 700, color: "var(--text-primary)" }}>Learning Velocity</h2>
+              <p style={{ fontSize: 12, color: "var(--text-tertiary)", marginTop: 3 }}>Topics mastered per week</p>
+            </div>
+            <span style={{ fontSize: 11, fontWeight: 600, color: "var(--accent-blue)", background: "rgba(16,163,249,0.12)", padding: "3px 10px", borderRadius: 20, border: "1px solid rgba(16,163,249,0.3)", flexShrink: 0 }}>
+              Weekly Trend
+            </span>
+          </div>
+          <div style={{ height: 215 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={resolvedWeeklyData} margin={{ top: 4, right: 8, left: -22, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="velGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="var(--accent-blue)"/>
+                    <stop offset="100%" stopColor="var(--accent-purple)"/>
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="var(--border-subtle)"/>
+                <XAxis dataKey="week" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "var(--text-tertiary)" }} dy={8}/>
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "var(--text-tertiary)" }}/>
+                <RechartsTooltip content={<ChartTooltip />} cursor={{ stroke: "var(--border-subtle)", strokeWidth: 2 }}/>
+                <Line type="monotone" dataKey="topicsLearned" stroke="url(#velGrad)" strokeWidth={2.5}
+                  dot={{ r: 4, fill: "var(--bg-secondary)", stroke: "var(--accent-blue)", strokeWidth: 2.5 }}
+                  activeDot={{ r: 5.5, fill: "var(--accent-blue)", stroke: "rgba(16,163,249,0.12)", strokeWidth: 3 }}/>
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Retention Score */}
+        <div style={card(visible, 0.25, { display: "flex", flexDirection: "column" })}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 18 }}>
+            <div>
+              <h2 style={{ fontSize: 15, fontWeight: 700, color: "var(--text-primary)" }}>Retention Score</h2>
+              <p style={{ fontSize: 12, color: "var(--text-tertiary)", marginTop: 3 }}>Average memory health</p>
+            </div>
+            <span style={{ fontSize: 11, fontWeight: 600, color: "var(--text-secondary)", background: "var(--bg-tertiary)", padding: "3px 10px", borderRadius: 20, border: "1px solid var(--border-subtle)", flexShrink: 0 }}>
+              SM-2 Algorithm
+            </span>
+          </div>
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 20 }}>
+            <ArcGauge score={animScore} color={gaugeColor} />
+            <div style={{ textAlign: "center" }}>
+              <div style={{ fontSize: 44, fontWeight: 800, color: gaugeColor, letterSpacing: "-0.04em", lineHeight: 1 }}>
+                {animScore}<span style={{ fontSize: 22, fontWeight: 700 }}>%</span>
+              </div>
+              <p style={{ fontSize: 13, color: "var(--text-secondary)", marginTop: 6, fontWeight: 500 }}>Average Memory Health</p>
+              <span style={{ display: "inline-block", marginTop: 8, fontSize: 12, fontWeight: 700, color: gaugeColor, background: gaugeBg, padding: "4px 16px", borderRadius: 20 }}>
+                {gaugeLabel}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Weakness Heatmap ── */}
+      <div style={card(visible, 0.35)}>
+        <div style={{ display: "flex", alignItems: "flex-start", marginBottom: 20, flexWrap: "wrap", gap: 12, justifyContent: "space-between" }}>
+          <div>
+            <h2 style={{ fontSize: 15, fontWeight: 700, color: "var(--text-primary)" }}>Weakness Heatmap</h2>
+            <p style={{ fontSize: 12, color: "var(--text-tertiary)", marginTop: 3 }}>Identified knowledge gaps based on chat interactions and quizzes.</p>
+          </div>
+          <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+            {[["var(--bg-tertiary)", "var(--border-subtle)", "var(--text-tertiary)", "Good"], ["rgba(245,158,11,0.06)", "rgba(245,158,11,0.25)", "var(--accent-amber)", "Review"], ["rgba(220,38,38,0.12)", "var(--accent-red)", "var(--accent-red)", "Critical"]].map(([bg, bdr, txt, lbl]) => (
+              <div key={lbl} style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                <div style={{ width: 12, height: 12, borderRadius: 3, background: bg, border: `1.5px solid ${bdr}` }}/>
+                <span style={{ fontSize: 11, fontWeight: 600, color: txt }}>{lbl}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ overflowX: "auto" }}>
+          <div style={{ minWidth: 520 }}>
+            {/* Column headers */}
+            <div style={{ display: "grid", gridTemplateColumns: `160px repeat(${units.length},1fr)`, gap: 8, marginBottom: 8 }}>
+              <div/>
+              {units.map(u => (
+                <div key={u} style={{ textAlign: "center", fontSize: 11, fontWeight: 700, color: "var(--text-tertiary)", textTransform: "uppercase", letterSpacing: "0.07em" }}>{u}</div>
+              ))}
+            </div>
+
+            {/* Subject rows */}
+            {subjects.map((subject, si) => (
+              <div key={subject} style={{
+                display: "grid", gridTemplateColumns: `160px repeat(${units.length},1fr)`, gap: 8, marginBottom: 8,
+                opacity: visible?1:0, transform: visible?"none":"translateY(8px)",
+                transition: `opacity 0.4s ease ${0.4 + si*0.07}s, transform 0.4s ease ${0.4 + si*0.07}s`,
+              }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                  <div style={{ width: 32, height: 32, borderRadius: 8, background: "var(--bg-tertiary)", border: "1px solid var(--border-subtle)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, flexShrink: 0 }}>
+                    {(SUBJECT_EMOJI as Record<string, string>)[subject] ?? "📖"}
+                  </div>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: "var(--text-secondary)" }}>{subject}</span>
+                </div>
+
+                {units.map(unit => {
+                  const dp        = resolvedHeatmapData.find(d => d.subject === subject && d.unit === unit);
+                  const intensity = dp?.weaknessIntensity ?? 0;
+                  const topics    = dp?.topics ?? [];
+                  const cfg       = INTENSITY[intensity as number];
+                  const cellId    = `${subject}-${unit}`;
+                  const hovered   = tooltip === cellId;
+                  return (
+                    <div key={cellId} style={{ position: "relative", aspectRatio: "1" }}
+                      onMouseEnter={() => intensity > 0 && setTooltip(cellId)}
+                      onMouseLeave={() => setTooltip(null)}>
+                      <button disabled={intensity === 0} style={{
+                        width: "100%", height: "100%", borderRadius: 10,
+                        background: cfg.bg,
+                        border: `1.5px solid ${cfg.border}`,
+                        cursor: intensity > 0 ? "pointer" : "default",
+                        display: "flex", alignItems: "center", justifyContent: "center",
+                        flexDirection: "column", gap: 2,
+                        transition: "all 0.18s ease",
+                        transform: hovered ? "scale(1.09)" : "scale(1)",
+                        boxShadow: hovered ? `0 4px 14px var(--border-subtle)` : "none",
+                        opacity: hovered ? 0.9 : 1,
+                      }}>
+                        {intensity > 0 && (
+                          <>
+                            <span style={{ fontSize: 14, fontWeight: 800, color: cfg.text, lineHeight: 1 }}>{intensity}</span>
+                            <span style={{ fontSize: 9, fontWeight: 700, color: cfg.text, opacity: 0.7, letterSpacing: "0.05em", textTransform: "uppercase" }}>{cfg.label}</span>
+                          </>
+                        )}
+                      </button>
+
+                      {hovered && topics.length > 0 && (
+                        <div style={{
+                          position: "absolute", bottom: "calc(100% + 10px)", left: "50%",
+                          transform: "translateX(-50%)",
+                          background: "var(--bg-secondary)", borderRadius: 12, padding: "13px 15px",
+                          width: 205, zIndex: 99, pointerEvents: "none",
+                          boxShadow: "var(--shadow-lg)",
+                          border: "1px solid var(--border-subtle)",
+                          animation: "popIn 0.15s ease",
+                        }}>
+                          <p style={{ fontSize: 11, fontWeight: 700, color: "var(--text-primary)", paddingBottom: 8, marginBottom: 8, borderBottom: "1px solid var(--border-subtle)" }}>
+                            Needs Improvement
+                          </p>
+                          {topics.map((t, i) => (
+                            <div key={i} style={{ display: "flex", gap: 7, marginBottom: i < topics.length-1 ? 6 : 0, alignItems: "flex-start" }}>
+                              <span style={{ color: "var(--accent-purple)", fontSize: 10, marginTop: 2.5, flexShrink: 0 }}>◆</span>
+                              <span style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.45 }}>{t}</span>
+                            </div>
+                          ))}
+                          <p style={{ fontSize: 10, color: "var(--text-tertiary)", marginTop: 10, paddingTop: 8, borderTop: "1px solid var(--border-subtle)", textAlign: "center", fontStyle: "italic" }}>
+                            Click to review with AI Copilot
+                          </p>
+                          <div style={{ position: "absolute", bottom: -5, left: "50%", transform: "translateX(-50%) rotate(45deg)", width: 9, height: 9, background: "var(--bg-secondary)", borderRight: "1px solid var(--border-subtle)", borderBottom: "1px solid var(--border-subtle)" }}/>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
     </div>
   );
 }

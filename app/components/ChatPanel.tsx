@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { TrendingUp, Briefcase, Compass, Sparkles, Send, Paperclip } from "lucide-react";
 import { RoadmapTree } from "./CopilotWidgets";
 import { PromptBlock } from "./PromptWidgets";
@@ -277,6 +278,9 @@ const quickActions = [
 ];
 
 export default function ChatPanel({ activeMode, documents = [], onRequestUpload, onClearDocuments, onDocumentsChange }: ChatPanelProps) {
+  const searchParams = useSearchParams();
+  const initialSessionId = searchParams?.get("session") || null;
+
   const content = modeContent[activeMode];
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -289,20 +293,68 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
-  const [pastChats, setPastChats] = useState<ChatSession[]>([]);
-  const [showPastChats, setShowPastChats] = useState(false);
-  const [showAllChats, setShowAllChats] = useState(false);
   const [showDocList, setShowDocList] = useState(false);
   const [showMentorPopup, setShowMentorPopup] = useState(false);
   const [expandedTopics, setExpandedTopics] = useState<Record<string, TopicExpansionState>>({});
   const [authData, setAuthData] = useState<{ tier: string; credits: any; isUnlimited: boolean } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Fetch past chats and auth data on mount
+  // Fetch auth data on mount
   useEffect(() => {
-    fetchPastChats();
     fetchAuthData();
   }, []);
+
+  // Sync session loading from query parameter
+  useEffect(() => {
+    if (initialSessionId && initialSessionId !== sessionId) {
+      handleSessionSelect(initialSessionId);
+    }
+  }, [initialSessionId]);
+
+  // Dispatch events to sync topbar active and session states
+  useEffect(() => {
+    const isWelcome = messages.length === 1 && messages[0].id === "welcome";
+    window.dispatchEvent(new CustomEvent("chat_active_change", { detail: !isWelcome }));
+  }, [messages]);
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("chat_session_change", { detail: sessionId }));
+  }, [sessionId]);
+
+  // Listen to TopBar actions
+  useEffect(() => {
+    const handleNewChat = async () => {
+      if (onClearDocuments) await onClearDocuments();
+      setMessages([
+        {
+          id: "welcome",
+          role: "assistant",
+          content: "welcome",
+          timestamp: new Date(),
+        },
+      ]);
+      setSessionId(null);
+    };
+
+    const handleLoadChat = (e: Event) => {
+      const targetId = (e as CustomEvent).detail;
+      handleSessionSelect(targetId);
+    };
+
+    const handleOpenMentor = () => {
+      setShowMentorPopup(true);
+    };
+
+    window.addEventListener("chat_action_new_chat", handleNewChat);
+    window.addEventListener("chat_action_load_chat", handleLoadChat);
+    window.addEventListener("chat_action_open_mentor", handleOpenMentor);
+
+    return () => {
+      window.removeEventListener("chat_action_new_chat", handleNewChat);
+      window.removeEventListener("chat_action_load_chat", handleLoadChat);
+      window.removeEventListener("chat_action_open_mentor", handleOpenMentor);
+    };
+  }, [onClearDocuments]);
 
   const fetchAuthData = async () => {
     try {
@@ -347,55 +399,12 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
     });
   }, [messages]);
 
-  const handleDeleteSession = async (e: React.MouseEvent, targetSessionId: string) => {
-    e.stopPropagation();
-    try {
-      const response = await fetch(
-        `/api/chat/sessions?sessionId=${encodeURIComponent(targetSessionId)}`,
-        { method: "DELETE" }
-      );
-
-      if (!response.ok) {
-        return;
-      }
-
-      setPastChats((prev) => prev.filter((chat) => chat.id !== targetSessionId));
-
-      if (sessionId === targetSessionId) {
-        setSessionId(null);
-        setMessages([
-          {
-            id: "welcome",
-            role: "assistant",
-            content: "welcome",
-            timestamp: new Date(),
-          },
-        ]);
-      }
-    } catch (error) {
-      console.error("[ChatPanel] Error deleting session:", error);
-    }
-  };
-
-  const fetchPastChats = async () => {
-    try {
-      const response = await fetch(`/api/chat/sessions?limit=100`);
-      const data = await response.json();
-      if (data.success && data.sessions) {
-        setPastChats(data.sessions);
-      }
-    } catch (error) {
-      console.error("[ChatPanel] Error fetching past chats:", error);
-    }
-  };
-
   // Handle selecting a past chat session
   const handleSessionSelect = async (selectedSessionId: string) => {
     // Clear uploaded documents when switching to a past chat
     if (onClearDocuments) await onClearDocuments();
 
     setSessionId(selectedSessionId);
-    setShowPastChats(false);
 
     // Show loading state
     setMessages([
@@ -567,7 +576,6 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
                 
                 if (data.sessionId && !sessionId) {
                   setSessionId(data.sessionId);
-                  fetchPastChats();
                 }
               } else if (data.type === "content") {
                 fullContent += data.content;
@@ -621,121 +629,7 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
 
   return (
     <div className="chat-panel home-chat-panel">
-      <div className="chat-header">
-        <div className="chat-header-left">
-          <div className="chat-header-icon">{content.icon}</div>
-          <div className="chat-title-group">
-            <h2 className="chat-title">{content.title}</h2>
-            <p className="chat-description">{content.description}</p>
-          </div>
-        </div>
-        <div className="chat-actions">
-          <button
-            className="mentor-popup-btn"
-            onClick={() => setShowMentorPopup(true)}
-            title="Open mentor assistant"
-          >
-            🧘 Mentor
-          </button>
-          {/* Document status badge */}
-          {documents.length > 0 && (
-            <div
-              className="doc-status-badge"
-              title={`${documents.filter(d => d.status === "ready").length} document(s) loaded for Q&A`}
-              onClick={() => setShowDocList(!showDocList)}
-            >
-              <span className="doc-badge-icon">📚</span>
-              <span className="doc-badge-count">{documents.filter(d => d.status === "ready").length}</span>
-              <span className="doc-badge-label">docs loaded</span>
-            </div>
-          )}
-          <button
-            className="new-chat-btn"
-            onClick={async () => {
-              if (onClearDocuments) await onClearDocuments();
-              setMessages([
-                {
-                  id: "welcome",
-                  role: "assistant",
-                  content: "welcome",
-                  timestamp: new Date(),
-                },
-              ]);
-              setSessionId(null);
-              fetchPastChats(); // Refresh the past chats list
-            }}
-            title="Start new chat"
-          >
-            ✨ New Chat
-          </button>
-          
-          {/* Credit Indicator */}
-          {authData && !authData.isUnlimited && authData.credits?.chat && (
-            <div className="credit-indicator" title={`${authData.credits.chat.remaining} chat credits remaining today`}>
-              <div className="credit-track">
-                <div 
-                  className={`credit-fill ${authData.credits.chat.remaining === 0 ? 'exhausted' : ''}`}
-                  style={{ width: `${(authData.credits.chat.used / authData.credits.chat.limit) * 100}%` }}
-                />
-              </div>
-              <span className="credit-text">{authData.credits.chat.remaining} left</span>
-            </div>
-          )}
 
-          <div className="past-chats-dropdown">
-            <button
-              className="past-chats-btn"
-              onClick={() => setShowPastChats(!showPastChats)}
-              title="View past chats"
-            >
-              📜 Past Chats
-            </button>
-            {showPastChats && (
-              <div className="past-chats-menu">
-                <div className="past-chats-header">
-                  <span>Your Chats</span>
-                </div>
-                <div className="past-chats-list">
-                  {pastChats.length === 0 ? (
-                    <div className="no-chats">No past chats yet</div>
-                  ) : (
-                    <>
-                      {(showAllChats ? pastChats : pastChats.slice(0, 3)).map((chat) => (
-                        <div
-                          key={chat.id}
-                          className={`past-chat-item ${sessionId === chat.id ? "active" : ""}`}
-                          onClick={() => handleSessionSelect(chat.id)}
-                        >
-                          <span className="past-chat-icon">{chat.mode === "deepExplore" ? "🌐" : "📚"}</span>
-                          <div className="past-chat-info">
-                            <span className="past-chat-title">{chat.title}</span>
-                            <span className="past-chat-date">{formatChatDate(chat.updatedAt)}</span>
-                          </div>
-                          <button
-                            className="past-chat-delete-btn"
-                            title="Delete this conversation"
-                            onClick={(e) => handleDeleteSession(e, chat.id)}
-                          >
-                            🗑️
-                          </button>
-                        </div>
-                      ))}
-                      {pastChats.length > 3 && (
-                        <button
-                          className="show-more-btn"
-                          onClick={() => setShowAllChats(!showAllChats)}
-                        >
-                          {showAllChats ? "Show less" : `Show more (${pastChats.length - 3} more)`}
-                        </button>
-                      )}
-                    </>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
 
       <MentorPopup
         isOpen={showMentorPopup}
@@ -932,13 +826,26 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
       <div className="chat-input-container">
         <div className="chat-input-wrapper relative flex items-center w-full max-w-4xl mx-auto rounded-full border border-[var(--border-subtle)] bg-[rgba(255,255,255,0.01)] backdrop-blur-md focus-within:border-[var(--color-primary)] transition duration-200">
           <button
-            className="attach-btn p-3 pl-4 text-zinc-500 hover:text-zinc-300 transition"
+            className="attach-btn p-3 pl-4 text-zinc-500 hover:text-zinc-300 transition flex-shrink-0"
             onClick={() => onRequestUpload?.()}
             title="Upload documents for Q&A"
             type="button"
           >
             <Paperclip size={18} />
           </button>
+
+          {/* Document status badge inside the input bar */}
+          {documents.length > 0 && (
+            <button
+              type="button"
+              className="flex items-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 text-xs px-2.5 py-1 rounded-full text-zinc-300 mr-2 transition cursor-pointer border border-zinc-700/50 flex-shrink-0"
+              title={`${documents.filter(d => d.status === "ready").length} document(s) loaded for Q&A`}
+              onClick={() => setShowDocList(!showDocList)}
+            >
+              <span>📚</span>
+              <span>{documents.filter(d => d.status === "ready").length}</span>
+            </button>
+          )}
           
           <input
             type="text"
@@ -950,7 +857,24 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
             disabled={isLoading}
           />
           
-          <div className="flex items-center gap-2 pr-3">
+          <div className="flex items-center gap-2 pr-3 flex-shrink-0">
+            {/* Credit Indicator */}
+            {authData && !authData.isUnlimited && authData.credits?.chat && (
+              <div 
+                className="credit-indicator" 
+                title={`${authData.credits.chat.remaining} chat credits remaining today`}
+                style={{ margin: 0, padding: '4px 10px', height: '24px', fontSize: '11px', gap: '6px' }}
+              >
+                <div className="credit-track" style={{ width: '36px', height: '4px' }}>
+                  <div 
+                    className={`credit-fill ${authData.credits.chat.remaining === 0 ? 'exhausted' : ''}`}
+                    style={{ width: `${(authData.credits.chat.used / authData.credits.chat.limit) * 100}%` }}
+                  />
+                </div>
+                <span className="credit-text" style={{ fontSize: '10px' }}>{authData.credits.chat.remaining} left</span>
+              </div>
+            )}
+
             <Sparkles size={16} className="text-zinc-500" />
             
             <button
@@ -970,7 +894,7 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
         {isWelcomeMessage && (
           <div className="home-chips">
             <Link href="/dashboard" className="home-chip">
-              Academic Dashboard
+              Dashboard
             </Link>
             <Link href="/career" className="home-chip">
               Career Simulator

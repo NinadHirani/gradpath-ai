@@ -16,6 +16,7 @@
     "@supabase/supabase-js": "^2.97.0",
     "@tabler/icons-webfont": "^3.44.0",
     "@vercel/og": "^0.11.1",
+    "katex": "^0.17.0",
     "lucide-react": "^0.577.0",
     "mammoth": "^1.11.0",
     "next": "16.1.6",
@@ -31,6 +32,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@types/katex": "^0.16.8",
     "@types/node": "20.19.35",
     "@types/react": "19.2.14",
     "@types/react-dom": "^19",
