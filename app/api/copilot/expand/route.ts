@@ -4,8 +4,9 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { expandTopic, validateLinks } from "@/lib/copilot-engine";
+import { expandTopic, validateLinks, getCachedExpansion, saveCachedExpansion } from "@/lib/copilot-engine";
 import type { RoadmapTopic } from "@/lib/copilot-types";
+import { resolveRequestUserId } from "@/lib/request-auth";
 
 export const maxDuration = 60;
 
@@ -16,6 +17,10 @@ function debugLog(...args: unknown[]) {
 }
 
 export async function POST(req: NextRequest) {
+  const auth = await resolveRequestUserId(req);
+  if (!auth.ok) return auth.response;
+  const userId = auth.userId;
+
   try {
     const body = await req.json();
     const { topic, subject, university } = body as {
@@ -31,25 +36,21 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    debugLog(`[Copilot/Expand] Expanding topic: "${topic.name}" (${subject})`);
+    const cached = await getCachedExpansion(userId, topic.id);
+    if (cached) {
+      debugLog(`[Copilot/Expand] Cache hit for topic: "${topic.name}" (${subject})`);
+      return NextResponse.json({ success: true, expansion: cached, meta: { cached: true } });
+    }
+
+    debugLog(`[Copilot/Expand] Cache miss, expanding topic: "${topic.name}" (${subject})`);
     const startTime = Date.now();
 
     const expansion = await expandTopic(topic, subject, university || "Unknown");
-
-    // Validate links in the background (non-blocking for response, 
-    // but we still include the initial verified=true from search)
-    // For stricter validation, uncomment the section below:
-    // const allResources = [
-    //   ...expansion.articles,
-    //   ...expansion.youtubeResources,
-    //   ...expansion.academicReferences,
-    // ];
-    // const validated = await validateLinks(allResources);
-    // ... then remap back
+    await saveCachedExpansion(userId, topic.id, subject, expansion);
 
     const elapsed = Date.now() - startTime;
     debugLog(
-      `[Copilot/Expand] Topic expanded in ${elapsed}ms — ${expansion.articles.length} articles, ${expansion.youtubeResources.length} videos`
+      `[Copilot/Expand] Topic expanded and cached in ${elapsed}ms — ${expansion.articles.length} articles, ${expansion.youtubeResources.length} videos`
     );
 
     return NextResponse.json({
@@ -61,6 +62,7 @@ export async function POST(req: NextRequest) {
         articleCount: expansion.articles.length,
         videoCount: expansion.youtubeResources.length,
         referenceCount: expansion.academicReferences.length,
+        cached: false,
       },
     });
   } catch (error: any) {

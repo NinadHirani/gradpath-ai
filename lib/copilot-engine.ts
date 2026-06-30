@@ -1308,3 +1308,54 @@ export async function getFullActiveRoadmap(userId: string): Promise<StudyRoadmap
     return null;
   }
 }
+
+export async function getCachedExpansion(
+  userId: string,
+  topicId: string
+): Promise<TopicExpansion | null> {
+  if (!userId) return null;
+  try {
+    const { data, error } = await supabase
+      .from("topic_expansions")
+      .select("expansion_data")
+      .eq("user_id", userId)
+      .eq("topic_id", topicId)
+      .maybeSingle();
+    if (!error && data) return (data as any).expansion_data as TopicExpansion;
+  } catch {
+    // fall through to JSON fallback
+  }
+  try {
+    const profile = getUserProfile(userId);
+    const cache = (profile.preferences?.expansionCache || {}) as Record<string, TopicExpansion>;
+    return cache[topicId] || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveCachedExpansion(
+  userId: string,
+  topicId: string,
+  subject: string,
+  expansion: TopicExpansion
+): Promise<void> {
+  if (!userId) return;
+  try {
+    const { error } = await supabase.from("topic_expansions").upsert({
+      user_id: userId,
+      topic_id: topicId,
+      subject,
+      expansion_data: expansion,
+    });
+    if (error) throw error;
+  } catch {
+    const profile = getUserProfile(userId);
+    const cache = (profile.preferences?.expansionCache || {}) as Record<string, TopicExpansion>;
+    cache[topicId] = expansion;
+    updateUserProfile(userId, {
+      ...profile,
+      preferences: { ...(profile.preferences || {}), expansionCache: cache },
+    });
+  }
+}
