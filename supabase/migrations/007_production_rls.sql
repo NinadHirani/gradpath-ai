@@ -134,17 +134,17 @@ END $$;
 DROP POLICY IF EXISTS "Users can view own credits" ON user_credits;
 CREATE POLICY "Users can view own credits"
   ON user_credits FOR SELECT
-  USING (auth.uid()::text = user_id);
+  USING (auth.uid() = user_id);
 
 DROP POLICY IF EXISTS "Users can insert own credits" ON user_credits;
 CREATE POLICY "Users can insert own credits"
   ON user_credits FOR INSERT
-  WITH CHECK (auth.uid()::text = user_id);
+  WITH CHECK (auth.uid() = user_id);
 
 DROP POLICY IF EXISTS "Users can update own credits" ON user_credits;
 CREATE POLICY "Users can update own credits"
   ON user_credits FOR UPDATE
-  USING (auth.uid()::text = user_id);
+  USING (auth.uid() = user_id);
 
 
 -- ============================================================
@@ -198,10 +198,6 @@ DROP POLICY IF EXISTS "Authenticated users can read PYQ answers" ON pyq_generate
 CREATE POLICY "Authenticated users can read PYQ answers"
   ON pyq_generated_answers FOR SELECT
   USING (auth.role() = 'authenticated');
-
--- ── institute_licenses (admin-managed) ───────────────────────
-ALTER TABLE institute_licenses ENABLE ROW LEVEL SECURITY;
--- No public policy — only service_role can access this table.
 
 
 -- ============================================================
