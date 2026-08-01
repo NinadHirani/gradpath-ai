@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { saveCareerProfile, getCareerProfile, CAREER_MAP } from "@/lib/career-engine";
+
+export const dynamic = 'force-dynamic';
 import { resolveRequestUserId } from "@/lib/request-auth";
 
 export async function GET(request: NextRequest) {

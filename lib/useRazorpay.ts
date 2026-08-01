@@ -53,8 +53,8 @@ export function useRazorpay() {
 
         // 3. Initialize Razorpay options
         const options = {
-          key: data.key_id, // Key provided securely by our API
-          subscription_id: data.subscription_id,
+          key: data.keyId, // Key provided securely by our API
+          order_id: data.orderId, // API returns orderId for one-time payments
           name: 'AI Academic Strategist',
           description: 'Premium Subscription',
           image: '/logo.png', // Fallback, update if you have a real logo path

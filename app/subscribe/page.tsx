@@ -62,8 +62,8 @@ function CheckoutContent() {
       // Open Razorpay modal
       if ((window as any).Razorpay) {
         const razorpay = new (window as any).Razorpay({
-          key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-          subscription_id: data.subscription_id,
+          key: data.keyId,
+          order_id: data.orderId,
           name: 'AI Academic Strategist',
           description: `Subscribe to ${planNames[planId]}`,
           image: '/favicon.ico', // Local icon fallback

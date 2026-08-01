@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { createClient } from '@/lib/supabase/client';
+import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
 
 /**
@@ -10,7 +10,6 @@ import { toast } from 'sonner';
  */
 export function usePaymentRealtime(userId?: string) {
   const [isPro, setIsPro] = useState<boolean>(false);
-  const supabase = createClient();
 
   useEffect(() => {
     if (!userId) return;
