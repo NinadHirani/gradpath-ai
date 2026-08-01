@@ -5,6 +5,9 @@ import { getUserCredits, DAILY_LIMITS } from '@/lib/credits-system';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
+export const dynamic = 'force-dynamic';
+
+
 /**
  * GET /api/auth/me
  * Returns the current user's profile, subscription tier, and credit usage.

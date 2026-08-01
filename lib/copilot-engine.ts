@@ -1019,7 +1019,7 @@ export async function callGroqJSON(
         } else {
           url = "https://openrouter.ai/api/v1/chat/completions";
           headers["Authorization"] = `Bearer ${apiKey}`;
-          headers["HTTP-Referer"] = "http://localhost:3000";
+          headers["HTTP-Referer"] = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
           headers["X-Title"] = "AI Academic Copilot";
         }
 
