@@ -1,28 +1,33 @@
 import { NextRequest, NextResponse } from 'next/server';
-// import { resolveRequestUserId } from '@/lib/request-auth';
-// import { supabaseAdmin } from '@/lib/supabase';
-// import { createRazorpaySubscription, RAZORPAY_PLANS } from '@/lib/razorpay';
+import Razorpay from 'razorpay';
+import { resolveRequestUserId } from '@/lib/request-auth';
+import { supabaseAdmin } from '@/lib/supabase';
 
-/**
- * Razorpay payments are not yet production-ready.
- * This route returns 503 until payment integration is fully tested.
- * To re-enable: uncomment the imports above and the original handler below.
- */
-export async function POST(req: NextRequest) {
-  return NextResponse.json(
-    { error: 'Payments coming soon. Stay tuned!' },
-    { status: 503 }
-  );
-}
+// Standardized pricing for one-time passes
+const PRICING = {
+  premium_monthly: 9900, // INR 99.00
+  premium_annual: 99900, // INR 999.00
+};
 
-/*
-// ── Original handler (re-enable when Razorpay is ready) ──────────────────────
 export async function POST(req: NextRequest) {
   try {
     const auth = await resolveRequestUserId(req);
     if (!auth.ok) return auth.response;
 
     const { plan_id } = await req.json();
+
+    const { data: profile } = await supabaseAdmin!
+      .from('user_profiles')
+      .select('subscription_tier')
+      .eq('user_id', auth.userId)
+      .single();
+
+    if (profile?.subscription_tier === 'pro') {
+      return NextResponse.json(
+        { error: 'You are already a Pro member.' },
+        { status: 400 }
+      );
+    }
 
     if (!['premium_monthly', 'premium_annual'].includes(plan_id)) {
       return NextResponse.json(
@@ -31,66 +36,55 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { data: profile, error: profileError } = await supabaseAdmin!
-      .from('user_profiles')
-      .select('email')
-      .eq('user_id', auth.userId)
-      .single();
+    const amount = PRICING[plan_id as keyof typeof PRICING];
 
-    if (profileError || !profile) {
-      return NextResponse.json(
-        { error: 'User profile not found' },
-        { status: 404 }
-      );
+    // Initialize Razorpay
+    const razorpay = new Razorpay({
+      key_id: process.env.RAZORPAY_KEY_ID || '',
+      key_secret: process.env.RAZORPAY_KEY_SECRET || '',
+    });
+
+    // Create an order
+    const order = await razorpay.orders.create({
+      amount,
+      currency: 'INR',
+      receipt: `receipt_${auth.userId}_${Date.now()}`,
+      notes: {
+        userId: auth.userId,
+        planId: plan_id,
+      },
+    });
+
+    if (!order || !order.id) {
+      throw new Error('Failed to create Razorpay order');
     }
 
-    const razorpayPlanId = plan_id === 'premium_monthly'
-      ? RAZORPAY_PLANS.PREMIUM_MONTHLY
-      : RAZORPAY_PLANS.PREMIUM_ANNUAL;
-
-    const razorpaySubscription = await createRazorpaySubscription(
-      auth.userId,
-      razorpayPlanId,
-      1
-    );
-
-    const expiresAt = new Date();
-    if (plan_id === 'premium_monthly') {
-      expiresAt.setMonth(expiresAt.getMonth() + 1);
-    } else {
-      expiresAt.setFullYear(expiresAt.getFullYear() + 1);
-    }
-
-    const { data: subscription, error: insertError } = await supabaseAdmin!
-      .from('subscriptions')
+    // Insert pending payment into DB
+    const { error: insertError } = await supabaseAdmin!
+      .from('payments')
       .insert({
         user_id: auth.userId,
-        tier: 'premium',
-        status: 'active',
-        billing_cycle: plan_id === 'premium_monthly' ? 'monthly' : 'annual',
-        started_at: new Date().toISOString(),
-        expires_at: expiresAt.toISOString(),
-        razorpay_subscription_id: razorpaySubscription.subscriptionId,
-      })
-      .select()
-      .single();
+        razorpay_order_id: order.id,
+        amount: amount / 100, // Store in rupees
+        currency: 'INR',
+        status: 'created',
+        tier_purchased: plan_id,
+      });
 
     if (insertError) {
       console.error('[/api/razorpay/create-order] Insert error:', insertError);
       return NextResponse.json(
-        { error: 'Failed to create subscription record' },
+        { error: 'Failed to create payment record' },
         { status: 500 }
       );
     }
 
     return NextResponse.json(
       {
-        subscription_id: razorpaySubscription.subscriptionId,
-        subscription_db_id: subscription.id,
-        first_payment_amount: razorpaySubscription.first_payment_amount,
-        plan_id,
-        status: razorpaySubscription.status,
-        key_id: process.env.RAZORPAY_KEY_ID,
+        orderId: order.id,
+        amount: order.amount,
+        currency: order.currency,
+        keyId: process.env.RAZORPAY_KEY_ID,
       },
       { status: 201 }
     );
@@ -102,5 +96,3 @@ export async function POST(req: NextRequest) {
     );
   }
 }
-*/
-

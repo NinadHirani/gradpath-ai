@@ -1,21 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
-// import { supabaseAdmin } from '@/lib/supabase';
-// import { verifyWebhookSignature } from '@/lib/razorpay';
-// import { updateSubscriptionTier } from '@/lib/subscription-system';
+import crypto from 'crypto';
+import { supabaseAdmin } from '@/lib/supabase';
 
 /**
- * Razorpay webhook is not yet production-ready.
- * Returns 503 until payment integration is fully tested.
+ * Verify Razorpay webhook signature
  */
-export async function POST(req: NextRequest) {
-  return NextResponse.json(
-    { error: 'Payments coming soon. Stay tuned!' },
-    { status: 503 }
-  );
+function verifyWebhookSignature(body: string, signature: string): boolean {
+  const secret = process.env.RAZORPAY_WEBHOOK_SECRET || process.env.RAZORPAY_KEY_SECRET;
+  if (!secret) {
+    throw new Error('Razorpay Webhook secret not configured');
+  }
+
+  const hash = crypto.createHmac('sha256', secret).update(body).digest('hex');
+  return hash === signature;
 }
 
-/*
-// ── Original webhook handler (re-enable when Razorpay is ready) ──────────────
 export async function POST(req: NextRequest) {
   try {
     const body = await req.text();
@@ -39,59 +38,101 @@ export async function POST(req: NextRequest) {
 
     const event = JSON.parse(body);
     const eventType = event.event;
-    const subscription = event.payload.subscription.entity;
 
-    console.log(`[Razorpay Webhook] Event: ${eventType}, Subscription: ${subscription.id}`);
+    console.log(`[Razorpay Webhook] Event: ${eventType}`);
 
-    if (eventType === 'subscription.activated') {
-      const { data: userData, error: userError } = await supabaseAdmin!
-        .from('subscriptions')
-        .select('user_id')
-        .eq('razorpay_subscription_id', subscription.id)
+    if (eventType === 'order.paid' || eventType === 'payment.captured') {
+      const paymentEntity = eventType === 'order.paid' 
+        ? event.payload.order.entity 
+        : event.payload.payment.entity;
+      
+      const orderId = eventType === 'order.paid' ? paymentEntity.id : paymentEntity.order_id;
+      const paymentId = eventType === 'payment.captured' ? paymentEntity.id : undefined;
+
+      // 1. Update the payment record
+      const { data: paymentData, error: paymentError } = await supabaseAdmin!
+        .from('payments')
+        .update({
+          status: 'success',
+          razorpay_payment_id: paymentId,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('razorpay_order_id', orderId)
+        .select()
         .single();
 
-      if (!userError && userData) {
-        const { error: updateError } = await supabaseAdmin!
-          .from('subscriptions')
-          .update({
-            status: 'active',
-            expires_at: new Date(subscription.current_end * 1000).toISOString(),
-            updated_at: new Date().toISOString(),
-          })
-          .eq('razorpay_subscription_id', subscription.id);
-
-        if (updateError) {
-          console.error('[Razorpay Webhook] Update error:', updateError);
-          return NextResponse.json({ success: false }, { status: 500 });
-        }
-
-        await updateSubscriptionTier(userData.user_id, 'premium');
-      }
-    } else if (eventType === 'subscription.halted' || eventType === 'subscription.cancelled') {
-      const { error } = await supabaseAdmin!
-        .from('subscriptions')
-        .update({
-          status: eventType === 'subscription.cancelled' ? 'cancelled' : 'active',
-          updated_at: new Date().toISOString(),
-        })
-        .eq('razorpay_subscription_id', subscription.id);
-
-      if (error) {
-        console.error('[Razorpay Webhook] Update error:', error);
+      if (paymentError || !paymentData) {
+        console.error('[Razorpay Webhook] Payment update error:', paymentError);
         return NextResponse.json({ success: false }, { status: 500 });
       }
-    } else if (eventType === 'subscription.completed') {
-      const { error } = await supabaseAdmin!
-        .from('subscriptions')
+
+      // 2. Update user profile to 'pro' tier
+      const { error: userError } = await supabaseAdmin!
+        .from('user_profiles')
         .update({
-          status: 'expired',
+          subscription_tier: 'pro', // Upgrading to Pro
           updated_at: new Date().toISOString(),
         })
-        .eq('razorpay_subscription_id', subscription.id);
+        .eq('user_id', paymentData.user_id);
 
-      if (error) {
-        console.error('[Razorpay Webhook] Update error:', error);
+      if (userError) {
+        console.error('[Razorpay Webhook] User update error:', userError);
+        return NextResponse.json({ success: false }, { status: 500 });
       }
+
+      console.log(`[Razorpay Webhook] Successfully upgraded user ${paymentData.user_id} to Pro`);
+    } else if (eventType === 'payment.failed') {
+      const paymentEntity = event.payload.payment.entity;
+      const orderId = paymentEntity.order_id;
+      
+      const { error: paymentError } = await supabaseAdmin!
+        .from('payments')
+        .update({
+          status: 'failed',
+          updated_at: new Date().toISOString(),
+        })
+        .eq('razorpay_order_id', orderId);
+
+      if (paymentError) {
+        console.error('[Razorpay Webhook] Payment failed update error:', paymentError);
+      } else {
+        console.log(`[Razorpay Webhook] Marked payment as failed for order ${orderId}`);
+      }
+    } else if (eventType === 'refund.processed') {
+      const refundEntity = event.payload.refund.entity;
+      const paymentId = refundEntity.payment_id;
+
+      // 1. Mark payment as refunded
+      const { data: paymentData, error: paymentError } = await supabaseAdmin!
+        .from('payments')
+        .update({
+          status: 'refunded',
+          updated_at: new Date().toISOString(),
+        })
+        .eq('razorpay_payment_id', paymentId)
+        .select('user_id')
+        .single();
+
+      if (paymentError || !paymentData) {
+        console.error('[Razorpay Webhook] Refund payment update error:', paymentError);
+        return NextResponse.json({ success: false }, { status: 500 });
+      }
+
+      // 2. Downgrade user back to free tier
+      const { error: userError } = await supabaseAdmin!
+        .from('user_profiles')
+        .update({
+          subscription_tier: 'free',
+          updated_at: new Date().toISOString(),
+        })
+        .eq('user_id', paymentData.user_id);
+        
+      if (userError) {
+        console.error('[Razorpay Webhook] Refund user downgrade error:', userError);
+        return NextResponse.json({ success: false }, { status: 500 });
+      }
+      
+      console.log(`[Razorpay Webhook] Refund processed and user ${paymentData.user_id} downgraded to free`);
     }
 
     return NextResponse.json({ success: true });
@@ -103,5 +144,3 @@ export async function POST(req: NextRequest) {
     );
   }
 }
-*/
-
