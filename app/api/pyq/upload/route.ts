@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
     const rejectedFiles: Array<{ fileName: string; reason: string }> = [];
 
     for (const file of files) {
-      const validation = validateFile(file);
+      const validation = await validateFile(file);
       if (!validation.valid) {
         rejectedFiles.push({
           fileName: file.name,

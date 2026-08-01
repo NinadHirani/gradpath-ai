@@ -4,38 +4,14 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Mail, Lock, Sparkles, GraduationCap, BookOpen, Briefcase, CheckCircle, UserPlus } from "lucide-react";
+import { Mail, Lock, Sparkles, UserPlus, CheckCircle } from "lucide-react";
 import AuthCard from "@/app/components/auth/AuthCard";
 import AuthInput from "@/app/components/auth/AuthInput";
 import { AuthPrimaryButton, AuthGoogleButton, AuthDivider } from "@/app/components/auth/AuthButton";
 
-type UserRole = "student" | "teacher" | "recruiter";
-
-const ROLE_OPTIONS: { value: UserRole; label: string; description: string; icon: React.ReactNode }[] = [
-  {
-    value: "student",
-    label: "Student",
-    description: "Access AI-powered study tools, SRS, and PYQ analysis",
-    icon: <GraduationCap className="w-5 h-5" />,
-  },
-  {
-    value: "teacher",
-    label: "Teacher",
-    description: "Manage classes, upload curricula, and track student progress",
-    icon: <BookOpen className="w-5 h-5" />,
-  },
-  {
-    value: "recruiter",
-    label: "Recruiter",
-    description: "Post jobs and discover top-performing candidates",
-    icon: <Briefcase className="w-5 h-5" />,
-  },
-];
-
 export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<UserRole>("student");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -51,7 +27,7 @@ export default function SignupPage() {
       const response = await fetch("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, role }),
+        body: JSON.stringify({ email, password, role: "student" }),
       });
 
       const data = await response.json();
@@ -76,13 +52,7 @@ export default function SignupPage() {
       }
 
       // Email confirmation is off — user is signed in directly
-      const redirectMap: Record<UserRole, string> = {
-        student: "/dashboard",
-        teacher: "/teacher/dashboard",
-        recruiter: "/recruiter",
-      };
-
-      router.push(redirectMap[role]);
+      router.push("/");
       router.refresh();
     } catch (err: any) {
       setError(err.message || "Failed to create account");
@@ -141,26 +111,6 @@ export default function SignupPage() {
       subtitle="Start your academic journey"
     >
       <form onSubmit={handleSignup}>
-        {/* Role Selector */}
-        <div className="auth-field-group">
-          <label>I am a...</label>
-          <div className="auth-role-selector">
-            {ROLE_OPTIONS.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => setRole(option.value)}
-                className={`auth-role-option${role === option.value ? " active" : ""}`}
-              >
-                {option.icon}
-                <span>{option.label}</span>
-              </button>
-            ))}
-          </div>
-          <p className="auth-role-description">
-            {ROLE_OPTIONS.find((o) => o.value === role)?.description}
-          </p>
-        </div>
 
         <AuthInput
           id="signup-email"
@@ -188,7 +138,7 @@ export default function SignupPage() {
         {error && <div className="auth-error-message">{error}</div>}
 
         <AuthPrimaryButton isLoading={isLoading}>
-          Join as {ROLE_OPTIONS.find((o) => o.value === role)?.label}{" "}
+          Create Account{" "}
           <Sparkles style={{ width: 18, height: 18 }} />
         </AuthPrimaryButton>
       </form>

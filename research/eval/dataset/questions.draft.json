@@ -1,0 +1,572 @@
+{
+  "documents": [
+    {
+      "id": "doc-syllabus",
+      "name": "syllabus.txt",
+      "file": "syllabus.txt"
+    },
+    {
+      "id": "doc-syllabus2-psychology",
+      "name": "syllabus2.txt",
+      "file": "syllabus2.txt"
+    },
+    {
+      "id": "doc-os-lab-manual",
+      "name": "OPERATING SYSTEMS LAB MANUAL(R22A0587).txt",
+      "file": "OPERATING SYSTEMS LAB MANUAL(R22A0587).txt"
+    },
+    {
+      "id": "doc-spring-notes",
+      "name": "notes.txt",
+      "file": "notes.txt"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q001",
+      "documentId": "doc-syllabus",
+      "question": "What is the subject code for the Data Structures course?",
+      "expectedChunkIndices": [
+        0
+      ],
+      "status": "unverified",
+      "answerSnippet": "2130702",
+      "type": "factual",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q002",
+      "documentId": "doc-syllabus",
+      "question": "Why is understanding data structures considered essential for programming?",
+      "expectedChunkIndices": [
+        0
+      ],
+      "status": "unverified",
+      "answerSnippet": "Understanding of data structures is essential and this facilitates the understanding of the language.",
+      "type": "semantic",
+      "difficulty": "medium",
+      "notes": ""
+    },
+    {
+      "id": "q003",
+      "documentId": "doc-syllabus",
+      "question": "What prior knowledge is required for a student to enroll in the Data Structures course?",
+      "expectedChunkIndices": [
+        0
+      ],
+      "status": "unverified",
+      "answerSnippet": "Computer Programming & utilization",
+      "type": "paraphrased",
+      "difficulty": "medium",
+      "notes": ""
+    },
+    {
+      "id": "q004",
+      "documentId": "doc-syllabus",
+      "question": "In which semester is the Data Structures course typically taken?",
+      "expectedChunkIndices": [
+        0
+      ],
+      "status": "unverified",
+      "answerSnippet": "B.E. 3rd Semester",
+      "type": "factual",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q005",
+      "documentId": "doc-syllabus",
+      "question": "What type of course is Data Structures classified as?",
+      "expectedChunkIndices": [
+        0
+      ],
+      "status": "unverified",
+      "answerSnippet": "Compulsory",
+      "type": "factual",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q006",
+      "documentId": "doc-syllabus",
+      "question": "What is the total number of marks for the examination?",
+      "expectedChunkIndices": [
+        1
+      ],
+      "status": "unverified",
+      "answerSnippet": "150",
+      "type": "factual",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q007",
+      "documentId": "doc-syllabus",
+      "question": "How are the examination marks distributed between theory and practical components?",
+      "expectedChunkIndices": [
+        1
+      ],
+      "status": "unverified",
+      "answerSnippet": "Theory Marks: 70, Practical Marks: 20",
+      "type": "semantic",
+      "difficulty": "medium",
+      "notes": ""
+    },
+    {
+      "id": "q008",
+      "documentId": "doc-syllabus",
+      "question": "What proportion of the total marks is allocated to the practical assessment?",
+      "expectedChunkIndices": [
+        1
+      ],
+      "status": "unverified",
+      "answerSnippet": "20 out of 150",
+      "type": "paraphrased",
+      "difficulty": "medium",
+      "notes": ""
+    },
+    {
+      "id": "q009",
+      "documentId": "doc-syllabus",
+      "question": "How many columns are there in the teaching scheme table?",
+      "expectedChunkIndices": [
+        1
+      ],
+      "status": "unverified",
+      "answerSnippet": "5",
+      "type": "structural",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q010",
+      "documentId": "doc-syllabus",
+      "question": "What is the credit value for the lecture component of the course?",
+      "expectedChunkIndices": [
+        1
+      ],
+      "status": "unverified",
+      "answerSnippet": "4",
+      "type": "factual",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q011",
+      "documentId": "doc-syllabus",
+      "question": "What types of linked lists are mentioned?",
+      "expectedChunkIndices": [
+        3
+      ],
+      "status": "unverified",
+      "answerSnippet": "Singly Linked List, Doubly Linked list",
+      "type": "factual",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q012",
+      "documentId": "doc-syllabus",
+      "question": "How are stacks implemented in the context of this module?",
+      "expectedChunkIndices": [
+        3
+      ],
+      "status": "unverified",
+      "answerSnippet": "Linked implementation of Stack",
+      "type": "semantic",
+      "difficulty": "medium",
+      "notes": ""
+    },
+    {
+      "id": "q013",
+      "documentId": "doc-syllabus",
+      "question": "What is the weightage of the module that covers circular linked lists?",
+      "expectedChunkIndices": [
+        3
+      ],
+      "status": "unverified",
+      "answerSnippet": "10",
+      "type": "paraphrased",
+      "difficulty": "medium",
+      "notes": ""
+    },
+    {
+      "id": "q014",
+      "documentId": "doc-syllabus",
+      "question": "How many teaching hours are allocated for this module?",
+      "expectedChunkIndices": [
+        3
+      ],
+      "status": "unverified",
+      "answerSnippet": "04",
+      "type": "factual",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q015",
+      "documentId": "doc-syllabus",
+      "question": "What data structures are covered in the module with 30 weightage?",
+      "expectedChunkIndices": [
+        3
+      ],
+      "status": "unverified",
+      "answerSnippet": "Circular linked list ,Linked implementation of Stack, Linked implementation of Queue, Applications of linked list",
+      "type": "semantic",
+      "difficulty": "medium",
+      "notes": ""
+    },
+    {
+      "id": "q016",
+      "documentId": "doc-syllabus",
+      "question": "What DMA functions are mentioned in the text?",
+      "expectedChunkIndices": [
+        7
+      ],
+      "status": "unverified",
+      "answerSnippet": "malloc(), calloc(), free()",
+      "type": "factual",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q017",
+      "documentId": "doc-syllabus",
+      "question": "Which data structure is used to convert infix notation to postfix notation?",
+      "expectedChunkIndices": [
+        7
+      ],
+      "status": "unverified",
+      "answerSnippet": "stack",
+      "type": "semantic",
+      "difficulty": "medium",
+      "notes": ""
+    },
+    {
+      "id": "q018",
+      "documentId": "doc-syllabus",
+      "question": "What operations can be performed on a stack using an array implementation?",
+      "expectedChunkIndices": [
+        7
+      ],
+      "status": "unverified",
+      "answerSnippet": "PUSH, POP, PEEP, CHANGE, DISPLAY",
+      "type": "factual",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q019",
+      "documentId": "doc-syllabus",
+      "question": "How is a queue typically implemented to support operations like insertion and deletion?",
+      "expectedChunkIndices": [
+        7
+      ],
+      "status": "unverified",
+      "answerSnippet": "using arrays",
+      "type": "paraphrased",
+      "difficulty": "medium",
+      "notes": ""
+    },
+    {
+      "id": "q020",
+      "documentId": "doc-syllabus",
+      "question": "What is the total number of programming tasks mentioned in the text?",
+      "expectedChunkIndices": [
+        7
+      ],
+      "status": "unverified",
+      "answerSnippet": "5",
+      "type": "structural",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q021",
+      "documentId": "doc-syllabus",
+      "question": "What operations are to be implemented on the circular linked list?",
+      "expectedChunkIndices": [
+        9
+      ],
+      "status": "unverified",
+      "answerSnippet": "Insert a node at the end of the linked list, Insert a node before specified position, Delete a first node of the linked list, Delete a node after specified position",
+      "type": "factual",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q022",
+      "documentId": "doc-syllabus",
+      "question": "What type of tree is to be created in the program?",
+      "expectedChunkIndices": [
+        9
+      ],
+      "status": "unverified",
+      "answerSnippet": "Binary search tree",
+      "type": "factual",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q023",
+      "documentId": "doc-syllabus",
+      "question": "What is the purpose of the index page in the simple dictionary simulation?",
+      "expectedChunkIndices": [
+        9
+      ],
+      "status": "unverified",
+      "answerSnippet": "Retrieve the word using index value",
+      "type": "semantic",
+      "difficulty": "medium",
+      "notes": ""
+    },
+    {
+      "id": "q024",
+      "documentId": "doc-syllabus",
+      "question": "How many open-ended problems are provided for the student to work on?",
+      "expectedChunkIndices": [
+        9
+      ],
+      "status": "unverified",
+      "answerSnippet": "2",
+      "type": "structural",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q025",
+      "documentId": "doc-syllabus",
+      "question": "What is the task of the simple search engine designed in the open-ended problem?",
+      "expectedChunkIndices": [
+        9
+      ],
+      "status": "unverified",
+      "answerSnippet": "Display the possible websites upon entering a search query",
+      "type": "paraphrased",
+      "difficulty": "medium",
+      "notes": ""
+    },
+    {
+      "id": "q026",
+      "documentId": "doc-syllabus2-psychology",
+      "question": "How many periods are allocated to Unit V: Therapeutic Approaches?",
+      "expectedChunkIndices": [
+        14
+      ],
+      "status": "unverified",
+      "answerSnippet": "25 Periods",
+      "type": "factual",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q027",
+      "documentId": "doc-syllabus2-psychology",
+      "question": "What are the main components of the therapeutic relationship discussed in Unit V?",
+      "expectedChunkIndices": [
+        14
+      ],
+      "status": "unverified",
+      "answerSnippet": "Nature and process of Psychotherapy - Therapeutic relationship; Types of therapies",
+      "type": "semantic",
+      "difficulty": "medium",
+      "notes": ""
+    },
+    {
+      "id": "q028",
+      "documentId": "doc-syllabus2-psychology",
+      "question": "What is the primary focus of Unit VI?",
+      "expectedChunkIndices": [
+        14
+      ],
+      "status": "unverified",
+      "answerSnippet": "Attitude and Social Cognition",
+      "type": "factual",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q029",
+      "documentId": "doc-syllabus2-psychology",
+      "question": "In what unit is the rehabilitation of the mentally ill covered?",
+      "expectedChunkIndices": [
+        14
+      ],
+      "status": "unverified",
+      "answerSnippet": "Unit V: Therapeutic Approaches",
+      "type": "paraphrased",
+      "difficulty": "medium",
+      "notes": ""
+    },
+    {
+      "id": "q030",
+      "documentId": "doc-syllabus2-psychology",
+      "question": "How are the different units in the document organized?",
+      "expectedChunkIndices": [
+        14
+      ],
+      "status": "unverified",
+      "answerSnippet": "Unit V: Therapeutic Approaches, Unit VI: Attitude and Social Cognition",
+      "type": "structural",
+      "difficulty": "medium",
+      "notes": ""
+    },
+    {
+      "id": "q031",
+      "documentId": "doc-os-lab-manual",
+      "question": "What is the name of the department mentioned in the chunk?",
+      "expectedChunkIndices": [
+        30
+      ],
+      "status": "unverified",
+      "answerSnippet": "Department of CSE",
+      "type": "factual",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q032",
+      "documentId": "doc-os-lab-manual",
+      "question": "What academic year is mentioned in the context of the operating systems lab?",
+      "expectedChunkIndices": [
+        30
+      ],
+      "status": "unverified",
+      "answerSnippet": "2024-2025",
+      "type": "factual",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q033",
+      "documentId": "doc-os-lab-manual",
+      "question": "In what week is the operating systems lab mentioned to take place?",
+      "expectedChunkIndices": [
+        30
+      ],
+      "status": "unverified",
+      "answerSnippet": "WEEK 3",
+      "type": "factual",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q034",
+      "documentId": "doc-os-lab-manual",
+      "question": "What is the academic year mentioned in the OPERATING SYSTEMS LAB manual?",
+      "expectedChunkIndices": [
+        71
+      ],
+      "status": "unverified",
+      "answerSnippet": "2024-2025",
+      "type": "factual",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q035",
+      "documentId": "doc-os-lab-manual",
+      "question": "What information about a file or directory is the C program supposed to report according to the lab manual?",
+      "expectedChunkIndices": [
+        71
+      ],
+      "status": "unverified",
+      "answerSnippet": "File Type, Number Of Links, Time of last Access, Read, write and execute permissions",
+      "type": "semantic",
+      "difficulty": "medium",
+      "notes": ""
+    },
+    {
+      "id": "q036",
+      "documentId": "doc-os-lab-manual",
+      "question": "In which week of the lab schedule is the task to write a C program to report file information assigned?",
+      "expectedChunkIndices": [
+        71
+      ],
+      "status": "unverified",
+      "answerSnippet": "WEEK 9",
+      "type": "paraphrased",
+      "difficulty": "medium",
+      "notes": ""
+    },
+    {
+      "id": "q037",
+      "documentId": "doc-os-lab-manual",
+      "question": "On which page of the OPERATING SYSTEMS LAB manual can the details for the lab task in week 9 be found?",
+      "expectedChunkIndices": [
+        71
+      ],
+      "status": "unverified",
+      "answerSnippet": "Page 41",
+      "type": "structural",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q038",
+      "documentId": "doc-spring-notes",
+      "question": "What is the default value of the lazy-init attribute?",
+      "expectedChunkIndices": [
+        34
+      ],
+      "status": "unverified",
+      "answerSnippet": "lazy-init attribute default value is false",
+      "type": "factual",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q039",
+      "documentId": "doc-spring-notes",
+      "question": "How can bean objects be injected into other beans?",
+      "expectedChunkIndices": [
+        34
+      ],
+      "status": "unverified",
+      "answerSnippet": "One bean object can be injected to another bean in 2 ways",
+      "type": "semantic",
+      "difficulty": "medium",
+      "notes": ""
+    },
+    {
+      "id": "q040",
+      "documentId": "doc-spring-notes",
+      "question": "What happens to the reusability of a bean when it is defined inside another bean?",
+      "expectedChunkIndices": [
+        34
+      ],
+      "status": "unverified",
+      "answerSnippet": "No Re-Usability",
+      "type": "paraphrased",
+      "difficulty": "medium",
+      "notes": ""
+    },
+    {
+      "id": "q041",
+      "documentId": "doc-spring-notes",
+      "question": "How many ways are presented for injecting inner beans?",
+      "expectedChunkIndices": [
+        34
+      ],
+      "status": "unverified",
+      "answerSnippet": "One bean object can be injected to another bean in 2 ways",
+      "type": "structural",
+      "difficulty": "easy",
+      "notes": ""
+    },
+    {
+      "id": "q042",
+      "documentId": "doc-spring-notes",
+      "question": "What is the purpose of the scope attribute in a bean definition?",
+      "expectedChunkIndices": [
+        34
+      ],
+      "status": "unverified",
+      "answerSnippet": "scope attribute default value is singleton",
+      "type": "semantic",
+      "difficulty": "medium",
+      "notes": ""
+    }
+  ]
+}

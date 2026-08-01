@@ -1198,7 +1198,9 @@ export async function saveActiveRoadmap(
   };
 
   try {
-    const { error } = await supabase.from("active_roadmaps").upsert(payload);
+    const { error } = await supabase.from("active_roadmaps").upsert(payload, {
+      onConflict: "user_id,subject",
+    });
     if (error) {
       throw error;
     }
@@ -1210,16 +1212,22 @@ export async function saveActiveRoadmap(
   } catch {
     // Fallback persistence for local development when table is unavailable.
     const profile = getUserProfile(userId);
+    const savedRoadmaps = profile.preferences?.savedRoadmaps || {};
+    const roadmapEntry = {
+      subject,
+      currentUnit: 1,
+      totalUnits: roadmap.units.length,
+      roadmapData: roadmap,
+      updatedAt: new Date().toISOString(),
+    };
     updateUserProfile(userId, {
       ...profile,
       preferences: {
         ...(profile.preferences || {}),
-        activeRoadmap: {
-          subject,
-          currentUnit: 1,
-          totalUnits: roadmap.units.length,
-          roadmapData: roadmap,
-          updatedAt: new Date().toISOString(),
+        activeRoadmap: roadmapEntry,
+        savedRoadmaps: {
+          ...savedRoadmaps,
+          [subject]: roadmapEntry,
         },
       },
     });
@@ -1231,17 +1239,25 @@ export async function saveActiveRoadmap(
   }
 }
 
-export async function getActiveRoadmap(userId: string): Promise<ActiveRoadmapRecord | null> {
+export async function getActiveRoadmap(
+  userId: string,
+  subject?: string
+): Promise<ActiveRoadmapRecord | null> {
   if (!userId) return null;
 
   try {
-    const { data, error } = await supabase
+    let query = supabase
       .from("active_roadmaps")
       .select("subject,current_unit,roadmap_data,updated_at")
-      .eq("user_id", userId)
-      .order("updated_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+      .eq("user_id", userId);
+
+    if (subject) {
+      query = query.eq("subject", subject);
+    } else {
+      query = query.order("updated_at", { ascending: false });
+    }
+
+    const { data, error } = await query.limit(1).maybeSingle();
 
     if (!error && data) {
       const unitCount = Array.isArray((data as any).roadmap_data?.units)
@@ -1260,6 +1276,15 @@ export async function getActiveRoadmap(userId: string): Promise<ActiveRoadmapRec
 
   try {
     const profile = getUserProfile(userId);
+    if (subject && profile.preferences?.savedRoadmaps?.[subject]) {
+      const entry = profile.preferences.savedRoadmaps[subject];
+      return {
+        subject: entry.subject,
+        currentUnit: entry.currentUnit || 1,
+        totalUnits: entry.totalUnits || 0,
+        updatedAt: entry.updatedAt || new Date(0).toISOString(),
+      };
+    }
     const fallback = profile.preferences?.activeRoadmap as
       | {
           subject?: string;
@@ -1269,6 +1294,7 @@ export async function getActiveRoadmap(userId: string): Promise<ActiveRoadmapRec
         }
       | undefined;
     if (!fallback?.subject) return null;
+    if (subject && fallback.subject !== subject) return null;
     return {
       subject: fallback.subject,
       currentUnit: fallback.currentUnit || 1,
@@ -1280,17 +1306,25 @@ export async function getActiveRoadmap(userId: string): Promise<ActiveRoadmapRec
   }
 }
 
-export async function getFullActiveRoadmap(userId: string): Promise<StudyRoadmap | null> {
+export async function getFullActiveRoadmap(
+  userId: string,
+  subject?: string
+): Promise<StudyRoadmap | null> {
   if (!userId) return null;
 
   try {
-    const { data, error } = await supabase
+    let query = supabase
       .from("active_roadmaps")
       .select("roadmap_data")
-      .eq("user_id", userId)
-      .order("updated_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+      .eq("user_id", userId);
+
+    if (subject) {
+      query = query.eq("subject", subject);
+    } else {
+      query = query.order("updated_at", { ascending: false });
+    }
+
+    const { data, error } = await query.limit(1).maybeSingle();
 
     if (!error && data && (data as any).roadmap_data) {
       return (data as any).roadmap_data as StudyRoadmap;
@@ -1301,12 +1335,83 @@ export async function getFullActiveRoadmap(userId: string): Promise<StudyRoadmap
 
   try {
     const profile = getUserProfile(userId);
+    if (subject && profile.preferences?.savedRoadmaps?.[subject]?.roadmapData) {
+      return profile.preferences.savedRoadmaps[subject].roadmapData as StudyRoadmap;
+    }
     const fallback = profile.preferences?.activeRoadmap as any;
     if (!fallback?.roadmapData) return null;
+    if (subject && fallback.subject !== subject) return null;
     return fallback.roadmapData as StudyRoadmap;
   } catch {
     return null;
   }
+}
+
+export async function listUserRoadmaps(userId: string): Promise<ActiveRoadmapRecord[]> {
+  if (!userId) return [];
+  try {
+    const { data, error } = await supabase
+      .from("active_roadmaps")
+      .select("subject,current_unit,roadmap_data,updated_at")
+      .eq("user_id", userId)
+      .order("updated_at", { ascending: false });
+
+    if (!error && Array.isArray(data)) {
+      return data.map((row: any) => ({
+        subject: row.subject,
+        currentUnit: row.current_unit || 1,
+        totalUnits: Array.isArray(row.roadmap_data?.units) ? row.roadmap_data.units.length : 0,
+        updatedAt: row.updated_at,
+      }));
+    }
+  } catch {
+    // Fallback below
+  }
+
+  try {
+    const profile = getUserProfile(userId);
+    const saved = profile.preferences?.savedRoadmaps as Record<string, any> | undefined;
+    if (saved) {
+      return Object.values(saved).map((item: any) => ({
+        subject: item.subject,
+        currentUnit: item.currentUnit || 1,
+        totalUnits: item.totalUnits || (Array.isArray(item.roadmapData?.units) ? item.roadmapData.units.length : 0),
+        updatedAt: item.updatedAt || new Date().toISOString(),
+      }));
+    }
+    const fallback = profile.preferences?.activeRoadmap as any;
+    if (fallback?.subject) {
+      return [{
+        subject: fallback.subject,
+        currentUnit: fallback.currentUnit || 1,
+        totalUnits: fallback.totalUnits || 0,
+        updatedAt: fallback.updatedAt || new Date().toISOString(),
+      }];
+    }
+  } catch {
+    // ignore
+  }
+  return [];
+}
+
+export async function deleteRoadmap(userId: string, subject: string): Promise<boolean> {
+  if (!userId || !subject) return false;
+  try {
+    const { error } = await supabase
+      .from("active_roadmaps")
+      .delete()
+      .eq("user_id", userId)
+      .eq("subject", subject);
+
+    if (error) throw error;
+  } catch {
+    const profile = getUserProfile(userId);
+    if (profile.preferences?.savedRoadmaps) {
+      delete profile.preferences.savedRoadmaps[subject];
+      updateUserProfile(userId, profile);
+    }
+  }
+  return true;
 }
 
 export async function getCachedExpansion(

@@ -19,11 +19,11 @@ export async function llmComplete(
 ): Promise<string> {
   const { temperature = 0.1, maxTokens = 4000, jsonMode = false } = options;
 
-  // 1. Try Groq with key rotation
-  const maxKeyRetries = groqKeyManager.keyCount;
-  let keyAttempt = 0;
+  // 1. Try Groq with key rotation and rate-limit retries
+  const maxRetries = Math.max(groqKeyManager.keyCount * 4, 5);
+  let attempt = 0;
 
-  while (keyAttempt < maxKeyRetries) {
+  while (attempt < maxRetries) {
     const groqKey = groqKeyManager.getCurrentKey();
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), LLM_TIMEOUT);
@@ -55,9 +55,10 @@ export async function llmComplete(
       }
 
       if (res.status === 429 || res.status === 402 || res.status === 403) {
-        console.warn(`[LLM] Groq key ${keyAttempt + 1} rate limited, rotating...`);
+        console.warn(`[LLM] Groq rate limited (status ${res.status}). Pausing 15s before retry... (${attempt + 1}/${maxRetries})`);
+        await new Promise((resolve) => setTimeout(resolve, 15000));
         groqKeyManager.rotateKey();
-        keyAttempt++;
+        attempt++;
         continue;
       }
 
@@ -66,55 +67,91 @@ export async function llmComplete(
     } catch (e: any) {
       clearTimeout(timeout);
       if (e.name === "AbortError") {
-        console.warn(`[LLM] Groq timed out, trying next key...`);
+        console.warn(`[LLM] Groq timed out, rotating key...`);
         groqKeyManager.rotateKey();
-        keyAttempt++;
+        attempt++;
         continue;
       }
-      throw e;
+      if (attempt === maxRetries - 1) {
+        console.warn(`[LLM] Groq failed after ${maxRetries} attempts: ${e.message}`);
+      } else {
+        attempt++;
+        continue;
+      }
+      break;
     }
   }
 
-  // 2. Try OpenAI fallback
+  // 2. Try OpenAI fallback if key is present
   const openaiKey = process.env.OPENAI_API_KEY;
-  if (!openaiKey) {
-    throw new Error("Groq failed and OPENAI_API_KEY is not set");
+  if (openaiKey) {
+    console.log("[LLM] Falling back to OpenAI...");
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), LLM_TIMEOUT);
+
+    try {
+      const res = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${openaiKey}`,
+        },
+        body: JSON.stringify({
+          model: "gpt-4o",
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: prompt },
+          ],
+          temperature,
+          max_tokens: maxTokens,
+          ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
+        }),
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+
+      if (res.ok) {
+        const data = await res.json();
+        return data.choices?.[0]?.message?.content || "";
+      }
+    } catch (e: any) {
+      clearTimeout(timeout);
+      console.warn(`[LLM] OpenAI fallback failed: ${e.message}`);
+    }
   }
 
-  console.log("[LLM] Falling back to OpenAI...");
+  // 3. Ultimate fallback: Local Ollama (llama3.2:latest)
+  console.log("[LLM] Falling back to Local Ollama (llama3.2:latest)...");
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), LLM_TIMEOUT);
 
   try {
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+    const res = await fetch("http://localhost:11434/api/chat", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${openaiKey}`,
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: "gpt-4o",
+        model: "llama3.2:latest",
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: prompt },
         ],
-        temperature,
-        max_tokens: maxTokens,
-        ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
+        stream: false,
+        options: { temperature },
+        ...(jsonMode ? { format: "json" } : {}),
       }),
       signal: controller.signal,
     });
     clearTimeout(timeout);
 
     if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(`OpenAI API error ${res.status}: ${err.error?.message || res.statusText}`);
+      throw new Error(`Ollama HTTP ${res.status}: ${res.statusText}`);
     }
 
     const data = await res.json();
-    return data.choices?.[0]?.message?.content || "";
-  } finally {
+    return data.message?.content || "";
+  } catch (e: any) {
     clearTimeout(timeout);
+    throw new Error(`All LLM providers (Groq, OpenAI, Ollama) failed. Last error: ${e.message}`);
   }
 }
 

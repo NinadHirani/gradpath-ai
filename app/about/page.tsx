@@ -194,9 +194,6 @@ export default function AboutPage() {
           <Link href="/" className="btn-premium about-cta-primary">
             Get Started Free →
           </Link>
-          <Link href="/dashboard" className="about-cta-secondary">
-            View Dashboard Demo
-          </Link>
         </div>
       </section>
     </main>

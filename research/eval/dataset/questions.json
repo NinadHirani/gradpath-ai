@@ -1,0 +1,1095 @@
+{
+  "documents": [
+    {
+      "id": "doc-syllabus",
+      "name": "syllabus.txt",
+      "file": "syllabus.txt"
+    },
+    {
+      "id": "doc-syllabus2-psychology",
+      "name": "syllabus2.txt",
+      "file": "syllabus2.txt"
+    },
+    {
+      "id": "doc-os-lab-manual",
+      "name": "OPERATING SYSTEMS LAB MANUAL(R22A0587).txt",
+      "file": "OPERATING SYSTEMS LAB MANUAL(R22A0587).txt"
+    },
+    {
+      "id": "doc-spring-notes",
+      "name": "notes.txt",
+      "file": "notes.txt"
+    }
+  ],
+
+  "questions": [
+    {
+      "id": "q001",
+      "documentId": "doc-syllabus",
+      "question": "What is the university name for the Data Structures syllabus?",
+      "expectedChunkIndices": [
+        0
+      ],
+      "status": "verified",
+      "answerSnippet": "GUJARAT TECHNOLOGICAL UNIVERSITY",
+      "notes": ""
+    },
+    {
+      "id": "q002",
+      "documentId": "doc-syllabus",
+      "question": "What are the target engineering branches for this Data Structures course?",
+      "expectedChunkIndices": [
+        0
+      ],
+      "status": "verified",
+      "answerSnippet": "COMPUTER ENGINEERING (07) / INFORMATION TECHNOLOGY (16) / INFORMATION & COMMUNICATION TECHNOLOGY (32)",
+      "notes": ""
+    },
+    {
+      "id": "q003",
+      "documentId": "doc-syllabus",
+      "question": "What is the official subject code for Data Structures?",
+      "expectedChunkIndices": [
+        0
+      ],
+      "status": "verified",
+      "answerSnippet": "2130702",
+      "notes": ""
+    },
+    {
+      "id": "q004",
+      "documentId": "doc-syllabus",
+      "question": "In which semester of B.E. is the Data Structures course taught?",
+      "expectedChunkIndices": [
+        0
+      ],
+      "status": "verified",
+      "answerSnippet": "B.E. 3rd Semester",
+      "notes": ""
+    },
+    {
+      "id": "q005",
+      "documentId": "doc-syllabus",
+      "question": "Is the Data Structures course elective or compulsory?",
+      "expectedChunkIndices": [
+        0
+      ],
+      "status": "verified",
+      "answerSnippet": "Type of course: Compulsory",
+      "notes": ""
+    },
+    {
+      "id": "q006",
+      "documentId": "doc-syllabus",
+      "question": "What is the prerequisite course required before taking Data Structures?",
+      "expectedChunkIndices": [
+        0
+      ],
+      "status": "verified",
+      "answerSnippet": "Computer Programming & utilization",
+      "notes": ""
+    },
+    {
+      "id": "q007",
+      "documentId": "doc-syllabus",
+      "question": "According to the rationale, why is data structure of primary importance in Information and Communication Technology?",
+      "expectedChunkIndices": [
+        0
+      ],
+      "status": "verified",
+      "answerSnippet": "Organizing or structuring data is important for implementation of efficient algorithms and program development",
+      "notes": ""
+    },
+    {
+      "id": "q008",
+      "documentId": "doc-syllabus",
+      "question": "How many lecture credits (L) are allocated to the Data Structures course?",
+      "expectedChunkIndices": [
+        1
+      ],
+      "status": "verified",
+      "answerSnippet": "L 4",
+      "notes": ""
+    },
+    {
+      "id": "q009",
+      "documentId": "doc-syllabus",
+      "question": "What is the total number of credits (C) for the Data Structures course?",
+      "expectedChunkIndices": [
+        1
+      ],
+      "status": "verified",
+      "answerSnippet": "C 8",
+      "notes": ""
+    },
+    {
+      "id": "q010",
+      "documentId": "doc-syllabus",
+      "question": "How many practical hours (P) are assigned in the teaching scheme?",
+      "expectedChunkIndices": [
+        1
+      ],
+      "status": "verified",
+      "answerSnippet": "P 4",
+      "notes": ""
+    },
+    {
+      "id": "q011",
+      "documentId": "doc-syllabus",
+      "question": "What are the End Semester Examination (ESE) theory marks for this subject?",
+      "expectedChunkIndices": [
+        1
+      ],
+      "status": "verified",
+      "answerSnippet": "Theory Marks ESE 70",
+      "notes": ""
+    },
+    {
+      "id": "q012",
+      "documentId": "doc-syllabus",
+      "question": "What is the total examination marks component for the Data Structures subject?",
+      "expectedChunkIndices": [
+        1
+      ],
+      "status": "verified",
+      "answerSnippet": "Total Marks 150",
+      "notes": ""
+    },
+    {
+      "id": "q013",
+      "documentId": "doc-syllabus",
+      "question": "How many marks are allocated to PA (M) in the theory examination scheme?",
+      "expectedChunkIndices": [
+        1
+      ],
+      "status": "verified",
+      "answerSnippet": "PA (M) 20",
+      "notes": ""
+    },
+    {
+      "id": "q014",
+      "documentId": "doc-syllabus",
+      "question": "What are the Practical Marks for the End Semester Examination (PA (E))?",
+      "expectedChunkIndices": [
+        1
+      ],
+      "status": "verified",
+      "answerSnippet": "PA (E) 20",
+      "notes": ""
+    },
+    {
+      "id": "q015",
+      "documentId": "doc-syllabus",
+      "question": "What are the two primary data types covered in Introduction to Data Structure?",
+      "expectedChunkIndices": [
+        2
+      ],
+      "status": "verified",
+      "answerSnippet": "primitive and non-primitive",
+      "notes": ""
+    },
+    {
+      "id": "q016",
+      "documentId": "doc-syllabus",
+      "question": "What two types of analysis are used for algorithm performance measurement in Module 1?",
+      "expectedChunkIndices": [
+        2
+      ],
+      "status": "verified",
+      "answerSnippet": "Time and space analysis of algorithms-Average, best and worst case analysis",
+      "notes": ""
+    },
+    {
+      "id": "q017",
+      "documentId": "doc-syllabus",
+      "question": "What is the teaching hours allocation and percentage weightage for Module 1?",
+      "expectedChunkIndices": [
+        2
+      ],
+      "status": "verified",
+      "answerSnippet": "Teaching Hrs. 04, Module Weightage 10",
+      "notes": ""
+    },
+    {
+      "id": "q018",
+      "documentId": "doc-syllabus",
+      "question": "How many teaching hours are dedicated to Module 2 on Linear Data Structures?",
+      "expectedChunkIndices": [
+        2
+      ],
+      "status": "verified",
+      "answerSnippet": "Teaching Hrs. 13",
+      "notes": ""
+    },
+    {
+      "id": "q019",
+      "documentId": "doc-syllabus",
+      "question": "What expression types and compilation concepts are studied under Stacks in Module 2?",
+      "expectedChunkIndices": [
+        2
+      ],
+      "status": "verified",
+      "answerSnippet": "Polish Expression, Reverse Polish Expression And Their Compilation",
+      "notes": ""
+    },
+    {
+      "id": "q020",
+      "documentId": "doc-syllabus",
+      "question": "Which classic recursive problem is listed as an application of Stacks in Module 2?",
+      "expectedChunkIndices": [
+        2
+      ],
+      "status": "verified",
+      "answerSnippet": "Tower of Hanoi",
+      "notes": ""
+    },
+    {
+      "id": "q021",
+      "documentId": "doc-syllabus",
+      "question": "What variations of queues are covered in the Linear Data Structure module?",
+      "expectedChunkIndices": [
+        2
+      ],
+      "status": "verified",
+      "answerSnippet": "Circular Queue, Priority Queue, Array representation of Priority Queue, Double Ended Queue",
+      "notes": ""
+    },
+    {
+      "id": "q022",
+      "documentId": "doc-syllabus",
+      "question": "What implementations of Stack and Queue are covered under Linked Lists?",
+      "expectedChunkIndices": [
+        3
+      ],
+      "status": "verified",
+      "answerSnippet": "Linked implementation of Stack, Linked implementation of Queue",
+      "notes": ""
+    },
+    {
+      "id": "q023",
+      "documentId": "doc-syllabus",
+      "question": "What is the percentage module weightage given to Non-Linear Data Structure (Module 3)?",
+      "expectedChunkIndices": [
+        3
+      ],
+      "status": "verified",
+      "answerSnippet": "Module Weightage 30",
+      "notes": ""
+    },
+    {
+      "id": "q024",
+      "documentId": "doc-syllabus",
+      "question": "What are the three binary tree traversal methods specified in Module 3?",
+      "expectedChunkIndices": [
+        3
+      ],
+      "status": "verified",
+      "answerSnippet": "Inorder, postorder, preorder",
+      "notes": ""
+    },
+    {
+      "id": "q025",
+      "documentId": "doc-syllabus",
+      "question": "Which balanced tree mechanisms are explicitly mentioned in the Non-Linear Data Structure module?",
+      "expectedChunkIndices": [
+        3
+      ],
+      "status": "verified",
+      "answerSnippet": "AVL trees, 2-3 trees, Height Balanced, Weight Balance",
+      "notes": ""
+    },
+    {
+      "id": "q026",
+      "documentId": "doc-syllabus",
+      "question": "How are graphs represented according to Module 3 of the syllabus?",
+      "expectedChunkIndices": [
+        3
+      ],
+      "status": "verified",
+      "answerSnippet": "Graph-Matrix Representation Of Graphs",
+      "notes": ""
+    },
+    {
+      "id": "q027",
+      "documentId": "doc-syllabus",
+      "question": "What elementary graph traversal operations are taught in Module 3?",
+      "expectedChunkIndices": [
+        3
+      ],
+      "status": "verified",
+      "answerSnippet": "Breadth First Search, Depth First Search",
+      "notes": ""
+    },
+    {
+      "id": "q028",
+      "documentId": "doc-syllabus",
+      "question": "Which spanning tree concepts and path algorithms are included in Module 3?",
+      "expectedChunkIndices": [
+        3
+      ],
+      "status": "verified",
+      "answerSnippet": "Spanning Trees, Shortest path, Minimal spanning tree",
+      "notes": ""
+    },
+    {
+      "id": "q029",
+      "documentId": "doc-syllabus",
+      "question": "What is the module weightage and teaching hours for Hashing and File Structures?",
+      "expectedChunkIndices": [
+        4
+      ],
+      "status": "verified",
+      "answerSnippet": "Teaching Hrs. 06, Module Weightage 15",
+      "notes": ""
+    },
+    {
+      "id": "q030",
+      "documentId": "doc-syllabus",
+      "question": "What key table and functions are introduced under the Hashing topic in Module 4?",
+      "expectedChunkIndices": [
+        4
+      ],
+      "status": "verified",
+      "answerSnippet": "The symbol table, Hashing Functions, Collision Resolution Techniques",
+      "notes": ""
+    },
+    {
+      "id": "q031",
+      "documentId": "doc-syllabus",
+      "question": "What are the basic concepts of organization structure studied in File Structure?",
+      "expectedChunkIndices": [
+        4
+      ],
+      "status": "verified",
+      "answerSnippet": "Concepts of fields, records and files",
+      "notes": ""
+    },
+    {
+      "id": "q032",
+      "documentId": "doc-syllabus",
+      "question": "What file organizations are covered under Module 4?",
+      "expectedChunkIndices": [
+        4
+      ],
+      "status": "verified",
+      "answerSnippet": "Sequential, Indexed and Relative/Random File Organization",
+      "notes": ""
+    },
+    {
+      "id": "q033",
+      "documentId": "doc-syllabus",
+      "question": "How is indexing structured for files according to Module 4?",
+      "expectedChunkIndices": [
+        4
+      ],
+      "status": "verified",
+      "answerSnippet": "Indexing structure for index files, hashing for direct files",
+      "notes": ""
+    },
+    {
+      "id": "q034",
+      "documentId": "doc-syllabus",
+      "question": "What organization method is mentioned for handling multiple keys in file structures?",
+      "expectedChunkIndices": [
+        4
+      ],
+      "status": "verified",
+      "answerSnippet": "Multi-Key file organization and access methods",
+      "notes": ""
+    },
+    {
+      "id": "q035",
+      "documentId": "doc-syllabus",
+      "question": "What technique is used to resolve conflicts when hashing keys in symbol tables?",
+      "expectedChunkIndices": [
+        4
+      ],
+      "status": "verified",
+      "answerSnippet": "Collision Resolution Techniques",
+      "notes": ""
+    },
+    {
+      "id": "q036",
+      "documentId": "doc-syllabus",
+      "question": "What is the teaching hours allocation and module weightage for Sorting & Searching (Module 5)?",
+      "expectedChunkIndices": [
+        5
+      ],
+      "status": "verified",
+      "answerSnippet": "Teaching Hrs. 06, Module Weightage 15",
+      "notes": ""
+    },
+    {
+      "id": "q037",
+      "documentId": "doc-syllabus",
+      "question": "Which four sorting algorithms are explicitly listed in Module 5?",
+      "expectedChunkIndices": [
+        5
+      ],
+      "status": "verified",
+      "answerSnippet": "Bubble Sort, Selection Sort, Quick Sort, Merge Sort",
+      "notes": ""
+    },
+    {
+      "id": "q038",
+      "documentId": "doc-syllabus",
+      "question": "Which two searching techniques are covered in Module 5 of the syllabus?",
+      "expectedChunkIndices": [
+        5
+      ],
+      "status": "verified",
+      "answerSnippet": "Sequential Search and Binary Search",
+      "notes": ""
+    },
+    {
+      "id": "q039",
+      "documentId": "doc-syllabus",
+      "question": "Who are the authors of the reference book 'An Introduction to Data Structures with Applications'?",
+      "expectedChunkIndices": [
+        5
+      ],
+      "status": "verified",
+      "answerSnippet": "Jean-Paul Tremblay & Paul G. Sorenson",
+      "notes": ""
+    },
+    {
+      "id": "q040",
+      "documentId": "doc-syllabus",
+      "question": "Which reference book is authored by Sartaj Sahani?",
+      "expectedChunkIndices": [
+        5
+      ],
+      "status": "verified",
+      "answerSnippet": "Fundamentals of Data Structures in C++",
+      "notes": ""
+    },
+    {
+      "id": "q041",
+      "documentId": "doc-syllabus",
+      "question": "What is the first student course outcome regarding data structure classification?",
+      "expectedChunkIndices": [
+        5
+      ],
+      "status": "verified",
+      "answerSnippet": "Differentiate primitive and non primitive structures",
+      "notes": ""
+    },
+    {
+      "id": "q042",
+      "documentId": "doc-syllabus",
+      "question": "According to Course Outcome 2, what should students be able to design and apply?",
+      "expectedChunkIndices": [
+        5
+      ],
+      "status": "verified",
+      "answerSnippet": "Design and apply appropriate data structures for solving computing problems",
+      "notes": ""
+    },
+    {
+      "id": "q043",
+      "documentId": "doc-syllabus",
+      "question": "What is the minimum number of practicals that must be performed by students using a programming language?",
+      "expectedChunkIndices": [
+        6
+      ],
+      "status": "verified",
+      "answerSnippet": "At least 10 practical should be performed by students using programming language",
+      "notes": ""
+    },
+    {
+      "id": "q044",
+      "documentId": "doc-syllabus",
+      "question": "What pointer concepts are covered in Practical 1?",
+      "expectedChunkIndices": [
+        6
+      ],
+      "status": "verified",
+      "answerSnippet": "Introduction to pointers. Call by Value and Call by reference",
+      "notes": ""
+    },
+    {
+      "id": "q045",
+      "documentId": "doc-syllabus",
+      "question": "Which Dynamic Memory Allocation (DMA) functions are introduced in Practical 2?",
+      "expectedChunkIndices": [
+        6
+      ],
+      "status": "verified",
+      "answerSnippet": "DMA functions malloc(), calloc(), free() etc.",
+      "notes": ""
+    },
+    {
+      "id": "q046",
+      "documentId": "doc-syllabus",
+      "question": "What five operations must be implemented in the stack program using an array in Practical 3?",
+      "expectedChunkIndices": [
+        6
+      ],
+      "status": "verified",
+      "answerSnippet": "(a) PUSH (b) POP (c) PEEP (d) CHANGE (e) DISPLAY",
+      "notes": ""
+    },
+    {
+      "id": "q047",
+      "documentId": "doc-syllabus",
+      "question": "What notation conversion program using stack is assigned in Practical 4?",
+      "expectedChunkIndices": [
+        6
+      ],
+      "status": "verified",
+      "answerSnippet": "convert infix notation to postfix notation using stack",
+      "notes": ""
+    },
+    {
+      "id": "q048",
+      "documentId": "doc-syllabus",
+      "question": "What three operations must be implemented for QUEUE using arrays in Practical 5?",
+      "expectedChunkIndices": [
+        6
+      ],
+      "status": "verified",
+      "answerSnippet": "(a) INSERT (b) DELETE (c) DISPLAY",
+      "notes": ""
+    },
+    {
+      "id": "q049",
+      "documentId": "doc-syllabus",
+      "question": "Which publisher published 'Data Structures using C & C++' by Ten Baum?",
+      "expectedChunkIndices": [
+        6
+      ],
+      "status": "verified",
+      "answerSnippet": "Prenctice-Hall International",
+      "notes": ""
+    },
+    {
+      "id": "q050",
+      "documentId": "doc-syllabus",
+      "question": "What operations must be implemented for a Circular Queue using arrays in Practical 5?",
+      "expectedChunkIndices": [
+        7
+      ],
+      "status": "verified",
+      "answerSnippet": "Circular Queue using arrays that performs following operations. (a) INSERT (b) DELETE (c) DISPLAY",
+      "notes": ""
+    },
+    {
+      "id": "q051",
+      "documentId": "doc-syllabus",
+      "question": "What insertion operations are required for the singly linked list menu-driven program in Practical 6?",
+      "expectedChunkIndices": [
+        7
+      ],
+      "status": "verified",
+      "answerSnippet": "Insert a node at the front of the linked list, at the end, and in ascending order",
+      "notes": ""
+    },
+    {
+      "id": "q052",
+      "documentId": "doc-syllabus",
+      "question": "How must ascending order insertion be determined in Practical 6?",
+      "expectedChunkIndices": [
+        7
+      ],
+      "status": "verified",
+      "answerSnippet": "according to info. Field",
+      "notes": ""
+    },
+    {
+      "id": "q053",
+      "documentId": "doc-syllabus",
+      "question": "What deletion operations must be supported on a singly linked list in Practical 6?",
+      "expectedChunkIndices": [
+        7
+      ],
+      "status": "verified",
+      "answerSnippet": "Delete a first node, node before specified position, node after specified position",
+      "notes": ""
+    },
+    {
+      "id": "q054",
+      "documentId": "doc-syllabus",
+      "question": "Which practical number asks students to implement a stack using a linked list?",
+      "expectedChunkIndices": [
+        7
+      ],
+      "status": "verified",
+      "answerSnippet": "7. Write a program to implement stack using linked list.",
+      "notes": ""
+    },
+    {
+      "id": "q055",
+      "documentId": "doc-syllabus",
+      "question": "Which practical number asks students to implement a queue using a linked list?",
+      "expectedChunkIndices": [
+        7
+      ],
+      "status": "verified",
+      "answerSnippet": "8. Write a program to implement queue using linked list.",
+      "notes": ""
+    },
+    {
+      "id": "q056",
+      "documentId": "doc-syllabus",
+      "question": "In Practical 9 for doubly linked list, which specific deletion operation replaces deleting after a position?",
+      "expectedChunkIndices": [
+        7
+      ],
+      "status": "verified",
+      "answerSnippet": "Delete a last node of the linked list.",
+      "notes": ""
+    },
+    {
+      "id": "q057",
+      "documentId": "doc-syllabus",
+      "question": "What four operations must be implemented on a circular linked list in Practical 10?",
+      "expectedChunkIndices": [
+        8
+      ],
+      "status": "verified",
+      "answerSnippet": "Insert at end, Insert before position, Delete first node, Delete after position",
+      "notes": ""
+    },
+    {
+      "id": "q058",
+      "documentId": "doc-syllabus",
+      "question": "What tree structure must students create in the second Practical 10?",
+      "expectedChunkIndices": [
+        8
+      ],
+      "status": "verified",
+      "answerSnippet": "create binary search tree",
+      "notes": ""
+    },
+    {
+      "id": "q059",
+      "documentId": "doc-syllabus",
+      "question": "Which traversal methods must be implemented both recursively and non-recursively in Practical 11?",
+      "expectedChunkIndices": [
+        8
+      ],
+      "status": "verified",
+      "answerSnippet": "inorder, preorder and postorder traversal",
+      "notes": ""
+    },
+    {
+      "id": "q060",
+      "documentId": "doc-syllabus",
+      "question": "Which practical asks students to write a program to implement Queue Sort?",
+      "expectedChunkIndices": [
+        8
+      ],
+      "status": "verified",
+      "answerSnippet": "12. Write a program to implement Queue Sort",
+      "notes": ""
+    },
+    {
+      "id": "q061",
+      "documentId": "doc-syllabus",
+      "question": "What sorting algorithm is implemented in Practical 13?",
+      "expectedChunkIndices": [
+        8
+      ],
+      "status": "verified",
+      "answerSnippet": "13. Write a program to implement Merge Sort",
+      "notes": ""
+    },
+    {
+      "id": "q062",
+      "documentId": "doc-syllabus",
+      "question": "Which practical number requires the implementation of Bubble Sort?",
+      "expectedChunkIndices": [
+        8
+      ],
+      "status": "verified",
+      "answerSnippet": "14. Write a program to implement Bubble Sort",
+      "notes": ""
+    },
+    {
+      "id": "q063",
+      "documentId": "doc-syllabus",
+      "question": "Which searching algorithm is implemented in Practical 15?",
+      "expectedChunkIndices": [
+        8
+      ],
+      "status": "verified",
+      "answerSnippet": "15. Write a program to implement Binary Search.",
+      "notes": ""
+    },
+    {
+      "id": "q064",
+      "documentId": "doc-syllabus",
+      "question": "In Open Ended Problem 1 (dictionary simulation), how many vocabularies should each character contain at least?",
+      "expectedChunkIndices": [
+        9
+      ],
+      "status": "verified",
+      "answerSnippet": "at least 10 vocabularies",
+      "notes": ""
+    },
+    {
+      "id": "q065",
+      "documentId": "doc-syllabus",
+      "question": "What range of index characters should be assumed for the dictionary simulation in Open Ended Problem 1?",
+      "expectedChunkIndices": [
+        9
+      ],
+      "status": "verified",
+      "answerSnippet": "characters from a to z",
+      "notes": ""
+    },
+    {
+      "id": "q066",
+      "documentId": "doc-syllabus",
+      "question": "In Open Ended Problem 2, what system must be designed to display possible websites?",
+      "expectedChunkIndices": [
+        9
+      ],
+      "status": "verified",
+      "answerSnippet": "Design a simple search engine to display the possible websites",
+      "notes": ""
+    },
+    {
+      "id": "q067",
+      "documentId": "doc-syllabus",
+      "question": "Upon what action should the search engine in Open Ended Problem 2 display websites?",
+      "expectedChunkIndices": [
+        9
+      ],
+      "status": "verified",
+      "answerSnippet": "upon entering a search query",
+      "notes": ""
+    },
+    {
+      "id": "q068",
+      "documentId": "doc-syllabus",
+      "question": "For Open Ended Problem 3, how many pages at minimum should the textbook have for designing an index?",
+      "expectedChunkIndices": [
+        9
+      ],
+      "status": "verified",
+      "answerSnippet": "at least 100 pages",
+      "notes": ""
+    },
+    {
+      "id": "q069",
+      "documentId": "doc-syllabus",
+      "question": "How should the index for the textbook in Open Ended Problem 3 be organized?",
+      "expectedChunkIndices": [
+        9
+      ],
+      "status": "verified",
+      "answerSnippet": "using alphabets",
+      "notes": ""
+    },
+    {
+      "id": "q070",
+      "documentId": "doc-syllabus",
+      "question": "What requirement is emphasized for storage and retrieval in the search engine problem?",
+      "expectedChunkIndices": [
+        9
+      ],
+      "status": "verified",
+      "answerSnippet": "Use suitable data structure for storage and retrieval",
+      "notes": ""
+    },
+    {
+      "id": "q071",
+      "documentId": "doc-syllabus",
+      "question": "What kind of management system is proposed in Open Ended Problem 4?",
+      "expectedChunkIndices": [
+        10
+      ],
+      "status": "verified",
+      "answerSnippet": "Student Prerequisite Subjects Management System",
+      "notes": ""
+    },
+    {
+      "id": "q072",
+      "documentId": "doc-syllabus",
+      "question": "Which two data structures are suggested to store courses and prerequisites in Open Ended Problem 4?",
+      "expectedChunkIndices": [
+        10
+      ],
+      "status": "verified",
+      "answerSnippet": "requires the use of linked list or tree",
+      "notes": ""
+    },
+    {
+      "id": "q073",
+      "documentId": "doc-syllabus",
+      "question": "How does the Student Prerequisite Subjects Management System determine course eligibility?",
+      "expectedChunkIndices": [
+        10
+      ],
+      "status": "verified",
+      "answerSnippet": "based on this list it will allow any student to take any course or not",
+      "notes": ""
+    },
+    {
+      "id": "q074",
+      "documentId": "doc-syllabus",
+      "question": "Which sorting algorithm is specified in Open Ended Problem 5 to sort random digits?",
+      "expectedChunkIndices": [
+        10
+      ],
+      "status": "verified",
+      "answerSnippet": "uses the radix sort",
+      "notes": ""
+    },
+    {
+      "id": "q075",
+      "documentId": "doc-syllabus",
+      "question": "How many random digits need to be sorted in Open Ended Problem 5?",
+      "expectedChunkIndices": [
+        10
+      ],
+      "status": "verified",
+      "answerSnippet": "sort 1000 random digits",
+      "notes": ""
+    },
+    {
+      "id": "q076",
+      "documentId": "doc-syllabus",
+      "question": "What data structure must be used for each sort bucket in the radix sort problem?",
+      "expectedChunkIndices": [
+        10
+      ],
+      "status": "verified",
+      "answerSnippet": "Each sort bucket should be a linked list",
+      "notes": ""
+    },
+    {
+      "id": "q077",
+      "documentId": "doc-syllabus",
+      "question": "At the end of the radix sort in Open Ended Problem 5, where should the sorted data reside?",
+      "expectedChunkIndices": [
+        10
+      ],
+      "status": "verified",
+      "answerSnippet": "the data should be in the original array",
+      "notes": ""
+    },
+    {
+      "id": "q078",
+      "documentId": "doc-syllabus",
+      "question": "What preparation is required for Active Learning Assignments (ALA)?",
+      "expectedChunkIndices": [
+        11
+      ],
+      "status": "verified",
+      "answerSnippet": "Preparation of power-point slides",
+      "notes": ""
+    },
+    {
+      "id": "q079",
+      "documentId": "doc-syllabus",
+      "question": "What multimedia elements should be included in the ALA power-point slides for better understanding?",
+      "expectedChunkIndices": [
+        11
+      ],
+      "status": "verified",
+      "answerSnippet": "include videos, animations, pictures, graphics",
+      "notes": ""
+    },
+    {
+      "id": "q080",
+      "documentId": "doc-syllabus",
+      "question": "How will the faculty ensure the entire syllabus is covered in Active Learning Assignments?",
+      "expectedChunkIndices": [
+        11
+      ],
+      "status": "verified",
+      "answerSnippet": "The faculty will allocate chapters/ parts of chapters to groups of students",
+      "notes": ""
+    },
+    {
+      "id": "q081",
+      "documentId": "doc-syllabus",
+      "question": "Where should the completed ALA power-point slides be published?",
+      "expectedChunkIndices": [
+        11
+      ],
+      "status": "verified",
+      "answerSnippet": "put up on the web-site of the College/ Institute",
+      "notes": ""
+    },
+    {
+      "id": "q082",
+      "documentId": "doc-syllabus",
+      "question": "What specific details must be listed on the first slide of the ALA presentation?",
+      "expectedChunkIndices": [
+        11
+      ],
+      "status": "verified",
+      "answerSnippet": "names of the students of the group, the name of the faculty, Department and College",
+      "notes": ""
+    },
+    {
+      "id": "q083",
+      "documentId": "doc-syllabus",
+      "question": "How many of the best ALA works from the college/institute should be submitted to GTU?",
+      "expectedChunkIndices": [
+        11
+      ],
+      "status": "verified",
+      "answerSnippet": "The best three works should submit to GTU",
+      "notes": ""
+    },
+    {
+      "id": "q084",
+      "documentId": "doc-syllabus",
+      "question": "What is the primary purpose of the Active Learning Assignments as stated in the syllabus?",
+      "expectedChunkIndices": [
+        11
+      ],
+      "status": "verified",
+      "answerSnippet": "for better understanding theory and practical work",
+      "notes": ""
+    },
+    {
+      "id": "q085",
+      "documentId": "doc-syllabus",
+      "question": "What is the exact room number and laboratory schedule for the Data Structures practical sessions?",
+      "expectedChunkIndices": [],
+      "status": "verified",
+      "answerSnippet": "Not covered in document",
+      "notes": "Unanswerable candidate"
+    },
+    {
+      "id": "q086",
+      "documentId": "doc-syllabus",
+      "question": "What is the passing grade percentage required for the End Semester Examination (ESE)?",
+      "expectedChunkIndices": [],
+      "status": "verified",
+      "answerSnippet": "Not covered in document",
+      "notes": "Unanswerable candidate"
+    },
+    {
+      "id": "q087",
+      "documentId": "doc-syllabus",
+      "question": "How many times can a student retake the subject examination if they fail in the 3rd semester?",
+      "expectedChunkIndices": [],
+      "status": "verified",
+      "answerSnippet": "Not covered in document",
+      "notes": "Unanswerable candidate"
+    },
+    {
+      "id": "q088",
+      "documentId": "doc-syllabus",
+      "question": "Who is the current Head of the Computer Engineering Department at GTU?",
+      "expectedChunkIndices": [],
+      "status": "verified",
+      "answerSnippet": "Not covered in document",
+      "notes": "Unanswerable candidate"
+    },
+    {
+      "id": "q089",
+      "documentId": "doc-syllabus",
+      "question": "What specific IDE or C compiler brand is mandated by the university for lab examinations?",
+      "expectedChunkIndices": [],
+      "status": "verified",
+      "answerSnippet": "Not covered in document",
+      "notes": "Unanswerable candidate"
+    },
+    {
+      "id": "q090",
+      "documentId": "doc-syllabus",
+      "question": "What is the tuition fee structure for the Computer Engineering undergraduate program at GTU?",
+      "expectedChunkIndices": [],
+      "status": "verified",
+      "answerSnippet": "Not covered in document",
+      "notes": "Unanswerable candidate"
+    },
+    {
+      "id": "q091",
+      "documentId": "doc-syllabus",
+      "question": "Are there any online proctored exam options available for external distance learning students?",
+      "expectedChunkIndices": [],
+      "status": "verified",
+      "answerSnippet": "Not covered in document",
+      "notes": "Unanswerable candidate"
+    },
+    {
+      "id": "q092",
+      "documentId": "doc-syllabus",
+      "question": "What are the exact dates for the mid-semester internal examinations (PA (M))?",
+      "expectedChunkIndices": [],
+      "status": "verified",
+      "answerSnippet": "Not covered in document",
+      "notes": "Unanswerable candidate"
+    },
+    {
+      "id": "q093",
+      "documentId": "doc-syllabus",
+      "question": "Is there a mandatory attendance percentage required to sit for the ESE practical exam?",
+      "expectedChunkIndices": [],
+      "status": "verified",
+      "answerSnippet": "Not covered in document",
+      "notes": "Unanswerable candidate"
+    },
+    {
+      "id": "q094",
+      "documentId": "doc-syllabus",
+      "question": "Which specific company or industry partner sponsors the Open Ended Problems in the syllabus?",
+      "expectedChunkIndices": [],
+      "status": "verified",
+      "answerSnippet": "Not covered in document",
+      "notes": "Unanswerable candidate"
+    },
+    {
+      "id": "q095",
+      "documentId": "doc-syllabus",
+      "question": "How are group conflicts resolved between students during the Active Learning Assignments?",
+      "expectedChunkIndices": [],
+      "status": "verified",
+      "answerSnippet": "Not covered in document",
+      "notes": "Unanswerable candidate"
+    },
+    {
+      "id": "q096",
+      "documentId": "doc-syllabus",
+      "question": "Can students use Python or Java instead of C/C++ for performing the 10 practicals?",
+      "expectedChunkIndices": [],
+      "status": "verified",
+      "answerSnippet": "Not covered in document",
+      "notes": "Unanswerable candidate"
+    },
+    {
+      "id": "q097",
+      "documentId": "doc-syllabus",
+      "question": "What is the phone number or email address of the GTU examination controller?",
+      "expectedChunkIndices": [],
+      "status": "verified",
+      "answerSnippet": "Not covered in document",
+      "notes": "Unanswerable candidate"
+    },
+    {
+      "id": "q098",
+      "documentId": "doc-syllabus",
+      "question": "What is the late submission fee or mark penalty for turning in lab reports after the deadline?",
+      "expectedChunkIndices": [],
+      "status": "verified",
+      "answerSnippet": "Not covered in document",
+      "notes": "Unanswerable candidate"
+    },
+    {
+      "id": "q099",
+      "documentId": "doc-syllabus",
+      "question": "Are textbooks provided for free by the institute library or must students purchase them?",
+      "expectedChunkIndices": [],
+      "status": "verified",
+      "answerSnippet": "Not covered in document",
+      "notes": "Unanswerable candidate"
+    },
+    {
+      "id": "q100",
+      "documentId": "doc-syllabus",
+      "question": "What is the maximum number of students permitted in a single group for the ALA power-point project?",
+      "expectedChunkIndices": [],
+      "status": "verified",
+      "answerSnippet": "Not covered in document",
+      "notes": "Unanswerable candidate"
+    }
+  ]
+}

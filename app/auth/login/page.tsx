@@ -35,7 +35,7 @@ export default function LoginPage() {
         throw error;
       }
 
-      router.push("/dashboard");
+      router.push("/");
       router.refresh();
     } catch (err: any) {
       setError(err.message || "Failed to sign in");
@@ -49,7 +49,7 @@ export default function LoginPage() {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+        redirectTo: `${window.location.origin}/auth/callback?next=/`,
       },
     });
     if (error) setError(error.message);

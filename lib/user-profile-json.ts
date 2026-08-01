@@ -114,7 +114,7 @@ export function getUserProfile(userId: string): UserProfileData {
  */
 export function updateUserProfile(userId: string, updates: Partial<UserProfileData>): UserProfileData {
   const allProfiles = loadUserProfile();
-  
+
   const currentProfile = allProfiles[userId] || {
     createdAt: new Date().toISOString(),
   };
@@ -161,22 +161,22 @@ export function addUserFact(userId: string, fact: string): UserProfileData {
 const FACT_PATTERNS = {
   // Name patterns - more comprehensive
   name: /(?:my name is|i'm|i am|call me|named|just so you know|btw|by the way)\s+(?:called\s+)?([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/gi,
-  
+
   // University patterns
   university: /(?:i study at|i'm at|i go to|i'm studying at|i attend|i'm currently at)\s+([A-Z][^.]+?)(?:\s+university|\s+college|\s+institute|$)/gi,
-  
+
   // Degree patterns
   degree: /(?:i(?:'m)?\s+(?:doing|pursuing|studying|in))\s+(?:a\s+)?([\w\s-]+?)(?:\s+degree|\s+year|$)/gi,
-  
+
   // Location patterns
   location: /(?:i live in|i'm based in|i'm from|i stay in)\s+([A-Z][^.]+?)(?:\s+city|\s+country|$)/gi,
-  
+
   // Job patterns
   job: /(?:i work (?:as|at)|i'm a|i'm working as|i(?:'m)?\s+(?:a|an))\s+([A-Z][^.]+?)(?:\s+at|\s+in|$)/gi,
-  
+
   // Skills patterns - more flexible
   skills: /(?:i know|i'm skilled in|i'm good at|i'm proficient in|i have experience with)\s+([A-Z][^.]+)/gi,
-  
+
   // Interests patterns
   interests: /(?:i(?:'m)?\s+(?:interested in|like|love|passionate about))\s+([A-Z][^.]+)/gi,
 };
@@ -187,7 +187,7 @@ const FACT_PATTERNS = {
  */
 export function extractFactsFromMessage(message: string): Partial<UserProfileData> {
   const extracted: Partial<UserProfileData> = {};
-  
+
   // Clean the message for better matching
   const cleanMessage = message.trim();
   const lowerMessage = cleanMessage.toLowerCase();
@@ -203,7 +203,7 @@ export function extractFactsFromMessage(message: string): Partial<UserProfileDat
     { regex: /name[:\s]+([a-zA-Z]+(?:\s+[a-zA-Z]+)?)/i, group: 1 },
     { regex: /i go by\s+([a-zA-Z]+)/i, group: 1 },
   ];
-  
+
   for (const { regex, group } of namePatterns) {
     const match = cleanMessage.match(regex);
     if (match && match[group]) {
@@ -224,7 +224,7 @@ export function extractFactsFromMessage(message: string): Partial<UserProfileDat
     { regex: /i'm at\s+([a-zA-Z]+(?:\s+[a-zA-Z]+){0,3})/i, group: 1 },
     { regex: /studying at\s+([a-zA-Z]+(?:\s+[a-zA-Z]+){0,3})/i, group: 1 },
   ];
-  
+
   for (const { regex, group } of uniPatterns) {
     const match = cleanMessage.match(regex);
     if (match && match[group]) {
@@ -239,7 +239,7 @@ export function extractFactsFromMessage(message: string): Partial<UserProfileDat
     { regex: /i'm from\s+([a-zA-Z]+(?:\s+[a-zA-Z]+){0,2})/i, group: 1 },
     { regex: /i'm based in\s+([a-zA-Z]+(?:\s+[a-zA-Z]+){0,2})/i, group: 1 },
   ];
-  
+
   for (const { regex, group } of locationPatterns) {
     const match = cleanMessage.match(regex);
     if (match && match[group]) {
@@ -254,7 +254,7 @@ export function extractFactsFromMessage(message: string): Partial<UserProfileDat
     { regex: /i work at\s+([a-zA-Z]+(?:\s+[a-zA-Z]+){0,3})/i, group: 1 },
     { regex: /i'm a\s+([a-zA-Z]+(?:\s+[a-zA-Z]+){0,3})/i, group: 1 },
   ];
-  
+
   for (const { regex, group } of jobPatterns) {
     const match = cleanMessage.match(regex);
     if (match && match[group]) {
@@ -273,7 +273,7 @@ export function extractFactsFromMessage(message: string): Partial<UserProfileDat
 export function processAIResponseForFacts(userId: string, userMessage: string, aiResponse: string): UserProfileData {
   // Check user's message for facts
   const userFacts = extractFactsFromMessage(userMessage);
-  
+
   // If we found facts in user message, update profile
   if (Object.keys(userFacts).length > 0) {
     const currentProfile = getUserProfile(userId);

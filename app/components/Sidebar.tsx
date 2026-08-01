@@ -38,16 +38,10 @@ export default function Sidebar() {
 
   const navItems = [
     { href: "/", label: "Home", icon: "home" },
-    { href: "/dashboard", label: "Dashboard", icon: "chart-bar" },
     { href: "/career", label: "Career Simulator", icon: "briefcase" },
     { href: "/pyq", label: "PYQ Hub", icon: "file-text" },
     { href: "/copilot", label: "Academic Copilot", icon: "robot" },
     { href: "/sandbox", label: "Mini GPT Lab", icon: "cpu" },
-  ];
-
-  const userItems = [
-    { href: "/teacher/dashboard", label: "For Teachers", icon: "school" },
-    { href: "/recruiter", label: "For Recruiters", icon: "users" },
   ];
 
   const bottomItems = [
@@ -112,18 +106,6 @@ export default function Sidebar() {
           ))}
         </nav>
 
-        {/* ── Section: Users ── */}
-        <div className="sidebar-section-label">Users</div>
-        <nav className="sidebar-nav">
-          {userItems.map((item) => (
-            <SidebarItem
-              key={item.href}
-              {...item}
-              active={isItemActive(item.href)}
-              onClick={() => setMobileOpen(false)}
-            />
-          ))}
-        </nav>
 
         {/* ── Bottom items ── */}
         <div className="sidebar-divider" />

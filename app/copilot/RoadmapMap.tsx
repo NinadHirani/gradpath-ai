@@ -1,74 +1,134 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import type { StudyRoadmap, RoadmapUnit, RoadmapTopic } from "@/lib/copilot-types";
-import { getUnitState, getTopicState, NodeState } from "@/lib/copilot-progress";
-import { DifficultyBadge } from "./page";
+import { getUnitState, getTopicState } from "@/lib/copilot-progress";
+import { DifficultyBadge } from "./copilot-shared-ui";
 
 interface RoadmapMapProps {
   roadmap: StudyRoadmap;
   onOpenTopic: (topic: RoadmapTopic) => void;
+  mode: "road" | "trail";
+  // road mode only
+  onUnitClick?: (unitId: string) => void;
+  // trail mode only
+  activeUnitId?: string;
+  onBack?: () => void;
 }
 
-export function RoadmapMap({ roadmap, onOpenTopic }: RoadmapMapProps) {
+export function RoadmapMap({ roadmap, onOpenTopic, mode, onUnitClick, activeUnitId, onBack }: RoadmapMapProps) {
   const allTopics = useMemo(() => roadmap.units.flatMap((u) => u.topics), [roadmap]);
-  const [openUnitId, setOpenUnitId] = useState<string | null>(null);
 
-  // Alternate checkpoint x-position left/right per unit index for the winding effect.
+  if (mode === "trail" && activeUnitId) {
+    const unit = roadmap.units.find((u) => u.id === activeUnitId)!;
+    return <TopicTrail unit={unit} allTopics={allTopics} onOpenTopic={onOpenTopic} />;
+  }
+
+  // Road mode — snake path, glass cards, checkpoint nodes
   const checkpointX = (i: number) => (i % 2 === 0 ? 80 : 320);
-  const checkpointY = (i: number) => 70 + i * 160;
+  const checkpointY = (i: number) => 60 + i * 200;
+  const svgHeight = 60 + roadmap.units.length * 200;
+
+  const completedCount = allTopics.filter((t) => t.status === "completed").length;
+  const pct = allTopics.length > 0 ? Math.round((completedCount / allTopics.length) * 100) : 0;
 
   return (
-    <div className="copilot-map-wrap w-full max-w-[460px] mx-auto relative px-4">
-      <h3 className="copilot-section-title text-lg font-bold mb-4 flex items-center gap-2">
-        🗺️ Study Roadmap
-      </h3>
-      
-      <svg
-        width="100%"
-        viewBox={`0 0 400 ${70 + roadmap.units.length * 160}`}
-        className="copilot-map-svg overflow-visible block"
-        role="img"
-        aria-label={`Study roadmap for ${roadmap.subject} with ${roadmap.units.length} units`}
-      >
-        <RoadPath 
-          units={roadmap.units} 
-          allTopics={allTopics} 
-          checkpointX={checkpointX} 
-          checkpointY={checkpointY} 
-        />
-        {roadmap.units.map((unit, i) => (
-          <Checkpoint
-            key={unit.id}
-            unit={unit}
-            index={i}
-            x={checkpointX(i)}
-            y={checkpointY(i)}
-            state={getUnitState(unit, allTopics)}
-            isOpen={openUnitId === unit.id}
-            onClick={() => setOpenUnitId(openUnitId === unit.id ? null : unit.id)}
-          />
-        ))}
-      </svg>
+    <div className="copilot-map-root py-6">
+      {/* Top bar */}
+      <div className="copilot-map-topbar">
+        <div className="copilot-map-subject">
+          <div className="copilot-map-subject-title">{roadmap.subject}</div>
+          <div className="copilot-map-subject-sub">
+            {roadmap.units.length} units &middot; {roadmap.totalEstimatedHours || 0}h total
+          </div>
+        </div>
+        <div className="copilot-map-pct">{pct}%</div>
+      </div>
 
-      {roadmap.units.map(
-        (unit) =>
-          openUnitId === unit.id && (
-            <TopicTrail
+      {/* Road SVG + Glass cards together */}
+      <div className="copilot-map-stage" style={{ height: svgHeight }}>
+        <svg
+          width="100%"
+          viewBox={`0 0 400 ${svgHeight}`}
+          className="copilot-map-svg"
+          role="img"
+          aria-label={`Study roadmap for ${roadmap.subject}`}
+        >
+          <defs>
+            <linearGradient id="copilot-road-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#8251ee" stopOpacity="1" />
+              <stop offset="30%" stopColor="#8251ee" stopOpacity="0.65" />
+              <stop offset="70%" stopColor="#8251ee" stopOpacity="0.25" />
+              <stop offset="100%" stopColor="#2a2a30" stopOpacity="0.3" />
+            </linearGradient>
+          </defs>
+
+          <RoadPath
+            units={roadmap.units}
+            allTopics={allTopics}
+            checkpointX={checkpointX}
+            checkpointY={checkpointY}
+          />
+
+          {roadmap.units.map((unit, i) => (
+            <Checkpoint
               key={unit.id}
               unit={unit}
-              allTopics={allTopics}
-              onOpenTopic={onOpenTopic}
+              index={i}
+              x={checkpointX(i)}
+              y={checkpointY(i)}
+              state={getUnitState(unit, allTopics, roadmap)}
+              isOpen={false}
+              onClick={() => onUnitClick?.(unit.id)}
             />
-          )
-      )}
+          ))}
+        </svg>
+
+        {/* Glass label cards — positioned absolutely beside each checkpoint */}
+        {roadmap.units.map((unit, i) => {
+          const cx = checkpointX(i);
+          const cy = checkpointY(i);
+          const unitState = getUnitState(unit, allTopics, roadmap);
+          const completedTopics = unit.topics.filter((t) => t.status === "completed").length;
+
+          const cardOnRight = cx < 200;
+          const cardLeft = cardOnRight ? "calc(50% + 40px)" : undefined;
+          const cardRight = cardOnRight ? undefined : "calc(50% + 40px)";
+          const topPct = (cy / svgHeight) * 100;
+
+          return (
+            <div
+              key={unit.id}
+              className={`copilot-map-card ${unitState === "current" ? "active" : ""} ${
+                unitState === "locked" ? "locked" : ""
+              }`}
+              style={{
+                position: "absolute",
+                top: `calc(${topPct}% - 26px)`,
+                left: cardLeft,
+                right: cardRight,
+                width: 170,
+              }}
+              onClick={() =>
+                unitState !== "locked" && onUnitClick?.(unit.id)
+              }
+            >
+              <div className="copilot-map-card-num">Unit {unit.unitNumber}</div>
+              <div className="copilot-map-card-name">{unit.title}</div>
+              <div className="copilot-map-card-meta">
+                {unitState === "completed" &&
+                  `Completed · ${unit.topics.length}/${unit.topics.length}`}
+                {unitState === "current" &&
+                  `In progress · ${completedTopics}/${unit.topics.length} done`}
+                {unitState === "locked" && "Locked"}
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
-
-// ============================================================================
-// RoadPath Component
-// ============================================================================
 
 interface RoadPathProps {
   units: RoadmapUnit[];
@@ -77,255 +137,196 @@ interface RoadPathProps {
   checkpointY: (i: number) => number;
 }
 
-function RoadPath({ units, allTopics, checkpointX, checkpointY }: RoadPathProps) {
+function RoadPath({ units, checkpointX, checkpointY }: RoadPathProps) {
   if (units.length <= 1) return null;
+
+  const points = units.map((_, i) => ({ x: checkpointX(i), y: checkpointY(i) }));
+  let d = `M ${points[0].x} ${points[0].y}`;
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[i];
+    const p1 = points[i + 1];
+    d += ` C ${p0.x} ${p0.y + 60}, ${p1.x} ${p1.y - 60}, ${p1.x} ${p1.y}`;
+  }
 
   return (
     <>
-      <defs>
-        <linearGradient id="grad-current" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="var(--accent-primary)" />
-          <stop offset="100%" stopColor="var(--border-subtle)" />
-        </linearGradient>
-      </defs>
-      {units.slice(0, -1).map((_, i) => {
-        const x0 = checkpointX(i);
-        const y0 = checkpointY(i);
-        const x1 = checkpointX(i + 1);
-        const y1 = checkpointY(i + 1);
-        
-        const nextUnit = units[i + 1];
-        const nextState = getUnitState(nextUnit, allTopics);
-        
-        // M x0 y0 C x0 y0+35, x1 y1-35, x1 y1
-        const pathData = `M ${x0} ${y0} C ${x0} ${y0 + 35}, ${x1} ${y1 - 35}, ${x1} ${y1}`;
-        
-        let strokeColor = "var(--border-subtle)";
-        let strokeDash = undefined;
-        
-        if (nextState === "completed") {
-          strokeColor = "var(--accent-primary)";
-        } else if (nextState === "current") {
-          strokeColor = "url(#grad-current)";
-        } else {
-          // locked
-          strokeColor = "var(--border-subtle)";
-          strokeDash = "5,5";
-        }
-        
-        return (
-          <path
-            key={i}
-            d={pathData}
-            fill="none"
-            stroke={strokeColor}
-            strokeWidth="6"
-            strokeDasharray={strokeDash}
-            strokeLinecap="round"
-          />
-        );
-      })}
+      {/* Fat road fill — gradient from accent to dark */}
+      <path
+        d={d}
+        fill="none"
+        stroke="url(#copilot-road-grad)"
+        strokeWidth="14"
+        strokeLinecap="round"
+      />
+      {/* Dashed centre line overlay */}
+      <path
+        d={d}
+        fill="none"
+        stroke="rgba(255,255,255,0.15)"
+        strokeWidth="2"
+        strokeDasharray="4 14"
+        strokeLinecap="round"
+      />
     </>
   );
 }
-
-// ============================================================================
-// Checkpoint Component
-// ============================================================================
 
 interface CheckpointProps {
   unit: RoadmapUnit;
   index: number;
   x: number;
   y: number;
-  state: NodeState;
+  state: "completed" | "current" | "locked";
   isOpen: boolean;
   onClick: () => void;
 }
 
-function Checkpoint({ unit, index, x, y, state, isOpen, onClick }: CheckpointProps) {
-  const truncateText = (text: string, maxLen = 18) => {
-    if (text.length <= maxLen) return text;
-    return text.slice(0, maxLen - 1) + "…";
-  };
-
-  const renderVisual = () => {
-    if (state === "completed") {
-      return (
-        <g>
-          <circle cx={x} cy={y} r="20" fill="var(--accent-primary)" stroke="var(--accent-primary)" strokeWidth="2" />
-          <g transform={`translate(${x - 10}, ${y - 10})`}>
-            <path
-              d="M 6 10 L 9 13 L 15 7"
-              fill="none"
-              stroke="var(--color-canvas)"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </g>
-        </g>
-      );
-    }
-    if (state === "current") {
-      return (
-        <g>
-          <circle cx={x} cy={y} r="20" fill="none" stroke="var(--accent-primary)" strokeWidth="2" className="copilot-checkpoint-pulse" />
-          <circle cx={x} cy={y} r="20" fill="var(--color-canvas)" stroke="var(--accent-primary)" strokeWidth="4" />
-          <circle cx={x} cy={y} r="6" fill="var(--accent-primary)" />
-        </g>
-      );
-    }
-    // locked
+function Checkpoint({ unit, x, y, state, onClick }: CheckpointProps) {
+  if (state === "completed") {
     return (
-      <g className="opacity-50">
-        <circle cx={x} cy={y} r="20" fill="var(--bg-tertiary)" stroke="var(--border-subtle)" strokeWidth="2" />
-        <g transform={`translate(${x - 9}, ${y - 9})`}>
-          <path
-            d="M 5 8 V 5 A 3 3 0 0 1 11 5 V 8"
-            fill="none"
-            stroke="var(--text-secondary)"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-          <rect
-            x="3"
-            y="7"
-            width="12"
-            height="8"
-            rx="1.5"
-            fill="var(--text-secondary)"
-          />
-        </g>
+      <g onClick={onClick} style={{ cursor: "pointer" }}>
+        <circle cx={x} cy={y} r="20" fill="#8251ee" />
+        <path
+          d={`M ${x - 7} ${y} L ${x - 2} ${y + 5} L ${x + 8} ${y - 6}`}
+          fill="none"
+          stroke="#0f0f11"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </g>
     );
-  };
+  }
 
-  return (
-    <g 
-      className={`cursor-pointer transition-all hover:scale-105 select-none ${isOpen ? "ring-2 ring-offset-2 ring-[var(--accent-primary)]" : ""}`}
-      onClick={onClick}
-    >
-      {renderVisual()}
-      
-      {/* Unit label (e.g. U1, U2) inside the circle if current/locked */}
-      {state !== "completed" && (
+  if (state === "current") {
+    return (
+      <g onClick={onClick} style={{ cursor: "pointer" }}>
+        <circle cx={x} cy={y} r="20" fill="none" stroke="#8251ee" strokeWidth="2" opacity="0.35">
+          <animate attributeName="r" values="20;30;20" dur="2.2s" repeatCount="indefinite" />
+          <animate attributeName="opacity" values="0.4;0;0.4" dur="2.2s" repeatCount="indefinite" />
+        </circle>
+        <circle cx={x} cy={y} r="20" fill="#0f0f11" stroke="#8251ee" strokeWidth="2.5" />
         <text
           x={x}
           y={y + 4}
           textAnchor="middle"
-          className="text-[10px] font-bold fill-[var(--text-secondary)] pointer-events-none"
+          fill="#a99bff"
+          fontSize="11"
+          fontWeight="600"
+          fontFamily="-apple-system, Inter, sans-serif"
         >
           {unit.unitNumber}
         </text>
-      )}
+      </g>
+    );
+  }
 
-      {/* Title label underneath */}
-      <text
-        x={x}
-        y={y + 35}
-        textAnchor="middle"
-        className="fill-[var(--text-primary)] text-[11px] font-semibold tracking-wide pointer-events-none"
-      >
-        {truncateText(unit.title)}
-      </text>
+  return (
+    <g opacity="0.45">
+      <circle cx={x} cy={y} r="18" fill="#1a1a22" stroke="#2a2a38" strokeWidth="1.5" />
+      <path
+        d={`M ${x - 5} ${y + 1} h10 v7 h-10 z`}
+        fill="none"
+        stroke="#3a3a48"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d={`M ${x - 3} ${y + 1} v-3 a3 3 0 0 1 6 0 v3`}
+        fill="none"
+        stroke="#3a3a48"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
     </g>
   );
 }
-
-// ============================================================================
-// TopicTrail Component
-// ============================================================================
 
 interface TopicTrailProps {
   unit: RoadmapUnit;
   allTopics: RoadmapTopic[];
   onOpenTopic: (topic: RoadmapTopic) => void;
+  onClose?: () => void;
 }
 
-function TopicTrail({ unit, allTopics, onOpenTopic }: TopicTrailProps) {
+function TopicTrail({ unit, allTopics, onOpenTopic, onClose }: TopicTrailProps) {
+  const sorted = [...unit.topics].sort((a, b) => a.recommendedOrder - b.recommendedOrder);
+  const completedCount = sorted.filter((t) => t.status === "completed").length;
+  const progressPct = sorted.length > 0 ? (completedCount / sorted.length) * 100 : 0;
+
   return (
-    <div className="copilot-trail-container mt-6 space-y-3 bg-[var(--bg-elevated)] p-4 rounded-xl border border-[var(--border-subtle)] backdrop-blur-md shadow-lg animate-in fade-in duration-300">
-      <div className="copilot-trail-header border-b border-[var(--border-subtle)] pb-2 mb-2">
-        <h4 className="text-[10px] uppercase tracking-wider text-[var(--text-tertiary)] font-bold">
-          Unit {unit.unitNumber}
-        </h4>
-        <h3 className="text-sm font-bold text-[var(--text-primary)] leading-tight">
-          {unit.title}
-        </h3>
+    <div className="copilot-trail-root">
+      <div className="copilot-trail-header">
+        {onClose && (
+          <button className="copilot-trail-back text-xs font-semibold px-2.5 py-1 rounded bg-purple-950/60 text-purple-300 border border-purple-800/40" onClick={onClose}>
+            ← Road
+          </button>
+        )}
+        <div className="copilot-trail-unit-info">
+          <div className="copilot-trail-unit-title">
+            Unit {unit.unitNumber} — {unit.title}
+          </div>
+          <div className="copilot-trail-unit-meta">
+            {completedCount} of {sorted.length} topics completed
+          </div>
+        </div>
       </div>
-      <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
-        {[...unit.topics]
-          .sort((a, b) => a.recommendedOrder - b.recommendedOrder)
-          .map((topic) => {
-            const state = getTopicState(topic, allTopics);
-            const isLocked = state === "locked";
-            
-            return (
-              <div
-                key={topic.id}
-                onClick={() => !isLocked && onOpenTopic(topic)}
-                className={`copilot-trail-card flex items-center justify-between p-3 rounded-xl border transition-all ${
-                  isLocked 
-                    ? "border-[var(--border-subtle)] bg-[var(--bg-tertiary)] opacity-50 cursor-not-allowed" 
-                    : state === "current"
-                      ? "border-[var(--accent-primary)] bg-[var(--accent-purple-dim)] hover:translate-x-1 cursor-pointer"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--accent-primary)] hover:translate-x-1 cursor-pointer"
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <TopicStateIndicator state={state} />
-                  <div>
-                    <span className="text-xs text-[var(--text-tertiary)] font-mono mr-1.5">
-                      #{topic.recommendedOrder}
-                    </span>
-                    <span className={`text-sm font-medium text-[var(--text-primary)] ${state === "completed" ? "line-through text-[var(--text-secondary)] opacity-70" : ""}`}>
-                      {topic.name}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <DifficultyBadge level={topic.difficulty} />
-                  <span className="text-xs text-[var(--text-tertiary)] font-mono">
-                    {topic.estimatedMinutes}m
+
+      <div className="copilot-trail-progbar">
+        <div className="copilot-trail-progfill" style={{ width: `${progressPct}%` }} />
+      </div>
+
+      <div className="copilot-trail-list">
+        <div className="copilot-trail-spine" />
+        {sorted.map((topic, idx) => {
+          const state = getTopicState(topic, allTopics);
+          return (
+            <div key={topic.id} className={`copilot-trail-item state-${state}`}>
+              <div className={`copilot-trail-dot dot-${state}`}>
+                {state === "completed" && (
+                  <span style={{ color: "#0f0f11", fontSize: 13, fontWeight: 700 }}>✓</span>
+                )}
+                {state === "current" && (
+                  <span style={{ color: "#a99bff", fontSize: 11, fontWeight: 700 }}>
+                    {idx + 1}
                   </span>
+                )}
+                {state === "locked" && <span style={{ fontSize: 12 }}>🔒</span>}
+              </div>
+              <div
+                className={`copilot-trail-card card-${state}`}
+                onClick={() => state !== "locked" && onOpenTopic(topic)}
+              >
+                <div className="copilot-trail-card-name">{topic.name}</div>
+                <div className="copilot-trail-card-meta">
+                  <DifficultyBadge level={topic.difficulty} />
+                  <span className="copilot-trail-card-time">{topic.estimatedMinutes}m</span>
+                  {state === "locked" && (
+                    <span className="copilot-trail-card-lock">Complete previous topic first</span>
+                  )}
+                  {state === "current" && (
+                    <span className="copilot-trail-card-action">Tap to study →</span>
+                  )}
                 </div>
               </div>
-            );
-          })}
+            </div>
+          );
+        })}
       </div>
-    </div>
-  );
-}
 
-// ============================================================================
-// TopicStateIndicator Component
-// ============================================================================
-
-function TopicStateIndicator({ state }: { state: NodeState }) {
-  if (state === "completed") {
-    return (
-      <div className="w-5 h-5 rounded-full bg-[var(--accent-primary)] flex items-center justify-center flex-shrink-0">
-        <svg className="w-3 h-3 text-[var(--color-canvas)]" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-        </svg>
+      <div className="copilot-trail-footer">
+        {sorted.find((t) => getTopicState(t, allTopics) === "current") && (
+          <button
+            className="copilot-trail-cta"
+            onClick={() => {
+              const next = sorted.find((t) => getTopicState(t, allTopics) === "current");
+              if (next) onOpenTopic(next);
+            }}
+          >
+            Continue studying →
+          </button>
+        )}
       </div>
-    );
-  }
-  if (state === "current") {
-    return (
-      <div className="relative w-5 h-5 flex items-center justify-center flex-shrink-0">
-        <div className="absolute w-5 h-5 rounded-full border border-[var(--accent-primary)] animate-ping opacity-75" />
-        <div className="w-2.5 h-2.5 rounded-full bg-[var(--accent-primary)]" />
-      </div>
-    );
-  }
-  // locked
-  return (
-    <div className="w-5 h-5 rounded-full bg-[var(--bg-tertiary)] flex items-center justify-center border border-[var(--border-subtle)] flex-shrink-0">
-      <svg className="w-2.5 h-2.5 text-[var(--text-secondary)]" fill="currentColor" viewBox="0 0 24 24">
-        <path fillRule="evenodd" d="M12 1.5a5.25 5.25 0 00-5.25 5.25v3a3 3 0 00-3 3v6.75a3 3 0 003 3h10.5a3 3 0 003-3v-6.75a3 3 0 00-3-3v-3c0-2.9-2.35-5.25-5.25-5.25zm3.75 8.25v-3a3.75 3.75 0 10-7.5 0v3h7.5z" clipRule="evenodd" />
-      </svg>
     </div>
   );
 }

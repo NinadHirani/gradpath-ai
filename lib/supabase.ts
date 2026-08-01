@@ -23,15 +23,15 @@ export async function getCurrentUser() {
 export const supabaseAdmin = process.env.SUPABASE_SERVICE_ROLE_KEY
   && process.env.NEXT_PUBLIC_SUPABASE_URL
   ? createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY,
-      {
-        auth: {
-          autoRefreshToken: false,
-          persistSession: false
-        }
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    process.env.SUPABASE_SERVICE_ROLE_KEY,
+    {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false
       }
-    )
+    }
+  )
   : null;
 
 // Database table types
@@ -42,7 +42,6 @@ export interface UserProfile {
   role: 'student' | 'teacher' | 'recruiter' | 'admin';
   subscription_tier: 'free' | 'pro' | 'institute';
   onboarding_complete: boolean;
-  show_to_recruiters: boolean;
   weak_topics: string[];
   strong_topics: string[];
   repeated_questions: string[];

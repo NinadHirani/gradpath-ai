@@ -211,8 +211,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       );
     }
 
-    // Validate file type and size
-    const validation = validateFile(file);
+    // Validate file type, size, and magic bytes
+    const validation = await validateFile(file);
     if (!validation.valid) {
       return NextResponse.json(
         { error: validation.error },
@@ -297,7 +297,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         model,
         chunkSize: parseInt(process.env.CHUNK_SIZE || "1000"),
         chunkOverlap: parseInt(process.env.CHUNK_OVERLAP || "100"),
-      });
+      }, userId);
 
       if (!result.success) {
         console.error("[Upload] RAG processing failed:", result.error);

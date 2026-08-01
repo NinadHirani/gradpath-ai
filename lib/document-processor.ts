@@ -4,7 +4,7 @@
  * Supports: PDF, DOCX, TXT, MD, CSV
  */
 
-import { ALLOWED_EXTENSIONS, ALLOWED_TYPES, MAX_FILE_SIZE } from "@/lib/types";
+import { ALLOWED_EXTENSIONS, ALLOWED_TYPES, MAX_FILE_SIZE } from "./types";
 
 // ============================================================================
 // Types
@@ -59,9 +59,39 @@ function safeDecodeURI(str: string): string {
 // ============================================================================
 
 /**
- * Extract text from PDF using pdf2json
+ * Extract text from PDF using pdf-parse (Mozilla pdfjs-dist under the hood)
+ * Produces dramatically better text than pdf2json for academic documents.
+ * Falls back to pdf2json if pdf-parse fails.
  */
 async function extractPdfText(buffer: Buffer): Promise<ExtractionResult> {
+  // Try pdf-parse first (best quality)
+  try {
+    const pdfParse = (await import("pdf-parse")).default;
+    const data = await pdfParse(buffer, {
+      // Preserve page breaks for better chunking
+      pagerender: undefined,
+    });
+
+    if (data.text && data.text.trim().length > 0) {
+      console.log(`[DocumentProcessor] pdf-parse extracted ${data.text.length} chars from ${data.numpages} pages`);
+      return {
+        success: true,
+        content: data.text.trim(),
+        metadata: {
+          pageCount: data.numpages,
+          title: data.info?.Title || undefined,
+          author: data.info?.Author || undefined,
+        },
+      };
+    }
+
+    console.warn("[DocumentProcessor] pdf-parse returned empty text, falling back to pdf2json");
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
+    console.warn("[DocumentProcessor] pdf-parse failed, falling back to pdf2json:", errorMessage);
+  }
+
+  // Fallback: pdf2json (lower quality but handles some edge cases)
   try {
     const PdfParser = (await import("pdf2json")).default;
     const pdfParser = new PdfParser(null);
@@ -97,7 +127,7 @@ async function extractPdfText(buffer: Buffer): Promise<ExtractionResult> {
       });
 
       pdfParser.on("pdfParser_error" as any, (error: Error) => {
-        console.error("[DocumentProcessor] PDF extraction error:", error);
+        console.error("[DocumentProcessor] pdf2json fallback also failed:", error);
         resolve({
           success: false,
           error: `PDF extraction failed: ${error.message}`,
@@ -108,7 +138,7 @@ async function extractPdfText(buffer: Buffer): Promise<ExtractionResult> {
     });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : "Unknown PDF error";
-    console.error("[DocumentProcessor] PDF error:", errorMessage);
+    console.error("[DocumentProcessor] All PDF extractors failed:", errorMessage);
     return {
       success: false,
       error: errorMessage,
@@ -284,10 +314,26 @@ export async function processDocumentFile(
   };
 }
 
+const MAGIC_BYTES: Record<string, number[]> = {
+  "application/pdf": [0x25, 0x50, 0x44, 0x46], // %PDF
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [0x50, 0x4b, 0x03, 0x04], // PK (zip/docx)
+  // txt, md, csv are plaintext — no magic bytes defined, skip check for these
+};
+
+async function checkMagicBytes(file: File): Promise<boolean> {
+  const claimedType = file.type?.toLowerCase();
+  const expectedBytes = MAGIC_BYTES[claimedType];
+  if (!expectedBytes) return true; // no magic bytes defined for this type — allow through
+
+  const slice = await file.slice(0, expectedBytes.length).arrayBuffer();
+  const actual = new Uint8Array(slice);
+  return expectedBytes.every((byte, i) => actual[i] === byte);
+}
+
 /**
  * Validate file before processing
  */
-export function validateFile(file: File): { valid: boolean; error?: string } {
+export async function validateFile(file: File): Promise<{ valid: boolean; error?: string }> {
   if (!file) {
     return { valid: false, error: "No file provided" };
   }
@@ -300,6 +346,14 @@ export function validateFile(file: File): { valid: boolean; error?: string } {
     return { 
       valid: false, 
       error: `Unsupported file type: ${file.type || getFileExtension(file.name)}. Supported: PDF, DOCX, TXT, MD, CSV` 
+    };
+  }
+
+  const magicValid = await checkMagicBytes(file);
+  if (!magicValid) {
+    return {
+      valid: false,
+      error: "File content does not match its declared type. Please upload a genuine PDF or DOCX file.",
     };
   }
 

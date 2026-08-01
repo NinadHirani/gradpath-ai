@@ -49,6 +49,26 @@ const MAX_CHAT_HISTORY_MESSAGES = 30;
 const MAX_MESSAGE_LENGTH = 5000;
 const SESSION_DUE_REVIEWS_TTL = 2 * 60 * 60 * 1000;
 
+// Rate limiting: 30 messages per 60 seconds per user
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const MAX_REQUESTS_PER_WINDOW = 30;
+const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+
+function checkRateLimit(userId: string): { allowed: boolean; retryAfterSecs: number } {
+  const now = Date.now();
+  const entry = rateLimitMap.get(userId);
+  if (!entry || now > entry.resetAt) {
+    rateLimitMap.set(userId, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return { allowed: true, retryAfterSecs: 0 };
+  }
+  if (entry.count >= MAX_REQUESTS_PER_WINDOW) {
+    const retryAfterSecs = Math.ceil((entry.resetAt - now) / 1000);
+    return { allowed: false, retryAfterSecs };
+  }
+  entry.count += 1;
+  return { allowed: true, retryAfterSecs: 0 };
+}
+
 function debugLog(...args: unknown[]) {
   if (process.env.NODE_ENV !== "production") {
     console.log(...args);
@@ -129,6 +149,14 @@ export async function POST(request: NextRequest): Promise<Response> {
       return auth.response;
     }
     const userId = auth.userId;
+
+    const rateCheck = checkRateLimit(userId);
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        { error: `Rate limit exceeded. Please wait ${rateCheck.retryAfterSecs} seconds.` },
+        { status: 429, headers: { "Retry-After": String(rateCheck.retryAfterSecs) } }
+      );
+    }
 
     // === CREDIT CHECK ===
     let userTier: string = 'free';
@@ -237,6 +265,12 @@ export async function POST(request: NextRequest): Promise<Response> {
     let usedProvider = "groq";
     const shouldRotateGroqKey = (status: number) => [401, 429].includes(status);
 
+    // Dynamic max_tokens based on mode & document context
+    let maxTokens = 2048;
+    if (mode === "deepExplore") maxTokens = 4096;
+    else if (mode === "review") maxTokens = 1536;
+    if (intelligence.documents.hasDocuments) maxTokens += 1024;
+
     try {
       if (config.baseUrl.includes("api.groq.com")) {
         const groqKeyCount = groqKeyManager.keyCount || 1;
@@ -252,7 +286,7 @@ export async function POST(request: NextRequest): Promise<Response> {
               model: config.model,
               messages,
               temperature: 0.7,
-              max_tokens: 2048,
+              max_tokens: maxTokens,
               stream: true,
             }),
           });
@@ -276,6 +310,7 @@ export async function POST(request: NextRequest): Promise<Response> {
           body: JSON.stringify({
             model: "meta-llama/llama-3.1-70b-instruct",
             messages,
+            max_tokens: maxTokens,
             stream: true,
           }),
         });
@@ -338,6 +373,11 @@ export async function POST(request: NextRequest): Promise<Response> {
               }
             }
           }
+        } catch (streamError) {
+          console.error("[Chat] Stream reading error:", streamError);
+          controller.enqueue(
+            encoder.encode(`data: ${JSON.stringify({ type: "error", error: "AI stream interrupted. Partial response saved." })}\n\n`)
+          );
         } finally {
           reader.releaseLock();
         }

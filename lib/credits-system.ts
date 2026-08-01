@@ -1,4 +1,6 @@
-import { supabase } from './supabase';
+import { supabase, supabaseAdmin } from './supabase';
+
+const getDbClient = () => supabaseAdmin || supabase;
 
 export const DAILY_LIMITS = {
   chat_messages: 5,
@@ -35,11 +37,24 @@ export interface DailyCredits {
  * Get or create today's credit usage for a user
  */
 export async function getUserCredits(userId: string): Promise<DailyCredits | null> {
-  try {
-    const today = new Date().toISOString().split('T')[0];
+  const db = getDbClient();
+  const today = new Date().toISOString().split('T')[0];
 
+  const defaultCredits: DailyCredits = {
+    id: `fallback-${userId}`,
+    user_id: userId,
+    date: today,
+    chat_messages_used: 0,
+    documents_uploaded: 0,
+    roadmaps_generated: 0,
+    study_plans_generated_used: 0,
+    topic_notes_generated_used: 0,
+    reset_at: new Date(Date.now() + 86400000).toISOString(),
+  };
+
+  try {
     // Try to fetch existing credits for today
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('user_credits')
       .select('*')
       .eq('user_id', userId)
@@ -48,7 +63,7 @@ export async function getUserCredits(userId: string): Promise<DailyCredits | nul
 
     if (error && error.code === 'PGRST116') {
       // No row found, create one
-      const { data: newRow, error: insertError } = await supabase
+      const { data: newRow, error: insertError } = await db
         .from('user_credits')
         .insert({
           user_id: userId,
@@ -63,21 +78,21 @@ export async function getUserCredits(userId: string): Promise<DailyCredits | nul
         .single();
 
       if (insertError) {
-        console.error('[Credits] Failed to create daily credits:', insertError);
-        return null;
+        console.warn('[Credits] Failed to create daily credits, using default fallback:', insertError);
+        return defaultCredits;
       }
       return newRow;
     }
 
     if (error) {
-      console.error('[Credits] Failed to fetch credits:', error);
-      return null;
+      console.warn('[Credits] Failed to fetch credits, using default fallback:', error);
+      return defaultCredits;
     }
 
     return data;
   } catch (error) {
-    console.error('[Credits] Unexpected error in getUserCredits:', error);
-    return null;
+    console.warn('[Credits] Unexpected error in getUserCredits, using default fallback:', error);
+    return defaultCredits;
   }
 }
 
@@ -95,19 +110,19 @@ export async function checkCredit(
   reason?: string;
 }> {
   const credits = await getUserCredits(userId);
+  const limit = DAILY_LIMITS[creditType];
+
   if (!credits) {
     return {
-      canUse: false,
+      canUse: true,
       used: 0,
-      remaining: 0,
-      limit: DAILY_LIMITS[creditType],
-      reason: 'Failed to fetch credits',
+      remaining: limit,
+      limit,
     };
   }
 
   const field = CREDIT_USAGE_FIELDS[creditType];
   const used = credits[field] || 0;
-  const limit = DAILY_LIMITS[creditType];
   const remaining = limit - used;
 
   return {
@@ -130,15 +145,16 @@ export async function deductCredit(
   creditType: CreditType
 ): Promise<boolean> {
   try {
+    const db = getDbClient();
     const credits = await getUserCredits(userId);
     if (!credits) return false;
 
     const today = new Date().toISOString().split('T')[0];
     const field = CREDIT_USAGE_FIELDS[creditType];
 
-    const { error } = await supabase
+    const { error } = await db
       .from('user_credits')
-      .update({ [field]: credits[field] + 1 })
+      .update({ [field]: (credits[field] || 0) + 1 })
       .eq('user_id', userId)
       .eq('date', today);
 
@@ -162,6 +178,7 @@ export async function refundCredit(
   creditType: CreditType
 ): Promise<boolean> {
   try {
+    const db = getDbClient();
     const credits = await getUserCredits(userId);
     if (!credits) return false;
 
@@ -169,7 +186,7 @@ export async function refundCredit(
     const field = CREDIT_USAGE_FIELDS[creditType];
     const currentUsed = credits[field] || 0;
 
-    const { error } = await supabase
+    const { error } = await db
       .from('user_credits')
       .update({ [field]: Math.max(0, currentUsed - 1) })
       .eq('user_id', userId)
@@ -186,3 +203,4 @@ export async function refundCredit(
     return false;
   }
 }
+

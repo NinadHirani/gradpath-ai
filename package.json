@@ -9,7 +9,10 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "eval:retrieval": "tsx research/eval/run-eval.ts",
+    "eval:retrieval:dump-chunks": "tsx research/eval/run-eval.ts --dump-chunks",
+    "eval:draft-questions": "tsx research/eval/generate-draft-questions.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.10.2",
@@ -40,6 +43,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
     "tailwindcss": "^4",
+    "tsx": "^4.23.1",
     "typescript": "^5",
     "vitest": "^4.0.18"
   }

@@ -46,23 +46,6 @@ export default function PricingPage() {
         { text: "PYQ Hub — all subjects", included: true },
       ],
     },
-    {
-      name: "Pro (Institute)",
-      subtitle: "For education institutions",
-      price: null, // custom pricing
-      priceDisplay: "₹500–1000",
-      priceNote: "per student/year · bulk pricing",
-      cta: { label: "Contact sales", variant: "outline" as const },
-      sectionLabel: "Includes everything in Pro, plus",
-      features: [
-        { text: "Unlimited students enrolled", included: true },
-        { text: "Unlimited teachers", included: true },
-        { text: "Unlimited classes", included: true },
-        { text: "Batch analytics dashboard", included: true },
-        { text: "Custom syllabus upload", included: true },
-        { text: "Priority support", included: true },
-      ],
-    },
   ];
 
   const handleCtaClick = (planName: string) => {
@@ -70,8 +53,6 @@ export default function PricingPage() {
       initiateCheckout({
         planId: annual ? "premium_annual" : "premium_monthly",
       });
-    } else if (planName === "Pro (Institute)") {
-      window.location.href = "mailto:support@gradepath.ai";
     }
   };
 
@@ -129,10 +110,10 @@ export default function PricingPage() {
         </div>
       </section>
 
-      {/* Back to Dashboard */}
+      {/* Back to Home */}
       <div className="pricing-back">
         <Link href="/">
-          ← Back to Dashboard
+          ← Back to Home
         </Link>
       </div>
     </div>

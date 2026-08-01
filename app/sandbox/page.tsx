@@ -5,7 +5,7 @@ import type { ChangeEvent, InputHTMLAttributes, ReactNode } from "react";
 import type { SandboxStudyMode } from "@/lib/types";
 
 // ── Icons ────────────────────────────────────────────────────────────────────
-const IconTarget  = ({ color = "#10a3f9", size = 18 }) => (
+const IconTarget  = ({ color = "var(--accent-primary)", size = 18 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
   </svg>
@@ -51,7 +51,7 @@ const MODES: Array<{ value: SandboxStudyMode; label: string }> = [
   { value: "step-by-step",     label: "Step-by-Step Solution" },
 ];
 
-const MODE_TIPS = {
+const MODE_TIPS: Record<string, string> = {
   "concept-refresh":  "Summarize key concepts in a concise way.",
   "formula-drill":    "Focus on formulas and provide worked examples.",
   "past-paper":       "Create exam-style questions and answers.",
@@ -62,15 +62,15 @@ const MODE_TIPS = {
   "step-by-step":     "Break down the solution into clear steps.",
 };
 
-const MODE_TEXT = {
-  "concept-refresh":  "Give a concise concept refresh",
-  "formula-drill":    "Drill formulas with 2 worked examples",
-  "past-paper":       "Generate 2 past-paper style questions with answers",
-  "flashcards":       "Create 6 flashcards",
-  "mistake-fix":      "List common mistakes and fixes",
-  "compare-contrast": "Compare and contrast two concepts with examples",
-  "case-study":       "Analyze a case study and provide recommendations",
-  "step-by-step":     "Give a step-by-step solution to a problem",
+const MODE_HINTS: Record<string, string> = {
+  "concept-refresh":  "Key ideas, concisely",
+  "formula-drill":    "Formulae + worked examples",
+  "past-paper":       "Exam-format questions",
+  "flashcards":       "Quick Q&A cards",
+  "mistake-fix":      "Errors & how to fix them",
+  "compare-contrast": "Side-by-side analysis",
+  "case-study":       "Scenario analysis",
+  "step-by-step":     "Guided solution walkthrough",
 };
 
 type ConstraintsState = {
@@ -85,32 +85,6 @@ type Difficulty = "easy" | "medium" | "hard";
 type RecapStyle = "one-line" | "summary" | "none";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-function buildPrompt(
-  mode: SandboxStudyMode,
-  topic: string,
-  constraints: ConstraintsState,
-  custom: string,
-  format: AnswerFormat,
-  difficulty: Difficulty,
-  examples: boolean,
-  refs: boolean,
-  followUp: number,
-  recap: RecapStyle
-) {
-  const t = topic?.trim() || "[insert your topic]";
-  const parts = [`${MODE_TEXT[mode] || "Explain"} for ${t}.`];
-  if (custom?.trim())   parts.push(`Instructions: ${custom.trim()}`);
-  parts.push(`Format: ${format || "paragraph"}. Difficulty: ${difficulty || "medium"}.`);
-  if (examples)         parts.push("Include relevant examples.");
-  if (refs)             parts.push("Include references where possible.");
-  parts.push(`Limit to ${constraints.sentences} sentences${constraints.bullets ? ", bullet-only" : ""}.`);
-  if (constraints.hints)  parts.push("Reveal hints first, then full answer.");
-  if (constraints.rubric) parts.push("Provide a brief rubric-style critique (clarity, correctness, conciseness).");
-  if (recap !== "none")   parts.push(`End with a ${recap === "one-line" ? "one-line recap" : "summary recap"}.`);
-  if (followUp > 0)       parts.push(`Add ${followUp} follow-up question${followUp > 1 ? "s" : ""}.`);
-  return parts.join(" ");
-}
-
 function randomFrom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
@@ -130,15 +104,7 @@ const inputStyle = {
   transition: "border-color 0.15s",
 };
 
-const labelStyle = { fontSize: 11, fontWeight: 700, color: "#737373", textTransform: "uppercase", letterSpacing: "0.07em", marginBottom: 5, display: "block" };
-
-const pillBtn = (active: boolean, colors: { bg: string; border: string; text: string }) => ({
-  padding: "7px 16px", borderRadius: 20, fontSize: 12, fontWeight: 700,
-  border: `1.5px solid ${active ? colors.border : "#2a2a2a"}`,
-  background: active ? colors.bg : "#171717",
-  color: active ? colors.text : "#737373",
-  cursor: "pointer", transition: "all 0.15s ease",
-});
+const labelStyle = { fontSize: 11, fontWeight: 700, color: "#737373", textTransform: "uppercase" as const, letterSpacing: "0.07em", marginBottom: 5, display: "block" };
 
 // ── Field components ──────────────────────────────────────────────────────────
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -165,7 +131,7 @@ function Select<T extends string>({
     <Field label={label}>
       <select value={value} onChange={(e) => onChange(e.target.value as T)}
         style={inputStyle}
-        onFocus={e => e.target.style.borderColor = "rgba(16,163,249,0.3)"}
+        onFocus={e => e.target.style.borderColor = "rgba(130,81,238,0.3)"}
         onBlur={e => e.target.style.borderColor = "#2a2a2a"}>
         {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
@@ -177,7 +143,7 @@ function Input({ label, ...props }: { label: string } & InputHTMLAttributes<HTML
   return (
     <Field label={label}>
       <input {...props} style={inputStyle}
-        onFocus={e => e.target.style.borderColor = "rgba(16,163,249,0.3)"}
+        onFocus={e => e.target.style.borderColor = "rgba(130,81,238,0.3)"}
         onBlur={e => e.target.style.borderColor = "#2a2a2a"} />
     </Field>
   );
@@ -195,7 +161,7 @@ function Toggle({
   return (
     <label style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", userSelect: "none" }}>
       <div style={{ position: "relative", width: 36, height: 20, flexShrink: 0 }}>
-        <div style={{ position: "absolute", inset: 0, borderRadius: 99, background: checked ? "#10a3f9" : "#2a2a2a", transition: "background 0.2s" }} />
+        <div style={{ position: "absolute", inset: 0, borderRadius: 99, background: checked ? "#8251ee" : "#2a2a2a", transition: "background 0.2s" }} />
         <div style={{ position: "absolute", top: 2, left: checked ? 18 : 2, width: 16, height: 16, borderRadius: "50%", background: "#171717", boxShadow: "0 1px 4px rgba(0,0,0,.15)", transition: "left 0.2s" }} />
         <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} style={{ position: "absolute", opacity: 0, width: 0, height: 0 }} />
       </div>
@@ -214,8 +180,8 @@ function CopyButton({ text }: { text: string }) {
     <button onClick={copy} style={{
       display: "flex", alignItems: "center", gap: 6,
       padding: "6px 14px", borderRadius: 8, fontSize: 12, fontWeight: 700,
-      background: copied ? "rgba(34,197,94,0.12)" : "linear-gradient(135deg,#10a3f9,#10a3f9)",
-      color: copied ? "#22c55e" : "#171717",
+      background: copied ? "rgba(34,197,94,0.12)" : "var(--accent-primary)",
+      color: copied ? "#22c55e" : "#fff",
       border: copied ? "1px solid rgba(34,197,94,0.35)" : "none",
       cursor: "pointer", transition: "all 0.2s",
     }}>
@@ -226,7 +192,6 @@ function CopyButton({ text }: { text: string }) {
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 export default function SandboxPage() {
-  const [activeTab,          setActiveTab]          = useState("lab");
   const [studyMode,          setStudyMode]          = useState<SandboxStudyMode>("concept-refresh");
   const [studyTopic,         setStudyTopic]         = useState("");
   const [customInstructions, setCustomInstructions] = useState("");
@@ -249,6 +214,10 @@ export default function SandboxPage() {
     }
   });
 
+  const [isBuildingPrompt,   setIsBuildingPrompt]   = useState(false);
+  const [buildError,         setBuildError]         = useState<string | null>(null);
+
+  // Lab state — preserved, unchanged
   const [labStatus, setLabStatus] = useState<"checking" | "online" | "offline">("checking");
   const [labStatusMessage, setLabStatusMessage] = useState("");
   const [labBackend, setLabBackend] = useState<"mini-gpt" | "karpathy">("mini-gpt");
@@ -360,10 +329,48 @@ export default function SandboxPage() {
   const con = <K extends keyof ConstraintsState>(key: K, val: ConstraintsState[K]) =>
     setConstraints((c) => ({ ...c, [key]: val }));
 
-  const handleBuild = () => {
-    const p = buildPrompt(studyMode, studyTopic, constraints, customInstructions, answerFormat, difficulty, includeExamples, includeReferences, followUpCount, recapStyle);
-    setBuiltPrompt(p);
+  // ── Build prompt via API ──
+  const handleBuild = async () => {
+    if (!studyTopic.trim()) {
+      setBuildError("Please enter a topic before building the prompt.");
+      return;
+    }
+    setBuildError(null);
+    setIsBuildingPrompt(true);
+    setBuiltPrompt("");
     setEditingPrompt(null);
+
+    try {
+      const res = await fetch("/api/sandbox/build-prompt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: studyMode,
+          topic: studyTopic,
+          difficulty,
+          answerFormat,
+          sentences: constraints.sentences,
+          bullets: constraints.bullets,
+          hints: constraints.hints,
+          rubric: constraints.rubric,
+          includeExamples,
+          includeReferences,
+          followUpCount,
+          recapStyle,
+          customInstructions,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to generate prompt");
+      }
+      setBuiltPrompt(data.prompt);
+    } catch (e: any) {
+      setBuildError(e.message || "Something went wrong. Please try again.");
+    } finally {
+      setIsBuildingPrompt(false);
+    }
   };
 
   const handleRandomize = () => {
@@ -395,8 +402,8 @@ export default function SandboxPage() {
         {/* ── Header ── */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 28, flexWrap: "wrap", gap: 12 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{ width: 42, height: 42, borderRadius: 12, background: "linear-gradient(135deg,#10a3f9,#10a3f9)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 12px rgba(99,102,241,.3)", flexShrink: 0 }}>
-              <IconTarget color="#171717" size={20} />
+            <div style={{ width: 42, height: 42, borderRadius: 12, background: "var(--accent-primary)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 12px rgba(130,81,238,.3)", flexShrink: 0 }}>
+              <IconTarget color="#fff" size={20} />
             </div>
             <div>
               <h1 style={{ fontSize: 22, fontWeight: 800, color: "#fafafa", letterSpacing: "-0.02em" }}>Exam Prompt Builder</h1>
@@ -408,238 +415,259 @@ export default function SandboxPage() {
           </span>
         </div>
 
-        {/* ── Tabs ── */}
-        <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
-          {[["study", "🎯", "Study"], ["about", "📖", "About"]].map(([id, icon, label]) => (
-            <button key={id} onClick={() => setActiveTab(id)} style={pillBtn(activeTab === id, { bg: "rgba(16,163,249,0.12)", border: "rgba(16,163,249,0.3)", text: "#10a3f9" })}>
-              {icon} {label}
-            </button>
-          ))}
-        </div>
-       
-        {/* ── Study Tab ── */}
-        {activeTab === "study" && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        {/* ── Study Builder ── */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
 
-            {/* Builder card */}
-            <div style={card({ padding: "24px" })}>
+          {/* Builder card */}
+          <div style={card({ padding: "24px" })}>
 
-              {/* Tip banner */}
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(16,163,249,0.12)", border: "1px solid rgba(16,163,249,0.3)", borderRadius: 10, padding: "10px 14px", marginBottom: 20, gap: 12, flexWrap: "wrap" }}>
-                <p style={{ fontSize: 12, color: "#4338CA", fontWeight: 500, flex: 1 }}>
-                  <span style={{ fontWeight: 800 }}>Tip: </span>{MODE_TIPS[studyMode]}
-                </p>
-                <button onClick={handleRandomize} style={{
-                  display: "flex", alignItems: "center", gap: 6,
-                  fontSize: 12, fontWeight: 700, color: "#10a3f9",
-                  background: "#171717", border: "1.5px solid rgba(16,163,249,0.3)",
-                  borderRadius: 8, padding: "6px 14px", cursor: "pointer",
-                  flexShrink: 0,
-                }}>
-                  <IconDice size={14} /> Randomize
-                </button>
-              </div>
-
-              <h2 style={{ fontSize: 15, fontWeight: 800, color: "#fafafa", marginBottom: 4 }}>Configure Your Prompt</h2>
-              <p style={{ fontSize: 12, color: "#737373", marginBottom: 20 }}>
-                Build a focused, exam-style prompt you can paste into the main Study AI.
+            {/* Inline description — replaces About tab */}
+            <div style={{
+              background: "rgba(130,81,238,0.06)",
+              border: "1px solid rgba(130,81,238,0.15)",
+              borderRadius: 10,
+              padding: "10px 14px",
+              marginBottom: 20,
+              display: "flex",
+              alignItems: "flex-start",
+              gap: 10,
+            }}>
+              <span style={{ fontSize: 14, marginTop: 1, flexShrink: 0 }}>💡</span>
+              <p style={{ fontSize: 12, color: "#8b8b9e", lineHeight: 1.6 }}>
+                This tool <strong style={{ color: "var(--accent-primary)", fontWeight: 500 }}>
+                builds the prompt</strong> — not the answer. Configure your topic, mode, and
+                constraints below, then click <strong style={{ color: "var(--accent-primary)", fontWeight: 500 }}>
+                Build Prompt</strong> to get a ready-to-paste prompt for the Study AI.
               </p>
+            </div>
 
-              {/* Form grid */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 14 }}>
-                <Select label="Study Mode" value={studyMode} onChange={setStudyMode}
-                  options={MODES} />
-                <Input label="Topic / Chapter" value={studyTopic} onChange={(e: ChangeEvent<HTMLInputElement>) => setStudyTopic(e.target.value)}
-                  placeholder="e.g. Photosynthesis, Derivatives…" />
-                <Input label="Custom Instructions" value={customInstructions} onChange={(e: ChangeEvent<HTMLInputElement>) => setCustomInstructions(e.target.value)}
-                  placeholder="Any extra keywords…" />
-                <Select label="Answer Format" value={answerFormat} onChange={setAnswerFormat}
-                  options={[{value:"paragraph",label:"Paragraph"},{value:"list",label:"List"},{value:"table",label:"Table"},{value:"diagram",label:"Diagram"}]} />
-                <Select label="Difficulty" value={difficulty} onChange={setDifficulty}
-                  options={[{value:"easy",label:"Easy"},{value:"medium",label:"Medium"},{value:"hard",label:"Hard"}]} />
-                <Input label="Answer Length (sentences)" type="number" min={1} max={10}
-                  value={constraints.sentences} onChange={(e: ChangeEvent<HTMLInputElement>) => con("sentences", Number(e.target.value))} />
-                <Input label="Follow-up Questions" type="number" min={0} max={5}
-                  value={followUpCount} onChange={(e: ChangeEvent<HTMLInputElement>) => setFollowUpCount(Number(e.target.value))} />
-                <Select label="Recap Style" value={recapStyle} onChange={setRecapStyle}
-                  options={[{value:"one-line",label:"One-line"},{value:"summary",label:"Summary"},{value:"none",label:"None"}]} />
-              </div>
-
-              {/* Toggles */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 12, marginTop: 18, padding: "16px", background: "#1f1f1f", borderRadius: 12, border: "1px solid #0a0a0a" }}>
-                <Toggle checked={includeExamples}      onChange={setIncludeExamples}   label="Include Examples" />
-                <Toggle checked={includeReferences}    onChange={setIncludeReferences} label="Include References" />
-                <Toggle checked={constraints.bullets}  onChange={(v: boolean) => con("bullets", v)}  label="Bullet-only Answers" />
-                <Toggle checked={constraints.hints}    onChange={(v: boolean) => con("hints", v)}    label="Hint-first (Reveal Gradually)" />
-                <Toggle checked={constraints.rubric}   onChange={(v: boolean) => con("rubric", v)}   label="Rubric-style Critique" />
-              </div>
-
-              {/* Build button */}
-              <button onClick={handleBuild} style={{
-                marginTop: 20, width: "100%", padding: "13px",
-                background: "linear-gradient(135deg,#10a3f9,#10a3f9)",
-                color: "#171717", fontSize: 14, fontWeight: 700,
-                border: "none", borderRadius: 12, cursor: "pointer",
-                boxShadow: "0 4px 14px rgba(99,102,241,.3)",
-                display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+            {/* Tip row */}
+            <div style={{
+              display: "flex", alignItems: "center", justifyContent: "space-between",
+              background: "rgba(255,255,255,0.025)", border: "1px solid rgba(255,255,255,0.06)",
+              borderRadius: 9, padding: "9px 13px", marginBottom: 20, gap: 12, flexWrap: "wrap",
+            }}>
+              <p style={{ fontSize: 12, color: "#6b6b7e", flex: 1 }}>
+                <span style={{ color: "#f5c57a", fontWeight: 700, marginRight: 6 }}>TIP</span>
+                {MODE_TIPS[studyMode]}
+              </p>
+              <button onClick={handleRandomize} style={{
+                display: "flex", alignItems: "center", gap: 6,
+                fontSize: 12, fontWeight: 700, color: "#8b8b9e",
+                background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
+                borderRadius: 8, padding: "6px 14px", cursor: "pointer", flexShrink: 0,
               }}>
-                <IconTarget color="#171717" size={16} /> Build Prompt
+                <IconDice size={14} /> Randomize
               </button>
             </div>
 
-            {/* Generated prompt box */}
-            {builtPrompt && (
-              <div style={card({ padding: "20px" })}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14, flexWrap: "wrap", gap: 8 }}>
-                  <h3 style={{ fontSize: 13, fontWeight: 800, color: "#fafafa" }}>Generated Prompt</h3>
-                  <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                    <button onClick={() => setEditingPrompt(editingPrompt !== null ? null : builtPrompt)} style={{
-                      display: "flex", alignItems: "center", gap: 5, padding: "6px 12px", borderRadius: 8,
-                      fontSize: 12, fontWeight: 600, color: "#a3a3a3",
-                      background: "#1f1f1f", border: "1px solid #2a2a2a", cursor: "pointer",
-                    }}>
-                      <IconEdit size={13}/> {editingPrompt !== null ? "Cancel" : "Edit"}
-                    </button>
-                    {editingPrompt !== null && (
-                      <button onClick={() => { setBuiltPrompt(editingPrompt); setEditingPrompt(null); }} style={{
-                        display: "flex", alignItems: "center", gap: 5, padding: "6px 12px", borderRadius: 8,
-                        fontSize: 12, fontWeight: 700, color: "#171717",
-                        background: "linear-gradient(135deg,#10a3f9,#10a3f9)", border: "none", cursor: "pointer",
-                      }}>
-                        <IconCheck size={13}/> Save
-                      </button>
-                    )}
-                    <CopyButton text={currentPrompt} />
-                    <button onClick={() => { if (!favorites.includes(currentPrompt)) setFavorites(f => [...f, currentPrompt]); }} style={{
-                      display: "flex", alignItems: "center", gap: 5, padding: "6px 12px", borderRadius: 8,
-                      fontSize: 12, fontWeight: 700, color: "#a855f7",
-                      background: "rgba(168,85,247,0.12)", border: "1px solid rgba(168,85,247,0.3)", cursor: "pointer",
-                    }}>
-                      <IconStar size={12}/> Save
-                    </button>
+            {/* Study mode cards */}
+            <p style={{ fontSize: 10, fontWeight: 700, color: "#5d5d6e", letterSpacing: "0.06em", marginBottom: 10 }}>
+              STUDY MODE
+            </p>
+            <div style={{
+              display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 20,
+            }}>
+              {MODES.map((m) => (
+                <button
+                  key={m.value}
+                  onClick={() => setStudyMode(m.value)}
+                  style={{
+                    padding: "8px 16px",
+                    borderRadius: 9,
+                    border: `1px solid ${studyMode === m.value ? "rgba(130,81,238,0.4)" : "rgba(255,255,255,0.08)"}`,
+                    background: studyMode === m.value ? "rgba(130,81,238,0.12)" : "rgba(255,255,255,0.03)",
+                    cursor: "pointer",
+                    transition: "all 0.15s",
+                    textAlign: "left" as const,
+                  }}
+                >
+                  <div style={{
+                    fontSize: 12.5, fontWeight: 500, marginBottom: 2,
+                    color: studyMode === m.value ? "#fff" : "#8b8b9e",
+                  }}>
+                    {m.label}
                   </div>
-                </div>
+                  <div style={{
+                    fontSize: 10,
+                    color: studyMode === m.value ? "var(--accent-primary)" : "#4a4a5a",
+                  }}>
+                    {MODE_HINTS[m.value]}
+                  </div>
+                </button>
+              ))}
+            </div>
 
-                {editingPrompt !== null ? (
-                  <textarea value={editingPrompt} onChange={(e) => setEditingPrompt(e.target.value)}
-                    style={{ width: "100%", minHeight: 100, padding: "12px", background: "#1f1f1f", border: "1px solid rgba(16,163,249,0.3)", borderRadius: 10, fontSize: 13, color: "#a3a3a3", fontFamily: "inherit", lineHeight: 1.6, resize: "vertical" }} />
-                ) : (
-                  <div style={{ background: "#1f1f1f", border: "1px solid #0a0a0a", borderRadius: 10, padding: "14px", fontSize: 13, color: "#a3a3a3", lineHeight: 1.7, whiteSpace: "pre-wrap" }}>
-                    {builtPrompt}
-                  </div>
-                )}
-              </div>
+            <h2 style={{ fontSize: 15, fontWeight: 800, color: "#fafafa", marginBottom: 4 }}>Configure Your Prompt</h2>
+            <p style={{ fontSize: 12, color: "#737373", marginBottom: 20 }}>
+              Build a focused, exam-style prompt you can paste into the main Study AI.
+            </p>
+
+            {/* Form grid — Study Mode dropdown removed */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 14 }}>
+              <Input label="Topic / Chapter" value={studyTopic} onChange={(e: ChangeEvent<HTMLInputElement>) => setStudyTopic(e.target.value)}
+                placeholder="e.g. Photosynthesis, Derivatives…" />
+              <Input label="Custom Instructions" value={customInstructions} onChange={(e: ChangeEvent<HTMLInputElement>) => setCustomInstructions(e.target.value)}
+                placeholder="Any extra keywords…" />
+              <Select label="Answer Format" value={answerFormat} onChange={setAnswerFormat}
+                options={[{value:"paragraph",label:"Paragraph"},{value:"list",label:"List"},{value:"table",label:"Table"},{value:"diagram",label:"Diagram"}]} />
+              <Select label="Difficulty" value={difficulty} onChange={setDifficulty}
+                options={[{value:"easy",label:"Easy"},{value:"medium",label:"Medium"},{value:"hard",label:"Hard"}]} />
+              <Input label="Answer Length (sentences)" type="number" min={1} max={10}
+                value={constraints.sentences} onChange={(e: ChangeEvent<HTMLInputElement>) => con("sentences", Number(e.target.value))} />
+              <Input label="Follow-up Questions" type="number" min={0} max={5}
+                value={followUpCount} onChange={(e: ChangeEvent<HTMLInputElement>) => setFollowUpCount(Number(e.target.value))} />
+              <Select label="Recap Style" value={recapStyle} onChange={setRecapStyle}
+                options={[{value:"one-line",label:"One-line"},{value:"summary",label:"Summary"},{value:"none",label:"None"}]} />
+            </div>
+
+            {/* Toggles */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 12, marginTop: 18, padding: "16px", background: "#1f1f1f", borderRadius: 12, border: "1px solid #0a0a0a" }}>
+              <Toggle checked={includeExamples}      onChange={setIncludeExamples}   label="Include Examples" />
+              <Toggle checked={includeReferences}    onChange={setIncludeReferences} label="Include References" />
+              <Toggle checked={constraints.bullets}  onChange={(v: boolean) => con("bullets", v)}  label="Bullet-only Answers" />
+              <Toggle checked={constraints.hints}    onChange={(v: boolean) => con("hints", v)}    label="Hint-first (Reveal Gradually)" />
+              <Toggle checked={constraints.rubric}   onChange={(v: boolean) => con("rubric", v)}   label="Rubric-style Critique" />
+            </div>
+
+            {/* Build error */}
+            {buildError && (
+              <p style={{ fontSize: 12, color: "#f08080", marginTop: 14, marginBottom: -6 }}>
+                ⚠ {buildError}
+              </p>
             )}
 
-            {/* Favorites */}
-            {favorites.length > 0 && (
-              <div style={card({ padding: "20px" })}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12, gap: 8 }}>
-                  <h3 style={{ fontSize: 13, fontWeight: 800, color: "#fafafa", display: "flex", alignItems: "center", gap: 6 }}>
-                    <span style={{ color: "#a855f7" }}><IconStar size={14}/></span> Saved Prompts
-                  </h3>
-                  <button
-                    onClick={() => setFavorites([])}
-                    style={{
-                      fontSize: 11,
-                      fontWeight: 600,
-                      color: "#737373",
-                      background: "transparent",
-                      border: "none",
-                      cursor: "pointer",
-                    }}
-                    title="Clear all favorites"
-                  >
-                    Clear all
+            {/* Build button */}
+            <button
+              onClick={handleBuild}
+              disabled={isBuildingPrompt || !studyTopic.trim()}
+              style={{
+                marginTop: 20, width: "100%", padding: "13px",
+                background: isBuildingPrompt || !studyTopic.trim()
+                  ? "rgba(130,81,238,0.35)"
+                  : "var(--accent-primary)",
+                color: "#fff",
+                fontSize: 14, fontWeight: 700,
+                border: "none", borderRadius: 12,
+                cursor: isBuildingPrompt || !studyTopic.trim() ? "not-allowed" : "pointer",
+                display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                transition: "background 0.15s",
+              }}
+            >
+              {isBuildingPrompt
+                ? <><span className="copilot-spinner" style={{ width: 16, height: 16 }} /> Building prompt...</>
+                : <><IconTarget color="#fff" size={16} /> Build Prompt</>
+              }
+            </button>
+          </div>
+
+          {/* Loading skeleton */}
+          {isBuildingPrompt && (
+            <div style={{
+              background: "#171717", border: "1px solid #2a2a2a",
+              borderRadius: 16, padding: 20, marginTop: 0,
+            }}>
+              <div style={{ height: 12, width: "30%", background: "#2a2a2a", borderRadius: 6, marginBottom: 14 }} />
+              {[100, 85, 92, 70].map((w, i) => (
+                <div key={i} style={{
+                  height: 10, width: `${w}%`, background: "#1f1f1f",
+                  borderRadius: 5, marginBottom: 10,
+                  animation: "pulse 1.5s ease-in-out infinite",
+                  animationDelay: `${i * 0.1}s`,
+                }} />
+              ))}
+            </div>
+          )}
+
+          {/* Generated prompt box */}
+          {builtPrompt && (
+            <div style={card({ padding: "20px" })}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14, flexWrap: "wrap", gap: 8 }}>
+                <h3 style={{ fontSize: 13, fontWeight: 800, color: "#fafafa" }}>Generated Prompt</h3>
+                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  <button onClick={() => setEditingPrompt(editingPrompt !== null ? null : builtPrompt)} style={{
+                    display: "flex", alignItems: "center", gap: 5, padding: "6px 12px", borderRadius: 8,
+                    fontSize: 12, fontWeight: 600, color: "#a3a3a3",
+                    background: "#1f1f1f", border: "1px solid #2a2a2a", cursor: "pointer",
+                  }}>
+                    <IconEdit size={13}/> {editingPrompt !== null ? "Cancel" : "Edit"}
+                  </button>
+                  {editingPrompt !== null && (
+                    <button onClick={() => { setBuiltPrompt(editingPrompt); setEditingPrompt(null); }} style={{
+                      display: "flex", alignItems: "center", gap: 5, padding: "6px 12px", borderRadius: 8,
+                      fontSize: 12, fontWeight: 700, color: "#fff",
+                      background: "var(--accent-primary)", border: "none", cursor: "pointer",
+                    }}>
+                      <IconCheck size={13}/> Save
+                    </button>
+                  )}
+                  <CopyButton text={currentPrompt} />
+                  <button onClick={() => { if (!favorites.includes(currentPrompt)) setFavorites(f => [...f, currentPrompt]); }} style={{
+                    display: "flex", alignItems: "center", gap: 5, padding: "6px 12px", borderRadius: 8,
+                    fontSize: 12, fontWeight: 700, color: "#a855f7",
+                    background: "rgba(168,85,247,0.12)", border: "1px solid rgba(168,85,247,0.3)", cursor: "pointer",
+                  }}>
+                    <IconStar size={12}/> Save
                   </button>
                 </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                  {favorites.map((fp, i) => (
-                    <div key={i} style={{ background: "#1f1f1f", border: "1px solid #2a2a2a", borderRadius: 10, padding: "12px 14px" }}>
-                      <p style={{ fontSize: 12, color: "#a3a3a3", lineHeight: 1.6, marginBottom: 10 }}>{fp}</p>
-                      <div style={{ display: "flex", gap: 8 }}>
-                        <button onClick={() => { setBuiltPrompt(fp); setEditingPrompt(null); }} style={{
-                          fontSize: 12, fontWeight: 700, color: "#171717",
-                          background: "linear-gradient(135deg,#10a3f9,#10a3f9)",
-                          border: "none", borderRadius: 8, padding: "5px 14px", cursor: "pointer",
-                        }}>Use</button>
-                        <CopyButton text={fp} />
-                        <button onClick={() => setFavorites(f => f.filter((_, j) => j !== i))} style={{
-                          fontSize: 12, fontWeight: 600, color: "#737373",
-                          background: "#171717", border: "1px solid #2a2a2a",
-                          borderRadius: 8, padding: "5px 12px", cursor: "pointer",
-                        }}>Remove</button>
-                      </div>
-                    </div>
-                  ))}
+              </div>
+
+              {editingPrompt !== null ? (
+                <textarea value={editingPrompt} onChange={(e) => setEditingPrompt(e.target.value)}
+                  style={{ width: "100%", minHeight: 100, padding: "12px", background: "#1f1f1f", border: "1px solid rgba(130,81,238,0.3)", borderRadius: 10, fontSize: 13, color: "#a3a3a3", fontFamily: "inherit", lineHeight: 1.6, resize: "vertical" }} />
+              ) : (
+                <div style={{ background: "#1f1f1f", border: "1px solid #0a0a0a", borderRadius: 10, padding: "14px", fontSize: 13, color: "#a3a3a3", lineHeight: 1.7, whiteSpace: "pre-wrap" }}>
+                  {builtPrompt}
                 </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* ── About Tab ── */}
-        {activeTab === "about" && (
-          <div style={card({ padding: "28px" })}>
-            <h2 style={{ fontSize: 18, fontWeight: 800, color: "#fafafa", marginBottom: 20 }}>About This Module</h2>
-
-            {([
-              {
-                title: "What Is This?",
-                content: "The Exam Prompt Builder helps you craft high-quality, rubric-aligned prompts for exam preparation. Choose a study mode, enter your topic, set constraints, and generate a prompt you can copy straight into the main Study AI for detailed answers.",
-                type: "text",
-              },
-              {
-                title: "How To Use",
-                type: "list",
-                items: [
-                  ["Study Tab", "Select a mode (Concept Refresh, Formula Drill, Past-Paper, Flashcards, or Common Mistakes)"],
-                  ["Topic", "Enter the subject or chapter you want to revise"],
-                  ["Constraints", "Set answer length, bullet format, hints, and rubric critique"],
-                  ["Build Prompt", "Click to generate an optimised prompt"],
-                  ["Copy", "Paste the prompt into the main Study AI for a full answer"],
-                ],
-              },
-              {
-                title: "Study Modes",
-                type: "list",
-                items: [
-                  ["Concept Refresh", "Quick summary of key ideas"],
-                  ["Formula Drill", "Formulae with worked examples"],
-                  ["Past-Paper Style", "Exam-format questions with model answers"],
-                  ["Flashcards", "Quick-fire Q&A cards"],
-                  ["Common Mistakes", "Frequent errors and how to fix them"],
-                ],
-              },
-            ] as Array<
-              | { title: string; type: "text"; content: string }
-              | { title: string; type: "list"; items: Array<[string, string]> }
-            >).map((sec) => (
-              <div key={sec.title} style={{ marginBottom: 24 }}>
-                <h3 style={{ fontSize: 12, fontWeight: 800, color: "#10a3f9", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 10 }}>{sec.title}</h3>
-                {sec.type === "text" && <p style={{ fontSize: 13, color: "#a3a3a3", lineHeight: 1.75 }}>{sec.content}</p>}
-                {sec.type === "list" && (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                    {sec.items.map(([key, val]) => (
-                      <div key={key} style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
-                        <span style={{ width: 6, height: 6, borderRadius: "50%", background: "rgba(16,163,249,0.3)", flexShrink: 0, marginTop: 6 }} />
-                        <p style={{ fontSize: 13, color: "#a3a3a3", lineHeight: 1.6 }}><strong style={{ color: "#fafafa" }}>{key}</strong> — {val}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-
-            {/* Tip card */}
-            <div style={{ background: "rgba(168,85,247,0.12)", border: "1px solid rgba(168,85,247,0.3)", borderRadius: 12, padding: "16px 18px" }}>
-              <h3 style={{ fontSize: 12, fontWeight: 800, color: "#a855f7", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>💡 Good to Know</h3>
-              <p style={{ fontSize: 13, color: "#a855f7", lineHeight: 1.7 }}>
-                This tool is a <strong>prompt maker</strong>, not an AI model. It builds the best possible prompt for your exam topic so that when you paste it into the Study AI, you get focused, rubric-aligned answers every time.
-              </p>
+              )}
             </div>
-          </div>
-        )}
+          )}
+
+          {/* Favorites */}
+          {favorites.length > 0 && (
+            <div style={card({ padding: "20px" })}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12, gap: 8 }}>
+                <h3 style={{ fontSize: 13, fontWeight: 800, color: "#fafafa", display: "flex", alignItems: "center", gap: 6 }}>
+                  <span style={{ color: "#a855f7" }}><IconStar size={14}/></span> Saved Prompts
+                </h3>
+                <button
+                  onClick={() => setFavorites([])}
+                  style={{
+                    fontSize: 11,
+                    fontWeight: 600,
+                    color: "#737373",
+                    background: "transparent",
+                    border: "none",
+                    cursor: "pointer",
+                  }}
+                  title="Clear all favorites"
+                >
+                  Clear all
+                </button>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {favorites.map((fp, i) => (
+                  <div key={i} style={{ background: "#1f1f1f", border: "1px solid #2a2a2a", borderRadius: 10, padding: "12px 14px" }}>
+                    <p style={{ fontSize: 12, color: "#a3a3a3", lineHeight: 1.6, marginBottom: 10 }}>{fp}</p>
+                    <div style={{ display: "flex", gap: 8 }}>
+                      <button onClick={() => { setBuiltPrompt(fp); setEditingPrompt(null); }} style={{
+                        fontSize: 12, fontWeight: 700, color: "#fff",
+                        background: "var(--accent-primary)",
+                        border: "none", borderRadius: 8, padding: "5px 14px", cursor: "pointer",
+                      }}>Use</button>
+                      <CopyButton text={fp} />
+                      <button onClick={() => setFavorites(f => f.filter((_, j) => j !== i))} style={{
+                        fontSize: 12, fontWeight: 600, color: "#737373",
+                        background: "#171717", border: "1px solid #2a2a2a",
+                        borderRadius: 8, padding: "5px 12px", cursor: "pointer",
+                      }}>Remove</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
 
       </div>
     </div>

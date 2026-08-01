@@ -81,7 +81,6 @@ export default function OnboardingPage() {
           semester: finalAnswers.semester || "",
           goal: finalAnswers.goal || "",
           subjects: subjectsList,
-          showToRecruiters: true,
         }),
       });
 

@@ -37,7 +37,6 @@ export async function POST(request: NextRequest) {
       ? body.subjects.filter((s: unknown): s is string => typeof s === "string" && s.trim().length > 0)
       : [];
     const nextExamDate = typeof body?.nextExamDate === "string" ? body.nextExamDate.trim() : "";
-    const showToRecruiters = Boolean(body?.showToRecruiters);
 
     const skip = Boolean(body?.skip);
 
@@ -89,7 +88,6 @@ export async function POST(request: NextRequest) {
       user_id: userId,
       email: email || dbProfile?.email || "",
       onboarding_complete: true,
-      show_to_recruiters: showToRecruiters,
       weak_topics: skip ? [] : subjects,
       preferences: {
         ...currentPrefs,
@@ -100,7 +98,6 @@ export async function POST(request: NextRequest) {
           semester,
           primary_goal: goal,
           subjects,
-          show_to_recruiters: showToRecruiters,
         }),
       },
       repeated_questions: existingRepeatedQuestions,

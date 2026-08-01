@@ -1,24 +1,32 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+const { mockFrom } = vi.hoisted(() => ({
+  mockFrom: vi.fn(() => ({
+    select: vi.fn(() => ({
+      eq: vi.fn(() => ({
+        eq: vi.fn(() => ({
+          single: vi.fn(() => Promise.resolve({ data: { chat_messages_used: 1 }, error: null })),
+        })),
+      })),
+    })),
+    update: vi.fn(() => ({
+      eq: vi.fn(() => ({
+        eq: vi.fn(() => Promise.resolve({ error: null })),
+      })),
+    })),
+  })),
+}));
 
 // Mock supabase
 vi.mock("./supabase", () => ({
   supabase: {
-    from: vi.fn(() => ({
-      select: vi.fn(() => ({
-        eq: vi.fn(() => ({
-          eq: vi.fn(() => ({
-            single: vi.fn(() => Promise.resolve({ data: { chat_messages_used: 1 }, error: null })),
-          })),
-        })),
-      })),
-      update: vi.fn(() => ({
-        eq: vi.fn(() => ({
-          eq: vi.fn(() => Promise.resolve({ error: null })),
-        })),
-      })),
-    })),
+    from: mockFrom,
+  },
+  supabaseAdmin: {
+    from: mockFrom,
   },
 }));
+
 
 import { checkCredit, DAILY_LIMITS } from "./credits-system";
 
@@ -30,9 +38,7 @@ describe("credits-system", () => {
   });
 
   it("blocks usage when limit reached", async () => {
-    // Override mock for this test
-    const { supabase } = await import("./supabase");
-    (supabase.from as any).mockImplementationOnce(() => ({
+    mockFrom.mockImplementationOnce(() => ({
       select: () => ({
         eq: () => ({
           eq: () => ({
@@ -40,10 +46,11 @@ describe("credits-system", () => {
           }),
         }),
       }),
-    }));
+    }) as any);
 
     const result = await checkCredit("u1", "chat_messages");
     expect(result.canUse).toBe(false);
     expect(result.remaining).toBe(0);
   });
 });
+

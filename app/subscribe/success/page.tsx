@@ -76,13 +76,7 @@ function SubscribeSuccessContent() {
         <div className="space-y-3">
           <Link href="/" className="w-full block">
             <button className="w-full rounded-[6px] bg-[var(--accent-blue)] px-4 py-3 font-semibold text-white transition-colors hover:brightness-110">
-              Go to Dashboard
-            </button>
-          </Link>
-
-          <Link href="/dashboard" className="w-full block">
-            <button className="w-full rounded-[6px] border border-[var(--border-subtle)] px-4 py-3 font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]">
-              View Analytics
+              Start Learning
             </button>
           </Link>
         </div>

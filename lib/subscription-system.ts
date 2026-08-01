@@ -1,5 +1,7 @@
-import { supabase } from './supabase';
+import { supabase, supabaseAdmin } from './supabase';
 import { checkCredit, CreditType } from './credits-system';
+
+const getDbClient = () => supabaseAdmin || supabase;
 
 export type SubscriptionTier = 'free' | 'premium' | 'pro';
 
@@ -14,16 +16,17 @@ export interface UserSubscription {
  * Get user's current subscription tier from profile
  */
 export async function getUserSubscription(userId: string): Promise<UserSubscription> {
+  const db = getDbClient();
   try {
     // Fetch user profile
-    const { data: profile, error: profileError } = await supabase
+    const { data: profile, error: profileError } = await db
       .from('user_profiles')
       .select('subscription_tier')
       .eq('user_id', userId)
       .single();
 
     if (profileError) {
-      console.error('[Subscription] Failed to fetch profile:', profileError);
+      console.warn('[Subscription] Failed to fetch profile, defaulting to free tier:', profileError);
       return { tier: 'free', status: 'active' };
     }
 
@@ -37,7 +40,7 @@ export async function getUserSubscription(userId: string): Promise<UserSubscript
     }
 
     // Check if active paid subscription exists
-    const { data: subscription, error: subError } = await supabase
+    const { data: subscription, error: subError } = await db
       .from('subscriptions')
       .select('status, expires_at, billing_cycle')
       .eq('user_id', userId)
@@ -48,7 +51,7 @@ export async function getUserSubscription(userId: string): Promise<UserSubscript
 
     if (subError && subError.code === 'PGRST116') {
       // No active subscription found - reset to free
-      await supabase
+      await db
         .from('user_profiles')
         .update({ subscription_tier: 'free' })
         .eq('user_id', userId);
@@ -57,13 +60,13 @@ export async function getUserSubscription(userId: string): Promise<UserSubscript
     }
 
     if (subError) {
-      console.error('[Subscription] Failed to fetch subscription:', subError);
+      console.warn('[Subscription] Failed to fetch subscription:', subError);
       return { tier: profile.subscription_tier, status: 'active' };
     }
 
     // Check if subscription has expired
     if (subscription && new Date(subscription.expires_at) < new Date()) {
-      await supabase
+      await db
         .from('user_profiles')
         .update({ subscription_tier: 'free' })
         .eq('user_id', userId);
@@ -78,7 +81,7 @@ export async function getUserSubscription(userId: string): Promise<UserSubscript
       billingCycle: subscription?.billing_cycle,
     };
   } catch (error) {
-    console.error('[Subscription] Unexpected error in getUserSubscription:', error);
+    console.warn('[Subscription] Unexpected error in getUserSubscription:', error);
     return { tier: 'free', status: 'active' };
   }
 }
@@ -166,8 +169,9 @@ export async function updateSubscriptionTier(
   userId: string,
   tier: SubscriptionTier
 ): Promise<boolean> {
+  const db = getDbClient();
   try {
-    const { error } = await supabase
+    const { error } = await db
       .from('user_profiles')
       .update({ subscription_tier: tier })
       .eq('user_id', userId);
@@ -184,54 +188,5 @@ export async function updateSubscriptionTier(
   }
 }
 
-/**
- * Check if an institute has remaining seats
- */
-export async function getInstituteLicenseStatus(teacherId: string): Promise<{
-  isLicensed: boolean;
-  totalSeats: number;
-  usedSeats: number;
-  remainingSeats: number;
-}> {
-  try {
-    // 1. Get license for teacher (or the institute they belong to)
-    const { data: license, error: licenseError } = await supabase
-      .from('institute_licenses')
-      .select('*')
-      .eq('owner_id', teacherId)
-      .eq('status', 'active')
-      .single();
 
-    if (licenseError || !license) {
-      return { isLicensed: false, totalSeats: 0, usedSeats: 0, remainingSeats: 0 };
-    }
 
-    // 2. Count total students enrolled across all classes owned by this teacher
-    const { data: classes } = await supabase
-      .from('classes')
-      .select('id')
-      .eq('teacher_id', teacherId);
-
-    if (!classes || classes.length === 0) {
-      return { isLicensed: true, totalSeats: license.total_seats, usedSeats: 0, remainingSeats: license.total_seats };
-    }
-
-    const classIds = classes.map(c => c.id);
-    const { count: usedSeats, error: countError } = await supabase
-      .from('class_enrollments')
-      .select('*', { count: 'exact', head: true })
-      .in('class_id', classIds);
-
-    if (countError) throw countError;
-
-    return {
-      isLicensed: true,
-      totalSeats: license.total_seats,
-      usedSeats: usedSeats || 0,
-      remainingSeats: Math.max(0, license.total_seats - (usedSeats || 0)),
-    };
-  } catch (error) {
-    console.error('[Subscription] Institute check failed:', error);
-    return { isLicensed: false, totalSeats: 0, usedSeats: 0, remainingSeats: 0 };
-  }
-}

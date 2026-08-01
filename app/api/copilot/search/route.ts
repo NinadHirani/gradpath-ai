@@ -10,6 +10,28 @@ import { resolveRequestUserId } from "@/lib/request-auth";
 
 export const maxDuration = 90; // Allow up to 90s for the full pipeline
 
+// Simple in-memory rate limiter — max 5 roadmap generations per user per 10 minutes
+const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+const RATE_LIMIT_MAX = 5;
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+
+function checkRateLimit(userId: string): { allowed: boolean; retryAfterSecs: number } {
+  const now = Date.now();
+  const entry = rateLimitMap.get(userId);
+
+  if (!entry || now > entry.resetAt) {
+    rateLimitMap.set(userId, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return { allowed: true, retryAfterSecs: 0 };
+  }
+
+  if (entry.count >= RATE_LIMIT_MAX) {
+    return { allowed: false, retryAfterSecs: Math.ceil((entry.resetAt - now) / 1000) };
+  }
+
+  entry.count += 1;
+  return { allowed: true, retryAfterSecs: 0 };
+}
+
 function debugLog(...args: unknown[]) {
   if (process.env.NODE_ENV !== "production") {
     console.log(...args);
@@ -20,6 +42,20 @@ export async function POST(req: NextRequest) {
   const auth = await resolveRequestUserId(req);
   if (!auth.ok) return auth.response;
   const userId = auth.userId;
+
+  const rateCheck = checkRateLimit(userId);
+  if (!rateCheck.allowed) {
+    return NextResponse.json(
+      {
+        error: `Too many roadmap requests. Please wait ${rateCheck.retryAfterSecs} seconds before trying again.`,
+        retryAfter: rateCheck.retryAfterSecs,
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rateCheck.retryAfterSecs) },
+      }
+    );
+  }
 
   try {
     const body = await req.json();

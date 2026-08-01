@@ -50,7 +50,7 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   // Protected paths that require authentication
-  const protectedPaths = ["/dashboard", "/copilot", "/study", "/pyq-analysis", "/career", "/flashcards", "/teacher", "/recruiter"];
+  const protectedPaths = ["/copilot", "/study", "/pyq-analysis", "/career", "/flashcards"];
   const isProtected = protectedPaths.some((path) => request.nextUrl.pathname.startsWith(path));
 
   if (isProtected && !user) {
@@ -60,15 +60,26 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // Redirect deleted legacy routes to home
+  if (
+    request.nextUrl.pathname.startsWith("/dashboard") ||
+    request.nextUrl.pathname.startsWith("/teacher") ||
+    request.nextUrl.pathname.startsWith("/recruiter")
+  ) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/";
+    return NextResponse.redirect(url);
+  }
+
   // Unified Profile Fetch (Gating + Role check)
   if (user) {
     const supabaseAdmin = process.env.SUPABASE_SERVICE_ROLE_KEY
       ? createClient(supabaseUrl, process.env.SUPABASE_SERVICE_ROLE_KEY, {
-          auth: {
-            persistSession: false,
-            autoRefreshToken: false,
-          },
-        })
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+        },
+      })
       : null;
 
     const dbClient = supabaseAdmin || supabase;
@@ -102,8 +113,6 @@ export async function middleware(request: NextRequest) {
     // 2. Role-based route gating
     const pathname = request.nextUrl.pathname;
     const roleRestrictedRoutes = [
-      { prefix: "/teacher", allowedRoles: ["teacher", "admin"] },
-      { prefix: "/recruiter", allowedRoles: ["recruiter", "admin"] },
       { prefix: "/admin", allowedRoles: ["admin"] },
     ];
 
@@ -111,7 +120,7 @@ export async function middleware(request: NextRequest) {
       if (pathname.startsWith(route.prefix)) {
         if (!route.allowedRoles.includes(userRole)) {
           const url = request.nextUrl.clone();
-          url.pathname = "/dashboard";
+          url.pathname = "/";
           url.searchParams.set("error", "unauthorized_role");
           return NextResponse.redirect(url);
         }
@@ -122,7 +131,7 @@ export async function middleware(request: NextRequest) {
   // Auth redirect gate
   if (user && request.nextUrl.pathname.startsWith("/auth") && !request.nextUrl.pathname.startsWith("/auth/callback")) {
     const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
+    url.pathname = "/";
     return NextResponse.redirect(url);
   }
 

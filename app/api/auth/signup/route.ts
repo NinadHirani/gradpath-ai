@@ -3,19 +3,19 @@ import { createClient } from '@supabase/supabase-js';
 
 export async function POST(req: NextRequest) {
   try {
-    const { email, password, role } = await req.json();
+    const { email, password, role = 'student' } = await req.json();
 
     // Validate inputs
-    if (!email || !password || !role) {
+    if (!email || !password) {
       return NextResponse.json(
-        { error: 'Missing required fields: email, password, role' },
+        { error: 'Missing required fields: email, password' },
         { status: 400 }
       );
     }
 
-    if (!['student', 'teacher', 'recruiter'].includes(role)) {
+    if (role !== 'student') {
       return NextResponse.json(
-        { error: 'Invalid role. Must be one of: student, teacher, recruiter' },
+        { error: 'Invalid role. Only student role is allowed' },
         { status: 400 }
       );
     }

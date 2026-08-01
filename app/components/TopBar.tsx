@@ -160,9 +160,6 @@ export default function TopBar() {
     }
   };
 
-  const handleOpenMentor = () => {
-    window.dispatchEvent(new CustomEvent("chat_action_open_mentor"));
-  };
 
   const formatChatDate = (dateStr: string) => {
     try {
@@ -287,11 +284,7 @@ export default function TopBar() {
             <div className="mode-divider" style={{ marginRight: "8px" }} />
           </>
         )}
-        {isChatPage && (
-          <button className="topbar-btn topbar-btn-mentor" onClick={handleOpenMentor}>
-            🎓 Mentor
-          </button>
-        )}
+
         <ThemeToggle />
         {!loading && !user && (
           <Link href="/auth/login" className="topbar-signin">

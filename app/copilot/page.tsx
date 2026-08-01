@@ -1,26 +1,31 @@
 "use client";
 
-import React, { useState, useCallback, useEffect, useMemo } from "react";
+import React, { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import type {
   CopilotPipelineState,
   StudyRoadmap,
-  RoadmapUnit,
   RoadmapTopic,
-  TopicExpansion,
-  WebResource,
   DifficultyLevel,
   TopicStatus,
 } from "@/lib/copilot-types";
-import { renderMathAndText } from "@/lib/copilot-math";
+import { getTopicState } from "@/lib/copilot-progress";
+
+import { CopilotSearchView } from "./CopilotSearchView";
 import { RoadmapMap } from "./RoadmapMap";
 import { TopicReadingView } from "./TopicReadingView";
 
-// ============================================================================
-// Main Copilot Page
-// ============================================================================
-
 export default function CopilotPage() {
-  const [query, setQuery] = useState("");
+  const [activeReadingTopicId, setActiveReadingTopicId] = useState<string | null>(null);
+
+  // Split-panel layout state
+  const [leftPanelWidth, setLeftPanelWidth] = useState(290);     // px
+  const [isLeftCollapsed, setIsLeftCollapsed] = useState(false);
+  const [openUnitId, setOpenUnitId] = useState<string | null>(null); // which unit's trail is shown
+
+  const dragState = useRef<{ dragging: boolean; startX: number; startWidth: number }>({
+    dragging: false, startX: 0, startWidth: 290,
+  });
+
   const [state, setState] = useState<CopilotPipelineState>({
     step: "idle",
     query: "",
@@ -29,75 +34,74 @@ export default function CopilotPage() {
     roadmap: null,
     expandedTopics: {},
   });
-  const [activeReadingTopicId, setActiveReadingTopicId] = useState<string | null>(null);
 
-  const activeReadingTopic = useMemo(() => {
-    if (!state.roadmap || !activeReadingTopicId) return null;
-    for (const unit of state.roadmap.units) {
-      const topic = unit.topics.find((t) => t.id === activeReadingTopicId);
-      if (topic) return topic;
-    }
-    return null;
-  }, [state.roadmap, activeReadingTopicId]);
-
-  // ---- Load active roadmap on mount ----
-  useEffect(() => {
-    async function loadActiveRoadmap() {
-      try {
-        const res = await fetch("/api/copilot/active");
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success && data.roadmap) {
-            // Reconstruct syllabus structure from active roadmap
-            const syllabus = {
-              subject: data.roadmap.subject,
-              university: data.roadmap.university,
-              semester: data.roadmap.semester,
-              units: data.roadmap.units.map((u: any) => ({
-                id: u.id,
-                unitNumber: u.unitNumber,
-                title: u.title,
-                topics: u.topics.map((t: any) => ({
-                  id: t.id,
-                  name: t.name,
-                  subtopics: t.subtopics,
-                })),
+  // Load subject roadmap by name or get most recent active
+  const loadSubjectRoadmap = useCallback(async (subjectName?: string) => {
+    try {
+      const url = subjectName
+        ? `/api/copilot/active?subject=${encodeURIComponent(subjectName)}`
+        : "/api/copilot/active";
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && data.roadmap) {
+          const syllabus = {
+            subject: data.roadmap.subject,
+            university: data.roadmap.university,
+            semester: data.roadmap.semester,
+            units: data.roadmap.units.map((u: any) => ({
+              id: u.id,
+              unitNumber: u.unitNumber,
+              title: u.title,
+              topics: u.topics.map((t: any) => ({
+                id: t.id,
+                name: t.name,
+                subtopics: t.subtopics,
               })),
-              totalTopics: data.roadmap.units.reduce((acc: number, u: any) => acc + u.topics.length, 0),
-            };
+            })),
+            totalTopics: data.roadmap.units.reduce((acc: number, u: any) => acc + u.topics.length, 0),
+          };
 
-            // Load cached expansions for the subject
-            let expandedTopics = {};
-            try {
-              const expRes = await fetch(`/api/copilot/expansions?subject=${encodeURIComponent(data.roadmap.subject)}`);
-              if (expRes.ok) {
-                const expData = await expRes.json();
-                if (expData.success && expData.expansions) {
-                  expandedTopics = expData.expansions;
-                }
+          let expandedTopics = {};
+          try {
+            const expRes = await fetch(
+              `/api/copilot/expansions?subject=${encodeURIComponent(data.roadmap.subject)}`
+            );
+            if (expRes.ok) {
+              const expData = await expRes.json();
+              if (expData.success && expData.expansions) {
+                expandedTopics = expData.expansions;
               }
-            } catch (err) {
-              console.error("[Copilot] Failed to load cached expansions:", err);
             }
+          } catch (err) {
+            console.error("[Copilot] Failed to load cached expansions:", err);
+          }
 
-            setState({
-              step: "done",
-              query: data.roadmap.subject,
-              searchResults: [],
-              syllabus,
-              roadmap: data.roadmap,
-              expandedTopics,
-            });
+          setState({
+            step: "done",
+            query: data.roadmap.subject,
+            searchResults: [],
+            syllabus,
+            roadmap: data.roadmap,
+            expandedTopics,
+          });
+
+          if (data.roadmap.units.length > 0 && data.roadmap.units[0].topics.length > 0) {
+            setActiveReadingTopicId(data.roadmap.units[0].topics[0].id);
           }
         }
-      } catch (err) {
-        console.error("[Copilot] Failed to load active roadmap:", err);
       }
+    } catch (err) {
+      console.error("[Copilot] Failed to load subject roadmap:", err);
     }
-    loadActiveRoadmap();
   }, []);
 
-  // ---- Save roadmap changes to DB ----
+  // Load initial roadmap on mount
+  useEffect(() => {
+    loadSubjectRoadmap();
+  }, [loadSubjectRoadmap]);
+
+  // Save roadmap changes to DB
   const saveRoadmap = useCallback(async (updatedRoadmap: StudyRoadmap) => {
     try {
       await fetch("/api/copilot/save", {
@@ -110,102 +114,114 @@ export default function CopilotPage() {
     }
   }, []);
 
-  // ---- Topic customization handlers ----
-  const handleToggleTopicStatus = useCallback((topicId: string) => {
-    setState((s) => {
-      if (!s.roadmap) return s;
-      const updatedUnits = s.roadmap.units.map((u) => {
-        const updatedTopics = u.topics.map((t) => {
-          if (t.id === topicId) {
-            const nextStatus = (t.status === "completed" ? "not-started" : "completed") as TopicStatus;
-            return { ...t, status: nextStatus };
-          }
-          return t;
+  // Toggle topic completion status
+  const handleToggleTopicStatus = useCallback(
+    (topicId: string, forcedStatus?: TopicStatus) => {
+      setState((s) => {
+        if (!s.roadmap) return s;
+        const updatedUnits = s.roadmap.units.map((u) => {
+          const updatedTopics = u.topics.map((t) => {
+            if (t.id === topicId) {
+              const nextStatus =
+                forcedStatus || (t.status === "completed" ? "not-started" : "completed");
+              return { ...t, status: nextStatus };
+            }
+            return t;
+          });
+          return { ...u, topics: updatedTopics };
         });
-        return { ...u, topics: updatedTopics };
+        const updatedRoadmap = { ...s.roadmap, units: updatedUnits };
+        saveRoadmap(updatedRoadmap);
+        return { ...s, roadmap: updatedRoadmap };
       });
-      const updatedRoadmap = { ...s.roadmap, units: updatedUnits };
-      saveRoadmap(updatedRoadmap);
-      return { ...s, roadmap: updatedRoadmap };
-    });
-  }, [saveRoadmap]);
+    },
+    [saveRoadmap]
+  );
 
-  const handleUpdateTopicDifficulty = useCallback((topicId: string, diff: DifficultyLevel) => {
-    setState((s) => {
-      if (!s.roadmap) return s;
-      const updatedUnits = s.roadmap.units.map((u) => {
-        const updatedTopics = u.topics.map((t) => {
-          if (t.id === topicId) {
-            return { ...t, difficulty: diff };
-          }
-          return t;
+  // Update topic difficulty
+  const handleUpdateTopicDifficulty = useCallback(
+    (topicId: string, diff: DifficultyLevel) => {
+      setState((s) => {
+        if (!s.roadmap) return s;
+        const updatedUnits = s.roadmap.units.map((u) => {
+          const updatedTopics = u.topics.map((t) => {
+            if (t.id === topicId) {
+              return { ...t, difficulty: diff };
+            }
+            return t;
+          });
+          return { ...u, topics: updatedTopics };
         });
-        return { ...u, topics: updatedTopics };
+        const updatedRoadmap = { ...s.roadmap, units: updatedUnits };
+        saveRoadmap(updatedRoadmap);
+        return { ...s, roadmap: updatedRoadmap };
       });
-      const updatedRoadmap = { ...s.roadmap, units: updatedUnits };
-      saveRoadmap(updatedRoadmap);
-      return { ...s, roadmap: updatedRoadmap };
-    });
-  }, [saveRoadmap]);
+    },
+    [saveRoadmap]
+  );
 
-  const handleUpdateTopicTime = useCallback((topicId: string, minutes: number) => {
-    setState((s) => {
-      if (!s.roadmap) return s;
-      const updatedUnits = s.roadmap.units.map((u) => {
-        const updatedTopics = u.topics.map((t) => {
-          if (t.id === topicId) {
-            return { ...t, estimatedMinutes: minutes };
-          }
-          return t;
+  // Update estimated time
+  const handleUpdateTopicTime = useCallback(
+    (topicId: string, minutes: number) => {
+      setState((s) => {
+        if (!s.roadmap) return s;
+        const updatedUnits = s.roadmap.units.map((u) => {
+          const updatedTopics = u.topics.map((t) => {
+            if (t.id === topicId) {
+              return { ...t, estimatedMinutes: minutes };
+            }
+            return t;
+          });
+          const totalMin = updatedTopics.reduce((sum, t) => sum + t.estimatedMinutes, 0);
+          return { ...u, topics: updatedTopics, totalEstimatedMinutes: totalMin };
         });
-        
-        // Recalculate unit total minutes
-        const totalMin = updatedTopics.reduce((sum, t) => sum + t.estimatedMinutes, 0);
-        return { ...u, topics: updatedTopics, totalEstimatedMinutes: totalMin };
+
+        const totalMinutes = updatedUnits.reduce((sum, u) => sum + u.totalEstimatedMinutes, 0);
+        const totalHours = Math.round(totalMinutes / 60);
+
+        const updatedRoadmap = {
+          ...s.roadmap,
+          units: updatedUnits,
+          totalEstimatedHours: totalHours,
+        };
+        saveRoadmap(updatedRoadmap);
+        return { ...s, roadmap: updatedRoadmap };
       });
-      
-      // Recalculate total estimated hours
-      const totalMinutes = updatedUnits.reduce((sum, u) => sum + u.totalEstimatedMinutes, 0);
-      const totalHours = Math.round(totalMinutes / 60);
+    },
+    [saveRoadmap]
+  );
 
-      const updatedRoadmap = {
-        ...s.roadmap,
-        units: updatedUnits,
-        totalEstimatedHours: totalHours,
-      };
-      saveRoadmap(updatedRoadmap);
-      return { ...s, roadmap: updatedRoadmap };
-    });
-  }, [saveRoadmap]);
-
-  const handleUpdateTopicNotes = useCallback((topicId: string, notes: string) => {
-    setState((s) => {
-      if (!s.roadmap) return s;
-      const updatedUnits = s.roadmap.units.map((u) => {
-        const updatedTopics = u.topics.map((t) => {
-          if (t.id === topicId) {
-            return { ...t, revisionNotes: notes };
-          }
-          return t;
+  // Update personal notes
+  const handleUpdateTopicNotes = useCallback(
+    (topicId: string, notes: string) => {
+      setState((s) => {
+        if (!s.roadmap) return s;
+        const updatedUnits = s.roadmap.units.map((u) => {
+          const updatedTopics = u.topics.map((t) => {
+            if (t.id === topicId) {
+              return { ...t, revisionNotes: notes };
+            }
+            return t;
+          });
+          return { ...u, topics: updatedTopics };
         });
-        return { ...u, topics: updatedTopics };
+        const updatedRoadmap = { ...s.roadmap, units: updatedUnits };
+        saveRoadmap(updatedRoadmap);
+        return { ...s, roadmap: updatedRoadmap };
       });
-      const updatedRoadmap = { ...s.roadmap, units: updatedUnits };
-      saveRoadmap(updatedRoadmap);
-      return { ...s, roadmap: updatedRoadmap };
-    });
-  }, [saveRoadmap]);
+    },
+    [saveRoadmap]
+  );
 
-  // ---- Run full pipeline ----
-  const handleSearch = useCallback(async () => {
-    const q = query.trim();
-    if (!q) return;
+  // Run search & roadmap pipeline
+  const handleSearchSubmit = useCallback(async (searchQuery: string) => {
+    if (!searchQuery.trim()) return;
 
     setActiveReadingTopicId(null);
     setState((s) => ({
       ...s,
       step: "searching",
-      query: q,
+      query: searchQuery,
       searchResults: [],
       syllabus: null,
       roadmap: null,
@@ -217,7 +233,7 @@ export default function CopilotPage() {
       const res = await fetch("/api/copilot/search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: q }),
+        body: JSON.stringify({ query: searchQuery }),
       });
 
       const data = await res.json();
@@ -231,10 +247,11 @@ export default function CopilotPage() {
         return;
       }
 
-      // Load cached expansions for the subject
       let expandedTopics = {};
       try {
-        const expRes = await fetch(`/api/copilot/expansions?subject=${encodeURIComponent(data.roadmap.subject)}`);
+        const expRes = await fetch(
+          `/api/copilot/expansions?subject=${encodeURIComponent(data.roadmap.subject)}`
+        );
         if (expRes.ok) {
           const expData = await expRes.json();
           if (expData.success && expData.expansions) {
@@ -245,13 +262,18 @@ export default function CopilotPage() {
         console.error("[Copilot] Failed to load cached expansions:", err);
       }
 
-      setState((s) => ({
-        ...s,
+      setState({
         step: "done",
+        query: data.roadmap.subject,
+        searchResults: [],
         syllabus: data.syllabus,
         roadmap: data.roadmap,
         expandedTopics,
-      }));
+      });
+
+      if (data.roadmap.units.length > 0 && data.roadmap.units[0].topics.length > 0) {
+        setActiveReadingTopicId(data.roadmap.units[0].topics[0].id);
+      }
     } catch (err: any) {
       setState((s) => ({
         ...s,
@@ -259,12 +281,14 @@ export default function CopilotPage() {
         error: err.message || "Network error",
       }));
     }
-  }, [query]);
+  }, []);
 
-  // ---- Expand a topic ----
-  const handleExpand = useCallback(
+  // Fetch topic expansion (deep dive)
+  const handleExpandTopic = useCallback(
     async (topic: RoadmapTopic) => {
-      if (state.expandedTopics[topic.id] && !(state.expandedTopics[topic.id] as any)?.loading) return; // Already expanded
+      if (state.expandedTopics[topic.id] && !(state.expandedTopics[topic.id] as any)?.loading) {
+        return;
+      }
 
       setState((s) => ({
         ...s,
@@ -276,7 +300,7 @@ export default function CopilotPage() {
 
       try {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 60000); // 60s timeout
+        const timeout = setTimeout(() => controller.abort(), 60000);
 
         const res = await fetch("/api/copilot/expand", {
           method: "POST",
@@ -308,7 +332,7 @@ export default function CopilotPage() {
               [topic.id]: {
                 topicId: topic.id,
                 topicName: topic.name,
-                conceptOverview: `Failed to load: ${data.error || "Unknown error"}. Click the topic again to retry.`,
+                conceptOverview: `Failed to load: ${data.error || "Unknown error"}. Click retry to try again.`,
                 examples: [],
                 pastYearPatterns: "",
                 articles: [],
@@ -321,9 +345,10 @@ export default function CopilotPage() {
           }));
         }
       } catch (err: any) {
-        const errorMsg = err.name === "AbortError"
-          ? "Request timed out. Click the topic again to retry."
-          : `Network error: ${err.message}. Click the topic again to retry.`;
+        const errorMsg =
+          err.name === "AbortError"
+            ? "Request timed out. Click retry to try again."
+            : `Network error: ${err.message}. Click retry to try again.`;
 
         setState((s) => ({
           ...s,
@@ -348,362 +373,347 @@ export default function CopilotPage() {
     [state.expandedTopics, state.syllabus, state.query]
   );
 
-  // ---- Build a practical project ----
-  const [activeProject, setActiveProject] = useState<any>(null);
-  const [isGeneratingProject, setIsGeneratingProject] = useState(false);
+  // Flattened topic list across all units
+  const allTopicsList = useMemo(() => {
+    if (!state.roadmap) return [];
+    return state.roadmap.units.flatMap((u) =>
+      u.topics.map((t) => ({ topic: t, unit: u }))
+    );
+  }, [state.roadmap]);
 
-  const handleGenerateProject = useCallback(async (topicName: string) => {
-    setIsGeneratingProject(true);
-    setActiveProject(null);
-    try {
-      const res = await fetch("/api/copilot/project", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic: topicName, subject: state.syllabus?.subject || "" }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setActiveProject(data.project);
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setIsGeneratingProject(false);
+  const activeTopicIndex = useMemo(() => {
+    if (!activeReadingTopicId) return -1;
+    return allTopicsList.findIndex((item) => item.topic.id === activeReadingTopicId);
+  }, [allTopicsList, activeReadingTopicId]);
+
+  const activeTopicInfo = useMemo(() => {
+    if (activeTopicIndex === -1) return null;
+    return allTopicsList[activeTopicIndex];
+  }, [allTopicsList, activeTopicIndex]);
+
+  const topicIndexInUnit = useMemo(() => {
+    if (!activeTopicInfo) return 1;
+    const unitTopics = activeTopicInfo.unit.topics;
+    const idx = unitTopics.findIndex((t) => t.id === activeTopicInfo.topic.id);
+    return idx !== -1 ? idx + 1 : 1;
+  }, [activeTopicInfo]);
+
+  // Resolve active reading topic object
+  const activeReadingTopic = useMemo(() => {
+    if (!activeReadingTopicId || !state.roadmap) return null;
+    for (const unit of state.roadmap.units) {
+      const topic = unit.topics.find((t) => t.id === activeReadingTopicId);
+      if (topic) return topic;
     }
-  }, [state.syllabus]);
+    return null;
+  }, [activeReadingTopicId, state.roadmap]);
+
+  // ── Drag/resize handlers ──
+  const handleResizeStart = useCallback((e: React.MouseEvent) => {
+    dragState.current = { dragging: true, startX: e.clientX, startWidth: leftPanelWidth };
+    e.preventDefault();
+  }, [leftPanelWidth]);
+
+  useEffect(() => {
+    const onMove = (e: MouseEvent) => {
+      if (!dragState.current.dragging) return;
+      const delta = e.clientX - dragState.current.startX;
+      const next = Math.min(420, Math.max(200, dragState.current.startWidth + delta));
+      if (next <= 210) {
+        setIsLeftCollapsed(true);
+      } else {
+        setIsLeftCollapsed(false);
+        setLeftPanelWidth(next);
+      }
+    };
+    const onUp = () => { dragState.current.dragging = false; };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+  }, []);
+
+  const collapseLeft  = useCallback(() => setIsLeftCollapsed(true), []);
+  const expandLeft    = useCallback(() => setIsLeftCollapsed(false), []);
 
   const isLoading = state.step === "searching" || state.step === "parsing" || state.step === "roadmap";
 
   return (
-    <main className="main-content container-premium section-spacing">
-      {/* Hero + Search */}
-      {!activeReadingTopic && (
-        <>
-          <div className="hero-section copilot-hero-pb">
-            <h1 className="hero-title copilot-hero-title">
-              AI Academic Copilot
-            </h1>
-            <p className="hero-subtitle copilot-hero-subtitle">
-              Enter a subject query like <strong>&quot;TOC, Semester 6, your university&quot;</strong> — the system will find the official syllabus,
-              build a study roadmap, and let you deep-dive into each topic with real resources.
-            </p>
-          </div>
+    <div className="copilot-split-shell">
 
-          {/* Search Bar */}
-          <div className="copilot-search-bar">
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-              placeholder="e.g., TOC, Semester 6, your university"
-              className="copilot-search-input"
-              disabled={isLoading}
-            />
-            <button
-              onClick={handleSearch}
-              disabled={isLoading || !query.trim()}
-              className="copilot-search-btn"
-            >
-              {isLoading ? (
-                <span className="copilot-spinner" />
-              ) : (
-                "🔍 Search & Build Roadmap"
-              )}
-            </button>
-          </div>
-        </>
-      )}
-
-      {/* Loading State */}
-      {isLoading && (
-        <div className="copilot-loading">
-          <div className="copilot-loading-bar" />
-          <p className="copilot-loading-text">
-            {state.step === "searching" && "🔎 Analyzing your query and generating syllabus from academic knowledge..."}
-            {state.step === "parsing" && "📄 Structuring syllabus into units, topics and subtopics..."}
-            {state.step === "roadmap" && "🗺️ Building personalized study roadmap..."}
-          </p>
-          <p className="copilot-loading-hint">
-            This may take 15-30 seconds — generating comprehensive syllabus data
-          </p>
-        </div>
-      )}
-
-      {/* Error */}
-      {state.step === "error" && (
-        <div className="copilot-error">
-          <span>❌</span>
-          <div>
-            <strong>Something went wrong</strong>
-            <p>{state.error}</p>
-          </div>
-        </div>
-      )}
-
-      {/* Syllabus Info */}
-      {state.syllabus && state.step === "done" && !activeReadingTopic && (
-        <SyllabusHeader syllabus={state.syllabus} roadmap={state.roadmap!} />
-      )}
-
-      {/* Topic Reading View */}
-      {state.roadmap && state.step === "done" && activeReadingTopic && (
-        <TopicReadingView
-          topic={activeReadingTopic}
-          unit={state.roadmap.units.find((u) => u.id === activeReadingTopic.unitId)!}
-          topicIndexInUnit={
-            [...state.roadmap.units
-              .find((u) => u.id === activeReadingTopic.unitId)!
-              .topics]
-              .sort((a, b) => a.recommendedOrder - b.recommendedOrder)
-              .findIndex((t) => t.id === activeReadingTopic.id) + 1
-          }
-          expansion={state.expandedTopics[activeReadingTopic.id]}
-          onFetchExpansion={() => handleExpand(activeReadingTopic)}
-          onBack={() => setActiveReadingTopicId(null)}
-          onNext={() => {
-            // Mark complete
-            if (activeReadingTopic.status !== "completed") {
-              handleToggleTopicStatus(activeReadingTopic.id);
-            }
-            // Advance to next topic in the unit
-            const unit = state.roadmap!.units.find((u) => u.id === activeReadingTopic.unitId)!;
-            const sortedTopics = [...unit.topics].sort((a, b) => a.recommendedOrder - b.recommendedOrder);
-            const idx = sortedTopics.findIndex((t) => t.id === activeReadingTopic.id);
-            if (idx < sortedTopics.length - 1) {
-              setActiveReadingTopicId(sortedTopics[idx + 1].id);
-            } else {
-              setActiveReadingTopicId(null); // Back to roadmap
-            }
-          }}
-          onPrev={() => {
-            const unit = state.roadmap!.units.find((u) => u.id === activeReadingTopic.unitId)!;
-            const sortedTopics = [...unit.topics].sort((a, b) => a.recommendedOrder - b.recommendedOrder);
-            const idx = sortedTopics.findIndex((t) => t.id === activeReadingTopic.id);
-            if (idx > 0) {
-              setActiveReadingTopicId(sortedTopics[idx - 1].id);
-            }
-          }}
-          hasNext={(() => {
-            const unit = state.roadmap!.units.find((u) => u.id === activeReadingTopic.unitId)!;
-            const sortedTopics = [...unit.topics].sort((a, b) => a.recommendedOrder - b.recommendedOrder);
-            const idx = sortedTopics.findIndex((t) => t.id === activeReadingTopic.id);
-            return idx < sortedTopics.length - 1;
-          })()}
-          hasPrev={(() => {
-            const unit = state.roadmap!.units.find((u) => u.id === activeReadingTopic.unitId)!;
-            const sortedTopics = [...unit.topics].sort((a, b) => a.recommendedOrder - b.recommendedOrder);
-            const idx = sortedTopics.findIndex((t) => t.id === activeReadingTopic.id);
-            return idx > 0;
-          })()}
-          onUpdateDifficulty={(diff) => handleUpdateTopicDifficulty(activeReadingTopic.id, diff)}
-          onUpdateTime={(min) => handleUpdateTopicTime(activeReadingTopic.id, min)}
-          onUpdateNotes={(notes) => handleUpdateTopicNotes(activeReadingTopic.id, notes)}
-          onGenerateProject={handleGenerateProject}
-        />
-      )}
-
-      {/* Roadmap Map */}
-      {state.roadmap && state.step === "done" && !activeReadingTopic && (
-        <RoadmapMap
-          roadmap={state.roadmap}
-          onOpenTopic={(topic) => setActiveReadingTopicId(topic.id)}
-        />
-      )}
-
-      {/* Project Modal */}
-      {(isGeneratingProject || activeProject) && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="relative w-full max-w-2xl animate-in rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-8 shadow-2xl zoom-in duration-300">
-            <button
-              onClick={() => { setActiveProject(null); setIsGeneratingProject(false); }}
-              className="absolute right-4 top-4 p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            >Close</button>
-
-            {isGeneratingProject ? (
-              <div className="py-12 flex flex-col items-center">
-                <div className="mb-6 h-12 w-12 animate-spin rounded-full border-4 border-[var(--accent-blue)] border-t-transparent"></div>
-                <h3 className="text-xl font-bold text-[var(--text-primary)]">Designing Your Project...</h3>
-                <p className="mt-2 text-center text-[var(--text-secondary)]">
-                  We&apos;re mapping theoretical concepts to a hands-on technical challenge.
-                </p>
+      {/* ── LEFT PANEL ── */}
+      <div
+        className={`copilot-split-left ${isLeftCollapsed ? "collapsed" : ""}`}
+        style={{ width: isLeftCollapsed ? 0 : leftPanelWidth }}
+      >
+        {/* Top bar */}
+        <div className="copilot-split-left-top">
+          {openUnitId && state.roadmap ? (
+            <>
+              <div className="copilot-split-back-row">
+                <button
+                  className="copilot-split-back-btn"
+                  onClick={() => setOpenUnitId(null)}
+                >
+                  &#8592; Road
+                </button>
+                <div className="copilot-split-unit-info">
+                  <div className="copilot-split-unit-title">
+                    {state.roadmap.units.find((u) => u.id === openUnitId)?.title}
+                  </div>
+                  <div className="copilot-split-unit-meta">
+                    {(() => {
+                      const unit = state.roadmap.units.find((u) => u.id === openUnitId)!;
+                      const done = unit.topics.filter((t) => t.status === "completed").length;
+                      return `${done} of ${unit.topics.length} topics`;
+                    })()}
+                  </div>
+                </div>
               </div>
+              <div className="copilot-split-prog-row">
+                <div className="copilot-split-prog-track">
+                  <div
+                    className="copilot-split-prog-fill"
+                    style={{
+                      width: `${(() => {
+                        const unit = state.roadmap.units.find((u) => u.id === openUnitId)!;
+                        const done = unit.topics.filter((t) => t.status === "completed").length;
+                        return unit.topics.length > 0 ? (done / unit.topics.length) * 100 : 0;
+                      })()}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            </>
+          ) : state.roadmap ? (
+            <>
+              <div className="copilot-split-subject-row">
+                <div className="copilot-split-subject-name">
+                  {state.roadmap.subject}
+                </div>
+                <div className="copilot-split-pct">
+                  {(() => {
+                    const all = state.roadmap.units.flatMap((u) => u.topics);
+                    const done = all.filter((t) => t.status === "completed").length;
+                    return all.length > 0 ? Math.round((done / all.length) * 100) : 0;
+                  })()}%
+                </div>
+              </div>
+              <div className="copilot-split-prog-row">
+                <div className="copilot-split-prog-track">
+                  <div
+                    className="copilot-split-prog-fill"
+                    style={{
+                      width: `${(() => {
+                        const all = state.roadmap.units.flatMap((u) => u.topics);
+                        const done = all.filter((t) => t.status === "completed").length;
+                        return all.length > 0 ? (done / all.length) * 100 : 0;
+                      })()}%`,
+                    }}
+                  />
+                </div>
+                <span className="copilot-split-prog-label">
+                  {state.roadmap.units.flatMap((u) => u.topics).filter((t) => t.status === "completed").length}
+                  /{state.roadmap.units.flatMap((u) => u.topics).length} topics
+                </span>
+              </div>
+            </>
+          ) : null}
+        </div>
+
+        {/* Road or Trail */}
+        <div className="copilot-split-scroll">
+          {state.roadmap && state.step === "done" && (
+            openUnitId ? (
+              /* Unit Trail */
+              <RoadmapMap
+                roadmap={state.roadmap}
+                onOpenTopic={(topic) => setActiveReadingTopicId(topic.id)}
+                mode="trail"
+                activeUnitId={openUnitId}
+                onBack={() => setOpenUnitId(null)}
+              />
             ) : (
-              <div className="space-y-6">
-                <div className="flex items-center gap-3 mb-2">
-                  <span className="text-3xl font-bold">🛠️</span>
-                  <div>
-                    <h2 className="text-2xl font-bold">{activeProject.title}</h2>
-                    <div className="flex gap-2 mt-1">
-                      <span className="rounded bg-[rgba(16,163,249,0.14)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--accent-blue)]">
-                        {activeProject.difficulty}
-                      </span>
-                      <span className="rounded bg-[var(--bg-tertiary)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-                        {activeProject.estimatedHours} Hours
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <p className="leading-relaxed text-[var(--text-secondary)]">
-                  {activeProject.description}
-                </p>
-
-                <div className="grid grid-cols-2 gap-6">
-                  <div>
-                    <h4 className="mb-3 text-sm font-bold uppercase tracking-wider text-[var(--accent-blue)]">Tech Stack</h4>
-                    <div className="flex flex-wrap gap-1.5">
-                      {activeProject.techStack.map((s: string) => (
-                        <span key={s} className="rounded border border-[var(--border-subtle)] bg-[var(--bg-tertiary)] px-2 py-1 text-xs text-[var(--text-secondary)]">{s}</span>
-                      ))}
-                    </div>
-                  </div>
-                  <div>
-                    <h4 className="mb-3 text-sm font-bold uppercase tracking-wider text-[var(--accent-blue)]">Key Learning</h4>
-                    <ul className="space-y-1 text-xs text-[var(--text-secondary)]">
-                      {activeProject.learningObjectives.map((o: string) => (
-                        <li key={o}>• {o}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-
-                <div className="border-t border-[var(--border-subtle)] pt-4">
-                  <h4 className="mb-4 text-sm font-bold uppercase tracking-wider text-[var(--accent-blue)]">Implementation Steps</h4>
-                  <div className="space-y-3">
-                    {activeProject.steps.map((step: string, i: number) => (
-                      <div key={i} className="flex gap-3 items-start">
-                        <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[var(--accent-blue)] text-[10px] font-bold text-white">
-                          {i + 1}
-                        </span>
-                        <p className="text-sm text-[var(--text-secondary)]">{step}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+              /* Snake Road */
+              <RoadmapMap
+                roadmap={state.roadmap}
+                onOpenTopic={(topic) => setActiveReadingTopicId(topic.id)}
+                mode="road"
+                onUnitClick={(unitId) => setOpenUnitId(unitId)}
+              />
+            )
+          )}
+          {/* No roadmap yet — empty state */}
+          {(!state.roadmap || state.step !== "done") && (
+            <div className="copilot-split-empty">
+              <div className="copilot-split-empty-icon">🗺</div>
+              <div className="copilot-split-empty-text">
+                Search a subject to generate your roadmap
               </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Schedule */}
-      {state.roadmap &&
-        state.roadmap.suggestedSchedule.length > 0 &&
-        state.step === "done" &&
-        !activeReadingTopic && (
-          <ScheduleView roadmap={state.roadmap} />
-        )}
-    </main>
-  );
-}
-
-// ============================================================================
-// Syllabus Header
-// ============================================================================
-
-function SyllabusHeader({
-  syllabus,
-  roadmap,
-}: {
-  syllabus: CopilotPipelineState["syllabus"];
-  roadmap: StudyRoadmap;
-}) {
-  if (!syllabus) return null;
-
-  const allTopics = roadmap.units.flatMap(u => u.topics);
-  const completedCount = allTopics.filter(t => t.status === "completed").length;
-  const totalCount = allTopics.length;
-
-  const remainingMin = allTopics
-    .filter(t => t.status !== "completed")
-    .reduce((sum, t) => sum + t.estimatedMinutes, 0);
-  const remainingHours = Math.round(remainingMin / 60 * 10) / 10;
-
-  return (
-    <div className="copilot-syllabus-header">
-      <div className="copilot-syllabus-meta">
-        <h2>{syllabus.subject}</h2>
-        <div className="copilot-syllabus-tags">
-          <span className="copilot-tag copilot-tag-blue">{syllabus.university}</span>
-          <span className="copilot-tag copilot-tag-purple">{syllabus.semester}</span>
-          {syllabus.subjectCode && (
-            <span className="copilot-tag copilot-tag-green">{syllabus.subjectCode}</span>
+            </div>
           )}
         </div>
-      </div>
-      <div className="copilot-stats-row">
-        <StatCard label="Units" value={syllabus.units.length} icon="📦" />
-        <StatCard label="Topics Done" value={`${completedCount}/${totalCount}`} icon="✅" />
-        <StatCard label="Remaining Hours" value={`${remainingHours}h`} icon="⏱️" />
-        <StatCard label="Schedule" value={`${roadmap.suggestedSchedule.length} days`} icon="📅" />
-      </div>
-      {roadmap.revisionStrategy && (
-        <div className="copilot-revision-strategy">
-          <strong>📋 Revision Strategy:</strong> {roadmap.revisionStrategy}
-        </div>
-      )}
-    </div>
-  );
-}
 
-function StatCard({ label, value, icon }: { label: string; value: number | string; icon: string }) {
-  return (
-    <div className="copilot-stat-card">
-      <span className="copilot-stat-icon">{icon}</span>
-      <span className="copilot-stat-value">{value}</span>
-      <span className="copilot-stat-label">{label}</span>
-    </div>
-  );
-}
+        {/* Trail CTA — only when trail is open and there's a current topic */}
+        {openUnitId && state.roadmap && (() => {
+          const unit = state.roadmap.units.find((u) => u.id === openUnitId)!;
+          const allTopics = state.roadmap.units.flatMap((u) => u.topics);
+          const nextTopic = unit.topics
+            .sort((a, b) => a.recommendedOrder - b.recommendedOrder)
+            .find((t) => getTopicState(t, allTopics) === "current");
+          return nextTopic ? (
+            <div className="copilot-split-cta-row">
+              <button
+                className="copilot-split-cta"
+                onClick={() => setActiveReadingTopicId(nextTopic.id)}
+              >
+                Continue — {nextTopic.name} &#8594;
+              </button>
+            </div>
+          ) : null;
+        })()}
 
-// ============================================================================
-// Utility Components
-// ============================================================================
-
-export function DifficultyBadge({ level }: { level: DifficultyLevel }) {
-  const colors: Record<DifficultyLevel, string> = {
-    easy: "copilot-diff-easy",
-    medium: "copilot-diff-medium",
-    hard: "copilot-diff-hard",
-  };
-  return <span className={`copilot-diff-badge ${colors[level]}`}>{level}</span>;
-}
-
-// ============================================================================
-// Schedule View
-// ============================================================================
-
-function ScheduleView({ roadmap }: { roadmap: StudyRoadmap }) {
-  const [showSchedule, setShowSchedule] = useState(false);
-
-  return (
-    <div className="copilot-schedule">
-      <button
-        className="copilot-schedule-toggle"
-        onClick={() => setShowSchedule(!showSchedule)}
-      >
-        {showSchedule ? "▼" : "▶"} 📅 Suggested Study Schedule ({roadmap.suggestedSchedule.length} days)
-      </button>
-      {showSchedule && (
-        <div className="copilot-schedule-grid">
-          {roadmap.suggestedSchedule.map((block, i) => (
-            <div
-              key={i}
-              className={`copilot-schedule-block copilot-schedule-${block.type}`}
-            >
-              <div className="copilot-schedule-day">{block.label}</div>
-              <div className="copilot-schedule-type">
-                {block.type === "study" && "📚"}
-                {block.type === "revision" && "🔄"}
-                {block.type === "practice" && "✏️"}
-                {" "}{block.type}
-              </div>
-              <div className="copilot-schedule-time">{block.estimatedMinutes} min</div>
+        {/* Bottom tabs */}
+        <div className="copilot-split-tabs">
+          {[
+            { label: "Road Map", icon: "🗺", tab: "road" },
+            { label: "Study",    icon: "📖", tab: "study" },
+            { label: "Progress", icon: "📊", tab: "progress" },
+          ].map(({ label, icon, tab }) => (
+            <div key={tab} className={`copilot-split-tab ${!openUnitId && tab === "road" ? "active" : ""}`}>
+              <span>{icon}</span>
+              {label}
             </div>
           ))}
         </div>
-      )}
+      </div>
+
+      {/* ── RESIZE HANDLE ── */}
+      <div
+        className="copilot-split-handle"
+        onMouseDown={handleResizeStart}
+        style={{ display: isLeftCollapsed ? "none" : undefined }}
+      >
+        <div className="copilot-split-handle-grip">
+          <span /><span /><span />
+        </div>
+        <button
+          className="copilot-split-collapse-btn"
+          onClick={collapseLeft}
+          title="Collapse sidebar"
+        >
+          &#8249;
+        </button>
+      </div>
+
+      {/* ── RIGHT PANEL ── */}
+      <div className="copilot-split-right">
+
+        {/* Expand pill — shown only when left is collapsed */}
+        {isLeftCollapsed && (
+          <button className="copilot-split-expand-btn" onClick={expandLeft} title="Expand sidebar">
+            &#8250;
+          </button>
+        )}
+
+        {/* Reading view strip — shown when a topic is open */}
+        {activeReadingTopic && state.roadmap && (
+          <div className="copilot-rv-strip">
+            <button className="copilot-rv-back" onClick={() => setActiveReadingTopicId(null)}>
+              &#8592; Road
+            </button>
+            <div className="copilot-rv-breadcrumb">
+              <span>
+                {state.roadmap.units.find((u) => u.id === activeReadingTopic.unitId)?.title}
+              </span>
+              <span className="copilot-rv-sep">/</span>
+              <span className="copilot-rv-crumb-current">{activeReadingTopic.name}</span>
+            </div>
+            <div className="copilot-rv-unitprog">
+              <div className="copilot-rv-progtrack">
+                <div
+                  className="copilot-rv-progfill"
+                  style={{
+                    width: `${(() => {
+                      const unit = state.roadmap!.units.find((u) => u.id === activeReadingTopic.unitId)!;
+                      const sorted = [...unit.topics].sort((a, b) => a.recommendedOrder - b.recommendedOrder);
+                      const idx = sorted.findIndex((t) => t.id === activeReadingTopic.id);
+                      return ((idx + 1) / sorted.length) * 100;
+                    })()}%`,
+                  }}
+                />
+              </div>
+              <span className="copilot-rv-proglabel">
+                Topic{" "}
+                {(() => {
+                  const unit = state.roadmap!.units.find((u) => u.id === activeReadingTopic.unitId)!;
+                  const sorted = [...unit.topics].sort((a, b) => a.recommendedOrder - b.recommendedOrder);
+                  return sorted.findIndex((t) => t.id === activeReadingTopic.id) + 1;
+                })()}{" "}
+                of{" "}
+                {state.roadmap!.units.find((u) => u.id === activeReadingTopic.unitId)!.topics.length}
+              </span>
+            </div>
+            {/* Fullscreen toggle */}
+            <button
+              className="copilot-rv-fs-btn"
+              onClick={isLeftCollapsed ? expandLeft : collapseLeft}
+              title={isLeftCollapsed ? "Show sidebar" : "Fullscreen reading"}
+            >
+              {isLeftCollapsed ? "⤡" : "⤢"}
+            </button>
+          </div>
+        )}
+
+        {/* Home / Search (no active topic) */}
+        {!activeReadingTopic && (
+          <div className="copilot-split-home">
+            <CopilotSearchView
+              pipeline={state}
+              onSearchSubmit={handleSearchSubmit}
+              onSelectSavedSubject={(subj) => {
+                loadSubjectRoadmap(subj);
+              }}
+            />
+          </div>
+        )}
+
+        {/* Reading view (topic open) */}
+        {state.roadmap && state.step === "done" && activeTopicInfo && (
+          <TopicReadingView
+            topic={activeTopicInfo.topic}
+            unit={activeTopicInfo.unit}
+            topicIndexInUnit={topicIndexInUnit}
+            expansion={state.expandedTopics[activeTopicInfo.topic.id]}
+            onFetchExpansion={() => handleExpandTopic(activeTopicInfo.topic)}
+            onBack={() => setActiveReadingTopicId(null)}
+            onNext={() => {
+              handleToggleTopicStatus(activeTopicInfo.topic.id, "completed");
+              if (activeTopicIndex < allTopicsList.length - 1) {
+                setActiveReadingTopicId(allTopicsList[activeTopicIndex + 1].topic.id);
+              }
+            }}
+            onPrev={() => {
+              if (activeTopicIndex > 0) {
+                setActiveReadingTopicId(allTopicsList[activeTopicIndex - 1].topic.id);
+              }
+            }}
+            hasNext={activeTopicIndex < allTopicsList.length - 1}
+            hasPrev={activeTopicIndex > 0}
+            onUpdateDifficulty={(diff) =>
+              handleUpdateTopicDifficulty(activeTopicInfo.topic.id, diff)
+            }
+            onUpdateTime={(minutes) =>
+              handleUpdateTopicTime(activeTopicInfo.topic.id, minutes)
+            }
+            onUpdateNotes={(notes) =>
+              handleUpdateTopicNotes(activeTopicInfo.topic.id, notes)
+            }
+          />
+        )}
+      </div>
     </div>
   );
 }

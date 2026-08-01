@@ -8,7 +8,8 @@ export async function GET(req: NextRequest) {
   const userId = auth.userId;
 
   try {
-    const roadmap = await getFullActiveRoadmap(userId);
+    const subject = req.nextUrl.searchParams.get("subject") || undefined;
+    const roadmap = await getFullActiveRoadmap(userId, subject);
     if (!roadmap) {
       return NextResponse.json({ success: false, error: "No active roadmap found" }, { status: 404 });
     }

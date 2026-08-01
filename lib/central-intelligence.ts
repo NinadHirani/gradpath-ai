@@ -169,7 +169,7 @@ const INTENT_SIGNALS: Record<PrimaryIntent, { weight: number; keywords: string[]
 const DEFAULT_RAG_CONFIG: RAGConfig = {
   chunkSize: 800,
   chunkOverlap: 150,
-  retrievalK: 5,
+  retrievalK: 8,
   similarityThreshold: 0.05,
 };
 
@@ -559,7 +559,7 @@ export async function assembleIntelligence(
   const ragTask = (async () => {
     try {
       const embedding = await generateEmbedding(message, embeddingConfig);
-      const rag = await retrieveContext(message, embedding, embeddingConfig.apiKey, DEFAULT_RAG_CONFIG);
+      const rag = await retrieveContext(message, embedding, embeddingConfig.apiKey, DEFAULT_RAG_CONFIG, userId);
       return {
         context: rag.context || null,
         sources: rag.sources || [],
@@ -971,7 +971,8 @@ export function buildUnifiedSystemPrompt(
   }
 
   if (isRelevantToQuery("documents") && intelligence.documents.retrievedText) {
-    const cappedDocumentText = intelligence.documents.retrievedText.slice(0, 1500);
+    const cappedDocumentText = intelligence.documents.retrievedText.slice(0, 6000);
+    const distinctDocs = Array.from(new Set(intelligence.documents.sources.map((s) => s.documentName)));
     const sourceList = intelligence.documents.sources
       .map(
         (source) =>
@@ -979,11 +980,26 @@ export function buildUnifiedSystemPrompt(
       )
       .join("\n");
 
+    const multiDocNotice = distinctDocs.length > 1
+      ? `\nNOTE: The student has uploaded multiple documents (${distinctDocs.join(", ")}). When answering, clearly reference which document each piece of information comes from and compare them if asked.`
+      : `\nActive Document: ${distinctDocs[0] || "Uploaded Document"}`;
+
     sections.push(
       [
         "[DOCUMENT CONTEXT - USE AS PRIMARY SOURCE]",
+        "The student has uploaded documents. The following content was retrieved from them.",
+        multiDocNotice,
+        "RULES FOR USING DOCUMENT CONTEXT:",
+        "- Treat this as your PRIMARY source of truth when answering questions.",
+        "- Quote or paraphrase specific content from the document.",
+        "- If the student asks about something in their document, answer FROM the document text below.",
+        "- Do NOT hallucinate content that isn't in the document.",
+        "- Reference the specific source document name when citing information.",
+        "",
+        "--- DOCUMENT CONTENT ---",
         cappedDocumentText,
-        sourceList ? `Sources:\n${sourceList}` : "",
+        "--- END DOCUMENT CONTENT ---",
+        sourceList ? `\nSources:\n${sourceList}` : "",
       ]
         .filter(Boolean)
         .join("\n")

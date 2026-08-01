@@ -3,10 +3,9 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { TrendingUp, Briefcase, Compass, Sparkles, Send, Paperclip } from "lucide-react";
+import { Send, Paperclip, Zap } from "lucide-react";
 import { RoadmapTree } from "./CopilotWidgets";
 import { PromptBlock } from "./PromptWidgets";
-import MentorPopup from "./MentorPopup";
 import type { RoadmapTopic, TopicExpansion } from "@/lib/copilot-types";
 import { deleteDocument } from "@/lib/documents";
 import type { ChatMode, UploadedDocument } from "@/lib/types";
@@ -294,7 +293,6 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
   const [isLoading, setIsLoading] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [showDocList, setShowDocList] = useState(false);
-  const [showMentorPopup, setShowMentorPopup] = useState(false);
   const [expandedTopics, setExpandedTopics] = useState<Record<string, TopicExpansionState>>({});
   const [authData, setAuthData] = useState<{ tier: string; credits: any; isUnlimited: boolean } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -341,18 +339,12 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
       handleSessionSelect(targetId);
     };
 
-    const handleOpenMentor = () => {
-      setShowMentorPopup(true);
-    };
-
     window.addEventListener("chat_action_new_chat", handleNewChat);
     window.addEventListener("chat_action_load_chat", handleLoadChat);
-    window.addEventListener("chat_action_open_mentor", handleOpenMentor);
 
     return () => {
       window.removeEventListener("chat_action_new_chat", handleNewChat);
       window.removeEventListener("chat_action_load_chat", handleLoadChat);
-      window.removeEventListener("chat_action_open_mentor", handleOpenMentor);
     };
   }, [onClearDocuments]);
 
@@ -630,17 +622,6 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
   return (
     <div className="chat-panel home-chat-panel">
 
-
-      <MentorPopup
-        isOpen={showMentorPopup}
-        onClose={() => setShowMentorPopup(false)}
-        messages={messages.map((m) => ({
-          role: m.role,
-          content: m.content,
-          toolResult: m.toolResult,
-        }))}
-      />
-
       {showDocList && (
         <div className="doc-list-panel-overlay" onClick={() => setShowDocList(false)} />
       )}
@@ -823,22 +804,21 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="chat-input-container">
-        <div className="chat-input-wrapper relative flex items-center w-full max-w-4xl mx-auto rounded-full border border-[var(--border-subtle)] bg-[rgba(255,255,255,0.01)] backdrop-blur-md focus-within:border-[var(--color-primary)] transition duration-200">
+      <div className="composer-shell">
+        <div className="composer-bar">
           <button
-            className="attach-btn p-3 pl-4 text-zinc-500 hover:text-zinc-300 transition flex-shrink-0"
+            className="composer-icon-btn"
             onClick={() => onRequestUpload?.()}
             title="Upload documents for Q&A"
             type="button"
           >
-            <Paperclip size={18} />
+            <Paperclip size={16} />
           </button>
 
-          {/* Document status badge inside the input bar */}
           {documents.length > 0 && (
             <button
               type="button"
-              className="flex items-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 text-xs px-2.5 py-1 rounded-full text-zinc-300 mr-2 transition cursor-pointer border border-zinc-700/50 flex-shrink-0"
+              className="composer-doc-badge"
               title={`${documents.filter(d => d.status === "ready").length} document(s) loaded for Q&A`}
               onClick={() => setShowDocList(!showDocList)}
             >
@@ -846,56 +826,44 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
               <span>{documents.filter(d => d.status === "ready").length}</span>
             </button>
           )}
-          
+
           <input
             type="text"
-            className="chat-input w-full bg-transparent border-0 outline-none text-white text-sm py-3 px-2 placeholder-zinc-500 focus:ring-0"
+            className="composer-input"
             placeholder={documents && documents.length > 0 ? `Ask about your ${documents.filter(d => d.status === "ready").length} uploaded doc(s)...` : content.placeholder}
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyPress}
             disabled={isLoading}
           />
-          
-          <div className="flex items-center gap-2 pr-3 flex-shrink-0">
-            {/* Credit Indicator */}
-            {authData && !authData.isUnlimited && authData.credits?.chat && (
-              <div 
-                className="credit-indicator" 
-                title={`${authData.credits.chat.remaining} chat credits remaining today`}
-                style={{ margin: 0, padding: '4px 10px', height: '24px', fontSize: '11px', gap: '6px' }}
-              >
-                <div className="credit-track" style={{ width: '36px', height: '4px' }}>
-                  <div 
-                    className={`credit-fill ${authData.credits.chat.remaining === 0 ? 'exhausted' : ''}`}
-                    style={{ width: `${(authData.credits.chat.used / authData.credits.chat.limit) * 100}%` }}
-                  />
-                </div>
-                <span className="credit-text" style={{ fontSize: '10px' }}>{authData.credits.chat.remaining} left</span>
-              </div>
-            )}
 
-            <Sparkles size={16} className="text-zinc-500" />
-            
-            <button
-              className="send-btn p-2 rounded-full bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-active)] transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-              onClick={() => handleSendMessage()}
-              disabled={isLoading || !inputValue.trim()}
+          {authData && !authData.isUnlimited && authData.credits?.chat && (
+            <div
+              className={`composer-credit-pill ${authData.credits.chat.remaining === 0 ? "exhausted" : ""}`}
+              title={`${authData.credits.chat.remaining} chat credits remaining today`}
             >
-              {isLoading ? (
-                <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin block"></span>
-              ) : (
-                <Send size={14} />
-              )}
-            </button>
-          </div>
-        </div>
+              <Zap size={12} />
+              <span>{authData.credits.chat.remaining} left</span>
+            </div>
+          )}
 
-        {isWelcomeMessage && (
+          <button
+            className="composer-send-btn"
+            onClick={() => handleSendMessage()}
+            disabled={isLoading || !inputValue.trim()}
+          >
+            {isLoading ? (
+              <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin block"></span>
+            ) : (
+              <Send size={16} />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {isWelcomeMessage && (
+        <div className="composer-shell">
           <div className="home-chips">
-            <Link href="/dashboard" className="home-chip">
-              Dashboard
-            </Link>
             <Link href="/career" className="home-chip">
               Career Simulator
             </Link>
@@ -909,8 +877,8 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
               Mini GPT Lab
             </Link>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

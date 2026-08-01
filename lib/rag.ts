@@ -93,7 +93,8 @@ export async function processDocument(
   documentName: string,
   text: string,
   apiKey: string,
-  config: RAGConfig = {}
+  config: RAGConfig = {},
+  userId?: string
 ): Promise<{ success: boolean; chunkCount: number; error?: string }> {
   const options = { ...DEFAULT_CONFIG, ...config };
   
@@ -143,6 +144,7 @@ export async function processDocument(
         documentName: chunk.metadata.documentName,
         chunkIndex: chunk.metadata.index,
         createdAt: new Date(),
+        userId,
       },
     }));
 
@@ -163,7 +165,8 @@ export async function retrieveContext(
   query: string,
   queryEmbedding: number[],
   apiKey: string,
-  config: RAGConfig = {}
+  config: RAGConfig = {},
+  userId?: string
 ): Promise<{
   context: string;
   sources: Array<{ documentName: string; chunkIndex: number; score: number }>;
@@ -174,9 +177,10 @@ export async function retrieveContext(
   initStore();
   const vectorStore = getVectorStore();
 
-  // Search for similar chunks
+  // Search for similar chunks, scoped to the current user when available
   const results = await vectorStore.search(queryEmbedding, {
     k: options.retrievalK,
+    filter: userId ? { userId } : undefined,
   });
 
   // Filter by similarity threshold

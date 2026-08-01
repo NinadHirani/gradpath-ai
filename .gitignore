@@ -51,3 +51,8 @@ next-env.d.ts
 # Local OS junk
 .DS_Store
 Thumbs.db
+
+# Retrieval benchmark results
+research/eval/results/*.json
+research/eval/results/*.md
+!research/eval/results/.gitkeep

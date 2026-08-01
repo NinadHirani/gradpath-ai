@@ -174,7 +174,7 @@ export default function DailySessionPage() {
                   onClick={() => router.push(`/study-path/${planId}`)}
                   className="btn-premium px-10"
                 >
-                  Back to Dashboard
+                  Back to Study Path
                 </button>
               </div>
             ) : (

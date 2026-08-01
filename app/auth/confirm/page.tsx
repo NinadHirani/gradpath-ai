@@ -31,8 +31,8 @@ export default function AuthConfirmPage() {
       }
 
       if (session) {
-        // User is confirmed and signed in — redirect to dashboard
-        router.replace("/dashboard");
+        // User is confirmed and signed in — redirect to home
+        router.replace("/");
         return;
       }
 
@@ -41,7 +41,7 @@ export default function AuthConfirmPage() {
         (event, session) => {
           if (event === "SIGNED_IN" && session) {
             subscription.unsubscribe();
-            router.replace("/dashboard");
+            router.replace("/");
           }
         }
       );
