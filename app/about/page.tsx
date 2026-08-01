@@ -88,7 +88,7 @@ export default function AboutPage() {
             <span className="about-title-gradient"> Actually Remembers You</span>
           </h1>
           <p className="about-subtitle">
-            Unlike generic AI chatbots, AI Academic Strategist learns your strengths,
+            Unlike generic AI chatbots, GradPath AI learns your strengths,
             tracks your weaknesses, and builds a personalized study strategy that
             evolves with every conversation.
           </p>
@@ -172,7 +172,7 @@ export default function AboutPage() {
             </ul>
           </div>
           <div className="about-comp-col about-comp-ours">
-            <h3>✅ AI Academic Strategist</h3>
+            <h3>✅ GradPath AI</h3>
             <ul>
               <li>Remembers your entire learning history</li>
               <li>Tracks and targets weak areas</li>

@@ -30,9 +30,9 @@ export default function PricingPage() {
     {
       name: "Pro",
       subtitle: "For serious learners",
-      price: { monthly: 299, annual: 254 },
-      priceNote: annual ? "billed annually · save 15%" : "billed monthly",
-      originalPrice: annual ? 299 : null,
+      price: { monthly: 99, annual: 75 },
+      priceNote: annual ? "billed annually" : "billed monthly",
+      originalPrice: annual ? 99 : null,
       featured: true,
       badge: "Most popular",
       cta: { label: "Coming Soon", variant: "ghost" as const },
@@ -99,7 +99,7 @@ export default function PricingPage() {
             },
             {
               q: "Is there a student discount?",
-              a: "Yes! Show your college ID and get 30% off annually. Contact: support@gradepath.ai",
+              a: "Yes! Show your college ID and get 30% off annually. Contact: support@gradpath.ai",
             },
           ].map((faq, i) => (
             <div key={i} className="pricing-faq-item">
