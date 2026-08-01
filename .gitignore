@@ -56,3 +56,6 @@ Thumbs.db
 research/eval/results/*.json
 research/eval/results/*.md
 !research/eval/results/.gitkeep
+
+# Sentry Config File
+.env.sentry-build-plugin

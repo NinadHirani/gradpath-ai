@@ -1,8 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateAnswersForClusters } from "@/lib/pyq/answer-service";
 import { getPyqRuntimeStore } from "@/lib/pyq/runtime-store";
+import { resolveRequestUserId } from "@/lib/request-auth";
+import { createRateLimiter } from "@/lib/rate-limiter";
+
+const limiter = createRateLimiter({ maxRequests: 5, windowMs: 5 * 60 * 1000 });
 
 export async function POST(request: NextRequest) {
+  const auth = await resolveRequestUserId(request, { allowAnonymous: false });
+  if (!auth.ok) return auth.response;
+
+  const rl = limiter.check(auth.userId);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests. Please wait and try again." },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSecs) } }
+    );
+  }
+
   try {
     const body = await request.json();
     const jobId = typeof body?.jobId === "string" ? body.jobId : "";

@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { extractQuestionsFromPapers } from "@/lib/pyq/extraction-service";
 import { getPyqRuntimeStore } from "@/lib/pyq/runtime-store";
+import { resolveRequestUserId } from "@/lib/request-auth";
 
 export async function POST(request: NextRequest) {
+  const auth = await resolveRequestUserId(request, { allowAnonymous: false });
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const jobId = typeof body?.jobId === "string" ? body.jobId : "";

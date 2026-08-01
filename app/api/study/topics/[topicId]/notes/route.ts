@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { resolveRequestUserId } from "@/lib/request-auth";
 import { supabase } from "@/lib/supabase";
 import { llmComplete } from "@/lib/llm-provider";
+import { createRateLimiter } from "@/lib/rate-limiter";
+
+const limiter = createRateLimiter({ maxRequests: 10, windowMs: 2 * 60 * 1000 });
 
 export async function GET(
   req: NextRequest,
@@ -9,6 +12,15 @@ export async function GET(
 ) {
   const auth = await resolveRequestUserId(req);
   if (!auth.ok) return auth.response;
+
+  const rl = limiter.check(auth.userId);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests. Please wait and try again." },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSecs) } }
+    );
+  }
+
   const { topicId } = await params;
 
   // 1. Check cache

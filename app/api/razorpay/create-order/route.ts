@@ -1,15 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { resolveRequestUserId } from '@/lib/request-auth';
-import { supabaseAdmin } from '@/lib/supabase';
-import { createRazorpaySubscription, RAZORPAY_PLANS } from '@/lib/razorpay';
+// import { resolveRequestUserId } from '@/lib/request-auth';
+// import { supabaseAdmin } from '@/lib/supabase';
+// import { createRazorpaySubscription, RAZORPAY_PLANS } from '@/lib/razorpay';
 
+/**
+ * Razorpay payments are not yet production-ready.
+ * This route returns 503 until payment integration is fully tested.
+ * To re-enable: uncomment the imports above and the original handler below.
+ */
+export async function POST(req: NextRequest) {
+  return NextResponse.json(
+    { error: 'Payments coming soon. Stay tuned!' },
+    { status: 503 }
+  );
+}
+
+/*
+// ── Original handler (re-enable when Razorpay is ready) ──────────────────────
 export async function POST(req: NextRequest) {
   try {
     const auth = await resolveRequestUserId(req);
     if (!auth.ok) return auth.response;
 
     const { plan_id } = await req.json();
-    // plan_id: 'premium_monthly' | 'premium_annual'
 
     if (!['premium_monthly', 'premium_annual'].includes(plan_id)) {
       return NextResponse.json(
@@ -18,7 +31,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Fetch user profile to get email
     const { data: profile, error: profileError } = await supabaseAdmin!
       .from('user_profiles')
       .select('email')
@@ -32,7 +44,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Create Razorpay subscription
     const razorpayPlanId = plan_id === 'premium_monthly'
       ? RAZORPAY_PLANS.PREMIUM_MONTHLY
       : RAZORPAY_PLANS.PREMIUM_ANNUAL;
@@ -43,7 +54,6 @@ export async function POST(req: NextRequest) {
       1
     );
 
-    // Store subscription record in database
     const expiresAt = new Date();
     if (plan_id === 'premium_monthly') {
       expiresAt.setMonth(expiresAt.getMonth() + 1);
@@ -80,7 +90,7 @@ export async function POST(req: NextRequest) {
         first_payment_amount: razorpaySubscription.first_payment_amount,
         plan_id,
         status: razorpaySubscription.status,
-        key_id: process.env.RAZORPAY_KEY_ID, // Send key to client for checkout
+        key_id: process.env.RAZORPAY_KEY_ID,
       },
       { status: 201 }
     );
@@ -92,3 +102,5 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+*/
+

@@ -7,8 +7,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { expandTopic, validateLinks, getCachedExpansion, saveCachedExpansion } from "@/lib/copilot-engine";
 import type { RoadmapTopic } from "@/lib/copilot-types";
 import { resolveRequestUserId } from "@/lib/request-auth";
+import { createRateLimiter } from "@/lib/rate-limiter";
 
 export const maxDuration = 60;
+
+const limiter = createRateLimiter({ maxRequests: 10, windowMs: 2 * 60 * 1000 });
 
 function debugLog(...args: unknown[]) {
   if (process.env.NODE_ENV !== "production") {
@@ -20,6 +23,14 @@ export async function POST(req: NextRequest) {
   const auth = await resolveRequestUserId(req);
   if (!auth.ok) return auth.response;
   const userId = auth.userId;
+
+  const rl = limiter.check(userId);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests. Please wait and try again." },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSecs) } }
+    );
+  }
 
   try {
     const body = await req.json();

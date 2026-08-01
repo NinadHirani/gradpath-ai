@@ -2,8 +2,23 @@ import { NextRequest, NextResponse } from 'next/server';
 import { groqKeyManager } from '@/lib/groq-key-manager';
 import { supabaseAdmin } from '@/lib/supabase';
 import { generateEmbeddings } from '@/lib/embeddings';
+import { resolveRequestUserId } from '@/lib/request-auth';
+import { createRateLimiter } from '@/lib/rate-limiter';
+
+const limiter = createRateLimiter({ maxRequests: 5, windowMs: 5 * 60 * 1000 });
 
 export async function POST(req: NextRequest) {
+    const auth = await resolveRequestUserId(req, { allowAnonymous: false });
+    if (!auth.ok) return auth.response;
+
+    const rl = limiter.check(auth.userId);
+    if (!rl.allowed) {
+        return NextResponse.json(
+            { error: 'Too many requests. Please wait and try again.' },
+            { status: 429, headers: { 'Retry-After': String(rl.retryAfterSecs) } }
+        );
+    }
+
     try {
         const { documentId, type, topic } = await req.json();
 

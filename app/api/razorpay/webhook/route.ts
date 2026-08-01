@@ -1,8 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase';
-import { verifyWebhookSignature } from '@/lib/razorpay';
-import { updateSubscriptionTier } from '@/lib/subscription-system';
+// import { supabaseAdmin } from '@/lib/supabase';
+// import { verifyWebhookSignature } from '@/lib/razorpay';
+// import { updateSubscriptionTier } from '@/lib/subscription-system';
 
+/**
+ * Razorpay webhook is not yet production-ready.
+ * Returns 503 until payment integration is fully tested.
+ */
+export async function POST(req: NextRequest) {
+  return NextResponse.json(
+    { error: 'Payments coming soon. Stay tuned!' },
+    { status: 503 }
+  );
+}
+
+/*
+// ── Original webhook handler (re-enable when Razorpay is ready) ──────────────
 export async function POST(req: NextRequest) {
   try {
     const body = await req.text();
@@ -15,7 +28,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Verify webhook signature
     const isValidSignature = verifyWebhookSignature(body, signature);
     if (!isValidSignature) {
       console.error('[Razorpay Webhook] Invalid signature');
@@ -32,7 +44,6 @@ export async function POST(req: NextRequest) {
     console.log(`[Razorpay Webhook] Event: ${eventType}, Subscription: ${subscription.id}`);
 
     if (eventType === 'subscription.activated') {
-      // Payment successful - create/update subscription record
       const { data: userData, error: userError } = await supabaseAdmin!
         .from('subscriptions')
         .select('user_id')
@@ -40,7 +51,6 @@ export async function POST(req: NextRequest) {
         .single();
 
       if (!userError && userData) {
-        // Update existing subscription
         const { error: updateError } = await supabaseAdmin!
           .from('subscriptions')
           .update({
@@ -55,11 +65,9 @@ export async function POST(req: NextRequest) {
           return NextResponse.json({ success: false }, { status: 500 });
         }
 
-        // Update tier to premium
         await updateSubscriptionTier(userData.user_id, 'premium');
       }
     } else if (eventType === 'subscription.halted' || eventType === 'subscription.cancelled') {
-      // Subscription paused/cancelled - update status
       const { error } = await supabaseAdmin!
         .from('subscriptions')
         .update({
@@ -73,7 +81,6 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ success: false }, { status: 500 });
       }
     } else if (eventType === 'subscription.completed') {
-      // Subscription completed (all payments done)
       const { error } = await supabaseAdmin!
         .from('subscriptions')
         .update({
@@ -96,3 +103,5 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+*/
+
