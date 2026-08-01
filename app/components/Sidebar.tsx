@@ -78,20 +78,9 @@ export default function Sidebar() {
 
       {/* ── Collapsible sidebar ── */}
       <aside className={`sidebar-shell group ${mobileOpen ? "sidebar-open" : ""}`}>
-        {/* ── Logo ── keep existing logo, just wrap it */}
-        <div className="sidebar-logo">
-          <svg className="logo-icon flex-shrink-0 w-8 h-8 text-[var(--color-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            {/* Graduation Cap */}
-            <path d="M2 10 L12 5 L22 10 L12 15 Z" fill="currentColor" fillOpacity="0.1" />
-            <path d="M6 12 v4 c0 1.5 3 2.5 6 2.5 s6-1 6-2.5 v-4" />
-            <path d="M20 10 v4" />
-            {/* Path winding downwards */}
-            <path d="M12 15 c-1.5 1.5-1.5 3 0 4.5 c1.5 1.5 1.5 3 0 4.5" />
-          </svg>
-          {/* Logo wordmark — hidden when collapsed */}
-          <span className="logo-wordmark">
-            <strong>GradPath</strong> <span className="text-[var(--color-primary)]">AI</span>
-          </span>
+        {/* ── Logo ── */}
+        <div className="sidebar-logo justify-center">
+          <img src="/logo.png" alt="GradPath AI" className="w-12 h-12 object-contain" />
         </div>
 
         {/* ── Primary nav ── */}

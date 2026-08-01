@@ -662,7 +662,7 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
           <div className="welcome-message flex flex-col items-center justify-center flex-1 h-full relative px-4 py-8 select-none">
             {/* Logo watermark */}
             <div
-              className="chat-logo-watermark"
+              className="chat-logo-watermark flex justify-center items-center"
               aria-hidden="true"
               style={{
                 opacity: showLogo ? 1 : 0,
@@ -670,14 +670,7 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
                 transition: "opacity 0.35s ease",
               }}
             >
-              <svg className="text-[var(--color-primary)]" style={{ width: "180px", height: "180px", opacity: 0.07 }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                {/* Graduation Cap */}
-                <path d="M2 10 L12 5 L22 10 L12 15 Z" fill="currentColor" fillOpacity="0.1" />
-                <path d="M6 12 v4 c0 1.5 3 2.5 6 2.5 s6-1 6-2.5 v-4" />
-                <path d="M20 10 v4" />
-                {/* Path winding downwards */}
-                <path d="M12 15 c-1.5 1.5-1.5 3 0 4.5 c1.5 1.5 1.5 3 0 4.5" />
-              </svg>
+              <img src="/logo.png" alt="GradPath AI Watermark" className="object-contain" style={{ width: "220px", height: "220px", opacity: 0.15 }} />
             </div>
 
             {/* Central Ask Text */}
