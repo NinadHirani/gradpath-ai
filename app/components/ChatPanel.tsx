@@ -659,7 +659,7 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
       )}
       <div className="chat-messages">
         {isWelcomeMessage ? (
-          <div className="welcome-message flex flex-col items-center justify-center flex-1 h-full min-h-[60vh] relative px-4 py-8 select-none">
+          <div className="welcome-message flex flex-col items-center justify-center flex-1 h-full relative px-4 py-8 select-none">
             {/* Logo watermark */}
             <div
               className="chat-logo-watermark"
