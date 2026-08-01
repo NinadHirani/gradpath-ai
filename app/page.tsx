@@ -162,10 +162,10 @@ export default function Home() {
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="relative w-full max-w-2xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-6 shadow-2xl">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-semibold text-white">Upload Study Materials</h3>
+              <h3 className="text-lg font-semibold text-[var(--text-primary)]">Upload Study Materials</h3>
               <button 
                 onClick={() => setShowUpload(false)}
-                className="text-zinc-400 hover:text-white transition text-sm font-medium cursor-pointer"
+                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition text-sm font-medium cursor-pointer"
               >
                 Close
               </button>

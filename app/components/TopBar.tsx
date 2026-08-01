@@ -287,9 +287,11 @@ export default function TopBar() {
 
         <ThemeToggle />
         {!loading && !user && (
-          <Link href="/auth/login" className="topbar-signin">
-            <User size={14} />
-            Sign In
+          <Link 
+            href="/auth/login" 
+            className="flex items-center justify-center px-6 py-2 rounded-full bg-[#1e2025] text-white font-bold text-sm tracking-wide shadow-[0_4px_14px_rgba(0,0,0,0.25)] hover:bg-[#2a2d35] hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(0,0,0,0.3)] transition-all duration-200 border border-white/5"
+          >
+            Log in
           </Link>
         )}
       </div>
