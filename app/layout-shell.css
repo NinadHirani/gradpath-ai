@@ -363,6 +363,11 @@ html, body {
   .gradpath-main {
     padding-top: 60px;
   }
+
+  .home-chat-panel .chat-messages {
+    min-height: 0 !important;
+    max-height: none !important;
+  }
 }
 
 /* ============================================================================
@@ -737,6 +742,13 @@ html, body {
   flex-direction: column !important;
   background: transparent !important;
   border: none !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 1rem 1.5rem 0 !important;
+}
+
+.home-chat-panel > .composer-shell:last-child {
+  padding-bottom: 20px;
 }
 
 
