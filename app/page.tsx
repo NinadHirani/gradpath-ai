@@ -121,6 +121,11 @@ export default function Home() {
 
   return (
     <main className="flex flex-col flex-1 min-h-0 overflow-hidden p-0 m-0 bg-transparent">
+      <style dangerouslySetInnerHTML={{ __html: `
+        .gradpath-main {
+          overflow-y: hidden !important;
+        }
+      `}} />
       {/* Onboarding Banner */}
       {showOnboardingBanner && (
         <div className="onboarding-banner card-premium mx-6 mt-4">
