@@ -31,21 +31,25 @@ CREATE INDEX IF NOT EXISTS idx_user_profiles_role ON user_profiles(role);
 ALTER TABLE user_profiles ENABLE ROW LEVEL SECURITY;
 
 -- Users can read their own profile
+DROP POLICY IF EXISTS "Users can view own profile" ON user_profiles;
 CREATE POLICY "Users can view own profile"
   ON user_profiles FOR SELECT
   USING (auth.uid()::text = user_id);
 
 -- Users can update their own profile
+DROP POLICY IF EXISTS "Users can update own profile" ON user_profiles;
 CREATE POLICY "Users can update own profile"
   ON user_profiles FOR UPDATE
   USING (auth.uid()::text = user_id);
 
 -- Service role can insert (signup API route uses supabaseAdmin)
+DROP POLICY IF EXISTS "Service role can insert profiles" ON user_profiles;
 CREATE POLICY "Service role can insert profiles"
   ON user_profiles FOR INSERT
   WITH CHECK (true);
 
 -- Teachers can view student profiles in their institute
+DROP POLICY IF EXISTS "Teachers can view student profiles" ON user_profiles;
 CREATE POLICY "Teachers can view student profiles"
   ON user_profiles FOR SELECT
   USING (
@@ -58,6 +62,7 @@ CREATE POLICY "Teachers can view student profiles"
   );
 
 -- Recruiters can view opted-in student profiles
+DROP POLICY IF EXISTS "Recruiters can view opted-in students" ON user_profiles;
 CREATE POLICY "Recruiters can view opted-in students"
   ON user_profiles FOR SELECT
   USING (
@@ -92,16 +97,19 @@ CREATE INDEX IF NOT EXISTS idx_user_credits_user_date ON user_credits(user_id, d
 ALTER TABLE user_credits ENABLE ROW LEVEL SECURITY;
 
 -- Users can view their own credits
+DROP POLICY IF EXISTS "Users can view own credits" ON user_credits;
 CREATE POLICY "Users can view own credits"
   ON user_credits FOR SELECT
   USING (auth.uid() = user_id);
 
 -- Users can update their own credits
+DROP POLICY IF EXISTS "Users can update own credits" ON user_credits;
 CREATE POLICY "Users can update own credits"
   ON user_credits FOR UPDATE
   USING (auth.uid() = user_id);
 
 -- Service role can insert
+DROP POLICY IF EXISTS "Service role can insert credits" ON user_credits;
 CREATE POLICY "Service role can insert credits"
   ON user_credits FOR INSERT
   WITH CHECK (true);
@@ -130,15 +138,18 @@ CREATE INDEX IF NOT EXISTS idx_subscriptions_razorpay_id ON subscriptions(razorp
 ALTER TABLE subscriptions ENABLE ROW LEVEL SECURITY;
 
 -- Users can view their own subscriptions
+DROP POLICY IF EXISTS "Users can view own subscriptions" ON subscriptions;
 CREATE POLICY "Users can view own subscriptions"
   ON subscriptions FOR SELECT
   USING (auth.uid() = user_id);
 
 -- Service role can insert/update (payment routes use supabaseAdmin)
+DROP POLICY IF EXISTS "Service role can insert subscriptions" ON subscriptions;
 CREATE POLICY "Service role can insert subscriptions"
   ON subscriptions FOR INSERT
   WITH CHECK (true);
 
+DROP POLICY IF EXISTS "Service role can update subscriptions" ON subscriptions;
 CREATE POLICY "Service role can update subscriptions"
   ON subscriptions FOR UPDATE
   USING (true);
@@ -170,11 +181,13 @@ CREATE INDEX IF NOT EXISTS idx_recruiter_jobs_active ON recruiter_jobs(is_active
 ALTER TABLE recruiter_jobs ENABLE ROW LEVEL SECURITY;
 
 -- Recruiters can manage their own jobs
+DROP POLICY IF EXISTS "Recruiters can manage own jobs" ON recruiter_jobs;
 CREATE POLICY "Recruiters can manage own jobs"
   ON recruiter_jobs FOR ALL
   USING (auth.uid() = recruiter_id);
 
 -- Students can view active jobs
+DROP POLICY IF EXISTS "Students can view active jobs" ON recruiter_jobs;
 CREATE POLICY "Students can view active jobs"
   ON recruiter_jobs FOR SELECT
   USING (is_active = true);
@@ -202,11 +215,13 @@ CREATE INDEX IF NOT EXISTS idx_applications_student ON recruiter_applications(st
 ALTER TABLE recruiter_applications ENABLE ROW LEVEL SECURITY;
 
 -- Students can view and create their own applications
+DROP POLICY IF EXISTS "Students can manage own applications" ON recruiter_applications;
 CREATE POLICY "Students can manage own applications"
   ON recruiter_applications FOR ALL
   USING (auth.uid() = student_id);
 
 -- Recruiters can view applications for their jobs
+DROP POLICY IF EXISTS "Recruiters can view applications for their jobs" ON recruiter_applications;
 CREATE POLICY "Recruiters can view applications for their jobs"
   ON recruiter_applications FOR SELECT
   USING (
@@ -218,6 +233,7 @@ CREATE POLICY "Recruiters can view applications for their jobs"
   );
 
 -- Recruiters can update application status
+DROP POLICY IF EXISTS "Recruiters can update application status" ON recruiter_applications;
 CREATE POLICY "Recruiters can update application status"
   ON recruiter_applications FOR UPDATE
   USING (

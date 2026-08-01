@@ -308,7 +308,8 @@ CREATE INDEX IF NOT EXISTS idx_chat_messages_created_at ON chat_messages(created
 -- ALTER TABLE chat_messages ENABLE ROW LEVEL SECURITY;
 
 -- Policy to allow users to access their own data
--- CREATE POLICY "Users can view own profile" ON user_profiles
+-- DROP POLICY IF EXISTS "Users can view own profile" ON user_profiles;
+CREATE POLICY "Users can view own profile" ON user_profiles
 --   FOR SELECT USING (auth.uid()::text = user_id);
 
 -- =============================================

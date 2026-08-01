@@ -23,7 +23,8 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_policies WHERE tablename = 'active_roadmaps' AND policyname = 'Users can manage their own active roadmaps'
   ) THEN
-    CREATE POLICY "Users can manage their own active roadmaps" ON active_roadmaps
+    DROP POLICY IF EXISTS "Users can manage their own active roadmaps" ON active_roadmaps;
+CREATE POLICY "Users can manage their own active roadmaps" ON active_roadmaps
       FOR ALL USING (auth.uid()::text = user_id);
   END IF;
 END $$;

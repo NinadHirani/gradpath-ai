@@ -92,17 +92,22 @@ ALTER TABLE study_plan_topic_notes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE study_plan_progress ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies
+DROP POLICY IF EXISTS "Users can manage their own study plans" ON study_plans;
 CREATE POLICY "Users can manage their own study plans" ON study_plans
   FOR ALL USING (auth.uid()::text = user_id);
 
+DROP POLICY IF EXISTS "Users can view topics of their plans" ON study_plan_topics;
 CREATE POLICY "Users can view topics of their plans" ON study_plan_topics
   FOR SELECT USING (EXISTS (SELECT 1 FROM study_plans WHERE study_plans.id = study_plan_topics.plan_id AND study_plans.user_id = auth.uid()::text));
 
+DROP POLICY IF EXISTS "Users can manage tasks of their plans" ON study_plan_tasks;
 CREATE POLICY "Users can manage tasks of their plans" ON study_plan_tasks
   FOR ALL USING (EXISTS (SELECT 1 FROM study_plans WHERE study_plans.id = study_plan_tasks.plan_id AND study_plans.user_id = auth.uid()::text));
 
+DROP POLICY IF EXISTS "Users can view notes of their topics" ON study_plan_topic_notes;
 CREATE POLICY "Users can view notes of their topics" ON study_plan_topic_notes
   FOR SELECT USING (EXISTS (SELECT 1 FROM study_plan_topics JOIN study_plans ON study_plan_topics.plan_id = study_plans.id WHERE study_plan_topics.id = study_plan_topic_notes.topic_id AND study_plans.user_id = auth.uid()::text));
 
+DROP POLICY IF EXISTS "Users can view their plan progress" ON study_plan_progress;
 CREATE POLICY "Users can view their plan progress" ON study_plan_progress
   FOR SELECT USING (EXISTS (SELECT 1 FROM study_plans WHERE study_plans.id = study_plan_progress.plan_id AND study_plans.user_id = auth.uid()::text));

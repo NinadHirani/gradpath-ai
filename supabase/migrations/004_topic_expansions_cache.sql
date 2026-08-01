@@ -15,14 +15,17 @@ create index if not exists idx_topic_expansions_user_topic
 
 alter table topic_expansions enable row level security;
 
+DROP POLICY IF EXISTS "Users can read their own topic expansions" ON topic_expansions;
 create policy "Users can read their own topic expansions"
   on topic_expansions for select
   using (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can insert their own topic expansions" ON topic_expansions;
 create policy "Users can insert their own topic expansions"
   on topic_expansions for insert
   with check (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can update their own topic expansions" ON topic_expansions;
 create policy "Users can update their own topic expansions"
   on topic_expansions for update
   using (auth.uid() = user_id);
