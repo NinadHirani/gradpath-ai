@@ -3,30 +3,73 @@
    Derived from LOGIN_PAGE_DESIGN_SPEC.md
    ============================================================================ */
 
-/* ── Auth-Scoped Tokens ─────────────────────────────────── */
+/* ── Auth-Scoped Tokens — Light (default) ──────────────── */
 .auth-page {
-  /* Background */
+  --auth-bg-page: var(--color-canvas);
+  --auth-bg-doodles: var(--ink-a04);
+
+  --auth-card-bg: var(--color-surface-card);
+  --auth-card-border: var(--color-hairline);
+  --auth-card-shadow: 0 24px 60px var(--ink-a10);
+
+  --auth-icon-chip-bg: var(--color-surface-strong);
+  --auth-icon-chip-border: var(--color-hairline-strong);
+  --auth-icon-chip-shadow: 0 8px 24px var(--ink-a08);
+
+  --auth-text-primary: var(--color-ink);
+  --auth-text-secondary: var(--color-body);
+  --auth-text-muted: var(--color-muted);
+  --auth-text-link: var(--color-primary);
+  --auth-text-link-hover: var(--color-primary-active);
+
+  --auth-input-bg: var(--color-surface-card);
+  --auth-input-border: var(--color-hairline-strong);
+  --auth-input-border-focus: var(--color-primary);
+  --auth-input-text: var(--color-ink);
+  --auth-input-placeholder: var(--color-muted-soft);
+  --auth-input-icon: var(--color-muted);
+
+  --auth-btn-primary-bg: var(--color-primary);
+  --auth-btn-primary-text: var(--color-on-primary);
+  --auth-btn-primary-hover-bg: var(--color-primary-active);
+
+  --auth-btn-google-bg: var(--color-surface-card);
+  --auth-btn-google-text: var(--color-ink);
+  --auth-btn-google-hover-bg: var(--color-surface-strong);
+
+  --auth-divider-color: var(--color-hairline);
+
+  --auth-footer-text: var(--color-muted);
+  --auth-avatar-bg: var(--color-surface-strong);
+  --auth-avatar-border: var(--color-hairline-strong);
+  --auth-star-color: var(--color-primary);
+
+  --auth-error-border: var(--color-error);
+  --auth-error-text: var(--color-error);
+  --auth-error-bg: rgba(220, 38, 38, 0.08);
+
+  --auth-font-sans: 'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* ── Auth-Scoped Tokens — Dark (exact preservation of current design) ──── */
+[data-theme="dark"] .auth-page {
   --auth-bg-page: #1a1a1a;
   --auth-bg-doodles: rgba(255, 255, 255, 0.04);
 
-  /* Card */
   --auth-card-bg: rgba(38, 38, 38, 0.92);
   --auth-card-border: rgba(255, 255, 255, 0.08);
   --auth-card-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
 
-  /* Lock Icon Chip */
   --auth-icon-chip-bg: rgba(50, 50, 50, 0.95);
   --auth-icon-chip-border: rgba(255, 255, 255, 0.10);
   --auth-icon-chip-shadow: 0 8px 24px rgba(0, 0, 0, 0.40);
 
-  /* Typography */
   --auth-text-primary: #FFFFFF;
   --auth-text-secondary: rgba(255, 255, 255, 0.55);
   --auth-text-muted: rgba(255, 255, 255, 0.35);
   --auth-text-link: #FFFFFF;
   --auth-text-link-hover: rgba(255, 255, 255, 0.75);
 
-  /* Inputs */
   --auth-input-bg: rgba(50, 50, 50, 0.80);
   --auth-input-border: rgba(255, 255, 255, 0.10);
   --auth-input-border-focus: rgba(255, 255, 255, 0.30);
@@ -34,32 +77,24 @@
   --auth-input-placeholder: rgba(255, 255, 255, 0.30);
   --auth-input-icon: rgba(255, 255, 255, 0.35);
 
-  /* Sign In Button */
   --auth-btn-primary-bg: rgba(68, 68, 68, 0.90);
   --auth-btn-primary-text: #FFFFFF;
   --auth-btn-primary-hover-bg: rgba(85, 85, 85, 0.95);
 
-  /* Google Button */
   --auth-btn-google-bg: rgba(55, 55, 55, 0.85);
   --auth-btn-google-text: #FFFFFF;
   --auth-btn-google-hover-bg: rgba(70, 70, 70, 0.95);
 
-  /* Divider */
   --auth-divider-color: rgba(255, 255, 255, 0.12);
 
-  /* Footer Chrome */
   --auth-footer-text: rgba(255, 255, 255, 0.40);
   --auth-avatar-bg: rgba(50, 50, 50, 0.80);
   --auth-avatar-border: rgba(255, 255, 255, 0.12);
   --auth-star-color: rgba(255, 255, 255, 0.85);
 
-  /* Error */
   --auth-error-border: #FF6B6B;
   --auth-error-text: #FF6B6B;
   --auth-error-bg: rgba(255, 107, 107, 0.08);
-
-  /* Font Stack */
-  --auth-font-sans: 'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 /* ── Page Layout ────────────────────────────────────────── */

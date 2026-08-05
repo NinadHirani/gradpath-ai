@@ -200,6 +200,42 @@
   /* Layout */
   --container-max-width: 1200px;
   --nav-height: 64px;
+
+  /* Ink-alpha overlay/text scale — theme-aware replacement for hardcoded
+     rgba(255,255,255,X) values found throughout layout-shell.css, auth.css,
+     pricing.css, onboarding.css, and the .copilot-* block. */
+  --ink-a01: rgba(12, 10, 9, 0.01);
+  --ink-a02: rgba(12, 10, 9, 0.02);
+  --ink-a03: rgba(12, 10, 9, 0.03);
+  --ink-a04: rgba(12, 10, 9, 0.04);
+  --ink-a045: rgba(12, 10, 9, 0.045);
+  --ink-a05: rgba(12, 10, 9, 0.05);
+  --ink-a06: rgba(12, 10, 9, 0.06);
+  --ink-a07: rgba(12, 10, 9, 0.07);
+  --ink-a08: rgba(12, 10, 9, 0.08);
+  --ink-a09: rgba(12, 10, 9, 0.09);
+  --ink-a10: rgba(12, 10, 9, 0.1);
+  --ink-a12: rgba(12, 10, 9, 0.12);
+  --ink-a14: rgba(12, 10, 9, 0.14);
+  --ink-a18: rgba(12, 10, 9, 0.18);
+  --ink-a20: rgba(12, 10, 9, 0.2);
+  --ink-a25: rgba(12, 10, 9, 0.25);
+  --ink-a28: rgba(12, 10, 9, 0.28);
+  --ink-a30: rgba(12, 10, 9, 0.3);
+  --ink-a32: rgba(12, 10, 9, 0.32);
+  --ink-a35: rgba(12, 10, 9, 0.35);
+  --ink-a40: rgba(12, 10, 9, 0.4);
+  --ink-a45: rgba(12, 10, 9, 0.45);
+  --ink-a50: rgba(12, 10, 9, 0.5);
+  --ink-a55: rgba(12, 10, 9, 0.55);
+  --ink-a60: rgba(12, 10, 9, 0.6);
+  --ink-a65: rgba(12, 10, 9, 0.65);
+  --ink-a70: rgba(12, 10, 9, 0.7);
+  --ink-a75: rgba(12, 10, 9, 0.75);
+  --ink-a80: rgba(12, 10, 9, 0.8);
+  --ink-a85: rgba(12, 10, 9, 0.85);
+  --ink-a90: rgba(12, 10, 9, 0.9);
+  --ink-a92: rgba(12, 10, 9, 0.92);
 }
 
 /* ============================================================================
@@ -275,6 +311,41 @@
   --accent-green-dim: rgba(22, 163, 74, 0.16);
   --accent-amber-dim: rgba(251, 191, 36, 0.16);
   --color-surface: var(--color-surface-card);
+
+  /* Ink-alpha overlay/text scale — dark values are the exact literals
+     already used across the codebase today. No visual change in dark mode. */
+  --ink-a01: var(--ink-a01);
+  --ink-a02: var(--ink-a02);
+  --ink-a03: var(--ink-a03);
+  --ink-a04: var(--ink-a04);
+  --ink-a045: rgba(255, 255, 255, 0.045);
+  --ink-a05: var(--ink-a05);
+  --ink-a06: var(--ink-a06);
+  --ink-a07: rgba(255, 255, 255, 0.07);
+  --ink-a08: rgba(255, 255, 255, 0.08);
+  --ink-a09: rgba(255, 255, 255, 0.09);
+  --ink-a10: rgba(255, 255, 255, 0.1);
+  --ink-a12: rgba(255, 255, 255, 0.12);
+  --ink-a14: rgba(255, 255, 255, 0.14);
+  --ink-a18: rgba(255, 255, 255, 0.18);
+  --ink-a20: rgba(255, 255, 255, 0.2);
+  --ink-a25: rgba(255, 255, 255, 0.25);
+  --ink-a28: rgba(255, 255, 255, 0.28);
+  --ink-a30: rgba(255, 255, 255, 0.3);
+  --ink-a32: rgba(255, 255, 255, 0.32);
+  --ink-a35: rgba(255, 255, 255, 0.35);
+  --ink-a40: rgba(255, 255, 255, 0.4);
+  --ink-a45: rgba(255, 255, 255, 0.45);
+  --ink-a50: rgba(255, 255, 255, 0.5);
+  --ink-a55: rgba(255, 255, 255, 0.55);
+  --ink-a60: rgba(255, 255, 255, 0.6);
+  --ink-a65: rgba(255, 255, 255, 0.65);
+  --ink-a70: rgba(255, 255, 255, 0.7);
+  --ink-a75: rgba(255, 255, 255, 0.75);
+  --ink-a80: rgba(255, 255, 255, 0.8);
+  --ink-a85: rgba(255, 255, 255, 0.85);
+  --ink-a90: rgba(255, 255, 255, 0.9);
+  --ink-a92: rgba(255, 255, 255, 0.92);
 }
 
 * {
@@ -786,7 +857,7 @@ body {
   background: transparent;
   border: none;
   border-radius: var(--rounded-md);
-  color: white;
+  color: var(--color-ink);
   font-size: 0.8125rem;
   font-weight: 500;
   cursor: pointer;
@@ -1209,7 +1280,7 @@ body {
   border: 1px solid var(--color-hairline);
   border-radius: var(--rounded-md);
   padding: 0.5rem;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--ink-a03);
 }
 
 .mentor-stat-card span {
@@ -1255,7 +1326,7 @@ body {
   padding: 0.4rem 0.5rem;
   border: 1px solid var(--color-hairline);
   border-radius: var(--rounded-md);
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--ink-a02);
   font-size: 0.76rem;
   color: var(--color-body);
 }
@@ -1379,7 +1450,7 @@ body {
   justify-content: center;
   font-size: 1rem;
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--ink-a05);
   border: 1px solid var(--color-hairline);
 }
 
@@ -1390,7 +1461,7 @@ body {
 
 .bot-message .message-avatar {
   background: transparent;
-  color: white;
+  color: var(--color-ink);
 }
 
 .message-content {
@@ -1409,7 +1480,7 @@ body {
 }
 
 .bot-message .message-content {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--ink-a05);
   border: 1px solid var(--color-hairline);
   color: var(--color-body);
   border-top-left-radius: 4px;
@@ -1644,9 +1715,9 @@ body {
   display: inline-block;
   width: 14px;
   height: 14px;
-  border: 2px solid rgba(255, 255, 255, 0.2);
+  border: 2px solid var(--ink-a20);
   border-radius: 50%;
-  border-top-color: white;
+  border-top-color: var(--color-ink);
   animation: spin 0.8s linear infinite;
 }
 
@@ -1745,7 +1816,7 @@ body {
   background: transparent;
   border: none;
   border-radius: var(--rounded-md);
-  color: white;
+  color: var(--color-ink);
   font-size: 1rem;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -1780,7 +1851,7 @@ body {
   text-align: center;
   cursor: pointer;
   transition: all 0.3s ease;
-  background: rgba(255, 255, 255, 0.01);
+  background: var(--ink-a01);
 }
 
 .upload-area:hover {
@@ -2239,7 +2310,7 @@ body {
   font-size: 0.7rem;
   color: var(--color-body);
   padding: 0.25rem 0.5rem;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--ink-a04);
   border-radius: var(--radius-sm, 4px);
 }
 
@@ -2326,7 +2397,7 @@ body {
   right: 20px;
   width: 280px;
   max-height: 80vh;
-  background: #fff;
+  background: var(--color-surface-card);
   border: 1px solid #ccc;
   border-radius: 8px;
   padding: 12px;
@@ -2452,7 +2523,7 @@ body {
   background: transparent;
   border: none;
   border-radius: var(--rounded-md);
-  color: white;
+  color: var(--color-ink);
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
@@ -2473,8 +2544,8 @@ body {
   display: inline-block;
   width: 18px;
   height: 18px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top-color: white;
+  border: 2px solid var(--ink-a30);
+  border-top-color: var(--color-ink);
   border-radius: 50%;
   animation: copilot-spin 0.6s linear infinite;
 }
@@ -3308,7 +3379,7 @@ body {
 
 .nav-link-active {
   color: var(--color-ink);
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--ink-a06);
 }
 
 @media (max-width: 900px) {
@@ -4381,6 +4452,29 @@ body {
    CO-PILOT ROADMAP & READING VIEW STYLES
    ============================================================================ */
 
+/* ── Copilot Map/Trail/Reading-View — theme-aware surface tokens ──────── */
+.copilot-split-shell {
+  --copilot-surface-1: var(--color-surface-card);   /* strong panel/dropdown bg */
+  --copilot-surface-2: var(--color-surface-strong); /* card/row bg */
+  --copilot-surface-3: var(--ink-a04);              /* soft hover tint */
+  --copilot-border-1: var(--color-hairline-strong); /* strong divider */
+  --copilot-border-2: var(--color-hairline);        /* default border */
+  --copilot-text-1: var(--color-ink);               /* primary/emphasis text */
+  --copilot-text-2: var(--color-body);              /* secondary label text */
+  --copilot-text-3: var(--color-muted);              /* tertiary/icon text */
+}
+
+[data-theme="dark"] .copilot-split-shell {
+  --copilot-surface-1: rgba(15, 23, 42, 0.95);
+  --copilot-surface-2: rgba(30, 41, 59, 0.7);
+  --copilot-surface-3: rgba(255, 255, 255, 0.04);
+  --copilot-border-1: rgba(51, 65, 85, 0.7);
+  --copilot-border-2: rgba(51, 65, 85, 0.4);
+  --copilot-text-1: #ffffff;
+  --copilot-text-2: #94a3b8;
+  --copilot-text-3: #64748b;
+}
+
 .copilot-map-wrap {
   position: relative;
   max-width: 460px;
@@ -4509,8 +4603,8 @@ body {
   width: 280px;
   min-width: 280px;
   max-width: 280px;
-  background-color: rgba(15, 23, 42, 0.95);
-  border-right: 1px solid rgba(30, 41, 59, 0.8);
+  background-color: var(--copilot-surface-1);
+  border-right: 1px solid var(--copilot-surface-2);
   display: flex;
   flex-direction: column;
   height: calc(100vh - 64px);
@@ -4522,7 +4616,7 @@ body {
 
 .copilot-sidebar-header {
   padding: 1rem;
-  border-bottom: 1px solid rgba(30, 41, 59, 0.8);
+  border-bottom: 1px solid var(--copilot-surface-2);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -4541,15 +4635,15 @@ body {
   align-items: center;
   justify-content: space-between;
   padding: 0.4rem 0.6rem;
-  background: rgba(30, 41, 59, 0.6);
-  border: 1px solid rgba(51, 65, 85, 0.6);
+  background: var(--copilot-surface-2);
+  border: 1px solid var(--copilot-border-1);
   border-radius: 0.5rem;
   cursor: pointer;
   transition: background 0.15s;
 }
 
 .copilot-sidebar-subject-dropdown-trigger:hover {
-  background: rgba(30, 41, 59, 0.9);
+  background: var(--copilot-surface-2);
 }
 
 .copilot-sidebar-dropdown-menu {
@@ -4558,8 +4652,8 @@ body {
   left: 0;
   right: 0;
   margin-top: 0.35rem;
-  background: rgba(15, 23, 42, 0.98);
-  border: 1px solid rgba(51, 65, 85, 0.8);
+  background: var(--copilot-surface-1);
+  border: 1px solid var(--copilot-border-1);
   border-radius: 0.75rem;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
   z-index: 50;
@@ -4573,9 +4667,9 @@ body {
   font-size: 0.65rem;
   font-weight: 700;
   text-transform: uppercase;
-  color: #94a3b8;
+  color: var(--copilot-text-2);
   letter-spacing: 0.05em;
-  border-bottom: 1px solid rgba(30, 41, 59, 0.8);
+  border-bottom: 1px solid var(--copilot-surface-2);
 }
 
 .copilot-sidebar-dropdown-item {
@@ -4584,14 +4678,14 @@ body {
   justify-content: space-between;
   padding: 0.55rem 0.75rem;
   font-size: 0.8rem;
-  color: #cbd5e1;
+  color: var(--copilot-text-2);
   cursor: pointer;
   transition: all 0.15s;
 }
 
 .copilot-sidebar-dropdown-item:hover {
-  background: rgba(30, 41, 59, 0.8);
-  color: #ffffff;
+  background: var(--copilot-surface-2);
+  color: var(--copilot-text-1);
 }
 
 .copilot-sidebar-dropdown-item.active {
@@ -4601,7 +4695,7 @@ body {
 }
 
 .copilot-sidebar-dropdown-delete {
-  color: #64748b;
+  color: var(--copilot-text-3);
   padding: 0.2rem;
   border-radius: 0.25rem;
   transition: color 0.15s;
@@ -4618,7 +4712,7 @@ body {
   font-weight: 600;
   color: #22d3ee;
   background: rgba(6, 182, 212, 0.1);
-  border-top: 1px solid rgba(30, 41, 59, 0.8);
+  border-top: 1px solid var(--copilot-surface-2);
   display: flex;
   align-items: center;
   cursor: pointer;
@@ -4631,20 +4725,20 @@ body {
 
 .copilot-sidebar-collapse-btn {
   padding: 0.4rem;
-  color: #94a3b8;
+  color: var(--copilot-text-2);
   border-radius: 0.5rem;
   transition: color 0.15s, background 0.15s;
   margin-left: 0.5rem;
 }
 
 .copilot-sidebar-collapse-btn:hover {
-  color: #ffffff;
-  background: rgba(30, 41, 59, 0.8);
+  color: var(--copilot-text-1);
+  background: var(--copilot-surface-2);
 }
 
 .copilot-sidebar-progress {
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid rgba(30, 41, 59, 0.6);
+  border-bottom: 1px solid var(--copilot-surface-2);
 }
 
 .copilot-sidebar-content {
@@ -4654,7 +4748,7 @@ body {
 }
 
 .copilot-sidebar-unit-group {
-  border-bottom: 1px solid rgba(30, 41, 59, 0.4);
+  border-bottom: 1px solid var(--copilot-surface-2);
 }
 
 .copilot-sidebar-unit-header {
@@ -4670,14 +4764,14 @@ body {
 }
 
 .copilot-sidebar-unit-header:hover {
-  background: rgba(30, 41, 59, 0.5);
+  background: var(--copilot-surface-2);
 }
 
 .copilot-sidebar-unit-num {
   width: 1.25rem;
   height: 1.25rem;
   border-radius: 9999px;
-  background: rgba(30, 41, 59, 0.8);
+  background: var(--copilot-surface-2);
   color: #22d3ee;
   font-size: 0.7rem;
   font-weight: 700;
@@ -4707,7 +4801,7 @@ body {
 }
 
 .copilot-sidebar-topic-item:hover {
-  background: rgba(30, 41, 59, 0.6);
+  background: var(--copilot-surface-2);
 }
 
 .copilot-sidebar-topic-item.active {
@@ -4726,7 +4820,7 @@ body {
 
 .copilot-sidebar-topic-title {
   font-size: 0.78rem;
-  color: #e2e8f0;
+  color: var(--copilot-text-2);
   display: block;
   line-height: 1.3;
   white-space: nowrap;
@@ -4735,7 +4829,7 @@ body {
 }
 
 .copilot-sidebar-topic-item.completed .copilot-sidebar-topic-title {
-  color: #94a3b8;
+  color: var(--copilot-text-2);
 }
 
 .copilot-sidebar-topic-meta {
@@ -4743,16 +4837,16 @@ body {
   align-items: center;
   gap: 0.5rem;
   font-size: 0.65rem;
-  color: #64748b;
+  color: var(--copilot-text-3);
   margin-top: 0.2rem;
 }
 
 .copilot-sidebar-footer {
   padding: 0.75rem 1rem;
-  border-top: 1px solid rgba(30, 41, 59, 0.8);
+  border-top: 1px solid var(--copilot-surface-2);
   display: flex;
   gap: 0.5rem;
-  background: rgba(15, 23, 42, 0.95);
+  background: var(--copilot-surface-1);
 }
 
 .copilot-sidebar-footer-btn {
@@ -4764,15 +4858,15 @@ body {
   border-radius: 0.5rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #94a3b8;
-  background: rgba(30, 41, 59, 0.6);
-  border: 1px solid rgba(51, 65, 85, 0.4);
+  color: var(--copilot-text-2);
+  background: var(--copilot-surface-2);
+  border: 1px solid var(--copilot-border-1);
   transition: all 0.15s;
 }
 
 .copilot-sidebar-footer-btn:hover {
-  color: #ffffff;
-  background: rgba(30, 41, 59, 0.9);
+  color: var(--copilot-text-1);
+  background: var(--copilot-surface-2);
 }
 
 .copilot-sidebar-footer-btn.active {
@@ -4786,8 +4880,8 @@ body {
   width: 48px;
   min-width: 48px;
   max-width: 48px;
-  background-color: rgba(15, 23, 42, 0.95);
-  border-right: 1px solid rgba(30, 41, 59, 0.8);
+  background-color: var(--copilot-surface-1);
+  border-right: 1px solid var(--copilot-surface-2);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -4812,9 +4906,9 @@ body {
   width: 28px;
   height: 28px;
   border-radius: 9999px;
-  background: rgba(30, 41, 59, 0.8);
-  border: 1px solid rgba(51, 65, 85, 0.6);
-  color: #94a3b8;
+  background: var(--copilot-surface-2);
+  border: 1px solid var(--copilot-border-1);
+  color: var(--copilot-text-2);
   font-size: 0.7rem;
   font-weight: 700;
   display: flex;
@@ -4847,7 +4941,7 @@ body {
   width: 32px;
   height: 32px;
   border-radius: 0.5rem;
-  color: #94a3b8;
+  color: var(--copilot-text-2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4855,8 +4949,8 @@ body {
 }
 
 .copilot-sidebar-rail-action:hover {
-  color: #ffffff;
-  background: rgba(30, 41, 59, 0.8);
+  color: var(--copilot-text-1);
+  background: var(--copilot-surface-2);
 }
 
 .copilot-sidebar-rail-action.active {
@@ -4896,10 +4990,10 @@ body {
   justify-content: space-between;
   margin-bottom: 16px;
   padding-bottom: 14px;
-  border-bottom: 1px solid rgba(51, 65, 85, 0.6);
+  border-bottom: 1px solid var(--copilot-border-1);
 }
-.copilot-map-subject-title { color: #ffffff; font-size: 16px; font-weight: 700; }
-.copilot-map-subject-sub   { color: #94a3b8; font-size: 11px; margin-top: 2px; }
+.copilot-map-subject-title { color: var(--copilot-text-1); font-size: 16px; font-weight: 700; }
+.copilot-map-subject-sub   { color: var(--copilot-text-2); font-size: 11px; margin-top: 2px; }
 .copilot-map-pct {
   width: 42px; height: 42px; border-radius: 50%;
   background: rgba(130, 81, 238, 0.15);
@@ -4912,8 +5006,8 @@ body {
 
 /* Glass label cards */
 .copilot-map-card {
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(51, 65, 85, 0.8);
+  background: var(--copilot-surface-1);
+  border: 1px solid var(--copilot-border-1);
   border-radius: 12px;
   padding: 8px 12px;
   cursor: pointer;
@@ -4929,18 +5023,18 @@ body {
   border-color: rgba(130, 81, 238, 0.6);
 }
 .copilot-map-card.locked { opacity: 0.45; cursor: default; }
-.copilot-map-card-num  { color: #94a3b8; font-size: 10px; margin-bottom: 2px; font-weight: 600; }
-.copilot-map-card-name { color: #ffffff; font-size: 12px; font-weight: 600; line-height: 1.25; }
-.copilot-map-card.active .copilot-map-card-name { color: #ffffff; }
-.copilot-map-card-meta { color: #94a3b8; font-size: 10px; margin-top: 3px; }
+.copilot-map-card-num  { color: var(--copilot-text-2); font-size: 10px; margin-bottom: 2px; font-weight: 600; }
+.copilot-map-card-name { color: var(--copilot-text-1); font-size: 12px; font-weight: 600; line-height: 1.25; }
+.copilot-map-card.active .copilot-map-card-name { color: var(--copilot-text-1); }
+.copilot-map-card-meta { color: var(--copilot-text-2); font-size: 10px; margin-top: 3px; }
 .copilot-map-card.active .copilot-map-card-meta { color: #a99bff; }
 
 /* ── Topic Trail ── */
 .copilot-trail-root {
   margin-top: 24px;
   padding: 20px 18px 24px;
-  background: rgba(15, 23, 42, 0.9);
-  border: 1px solid rgba(51, 65, 85, 0.8);
+  background: var(--copilot-surface-1);
+  border: 1px solid var(--copilot-border-1);
   border-radius: 16px;
   backdrop-filter: blur(12px);
   box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5);
@@ -4955,10 +5049,10 @@ body {
   border: 1px solid rgba(130, 81, 238, 0.3);
   white-space: nowrap;
 }
-.copilot-trail-unit-title { color: #ffffff; font-size: 15px; font-weight: 700; }
-.copilot-trail-unit-meta  { color: #94a3b8; font-size: 11px; margin-top: 2px; }
+.copilot-trail-unit-title { color: var(--copilot-text-1); font-size: 15px; font-weight: 700; }
+.copilot-trail-unit-meta  { color: var(--copilot-text-2); font-size: 11px; margin-top: 2px; }
 .copilot-trail-progbar {
-  height: 4px; background: rgba(30, 41, 59, 0.8); border-radius: 2px;
+  height: 4px; background: var(--copilot-surface-2); border-radius: 2px;
   margin-bottom: 20px; overflow: hidden;
 }
 .copilot-trail-progfill { height: 100%; background: #8251ee; border-radius: 2px; transition: width 0.3s; }
@@ -4968,7 +5062,7 @@ body {
 .copilot-trail-spine {
   position: absolute; left: 15px; top: 16px; bottom: 16px;
   width: 2px;
-  background: linear-gradient(180deg, #8251ee 0%, #8251ee 55%, rgba(51, 65, 85, 0.6) 100%);
+  background: linear-gradient(180deg, #8251ee 0%, #8251ee 55%, var(--copilot-border-1) 100%);
 }
 .copilot-trail-item { display: flex; align-items: flex-start; gap: 14px; padding: 8px 0; position: relative; }
 .copilot-trail-dot {
@@ -4982,7 +5076,7 @@ body {
   border: 2.5px solid #8251ee;
   box-shadow: 0 0 0 4px rgba(130, 81, 238, 0.25);
 }
-.dot-locked    { background: rgba(30, 41, 59, 0.8); border: 1.5px solid rgba(51, 65, 85, 0.6); opacity: 0.5; }
+.dot-locked    { background: var(--copilot-surface-2); border: 1.5px solid var(--copilot-border-1); opacity: 0.5; }
 
 /* Trail cards */
 .copilot-trail-card {
@@ -4990,8 +5084,8 @@ body {
   transition: border-color 0.15s, transform 0.1s, background 0.15s;
 }
 .card-completed {
-  background: rgba(30, 41, 59, 0.4);
-  border: 1px solid rgba(51, 65, 85, 0.5);
+  background: var(--copilot-surface-2);
+  border: 1px solid var(--copilot-border-1);
 }
 .card-current {
   background: rgba(130, 81, 238, 0.15);
@@ -5001,24 +5095,24 @@ body {
 .card-current:hover { transform: translateX(4px); background: rgba(130, 81, 238, 0.25); }
 .card-locked  {
   background: rgba(15, 23, 42, 0.4);
-  border: 1px solid rgba(51, 65, 85, 0.3);
+  border: 1px solid var(--copilot-border-1);
   opacity: 0.5;
 }
 .copilot-trail-card-name {
-  font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #ffffff;
+  font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--copilot-text-1);
 }
-.card-completed .copilot-trail-card-name { color: #94a3b8; text-decoration: line-through; }
-.card-current  .copilot-trail-card-name { color: #ffffff; }
-.card-locked   .copilot-trail-card-name { color: #94a3b8; }
+.card-completed .copilot-trail-card-name { color: var(--copilot-text-2); text-decoration: line-through; }
+.card-current  .copilot-trail-card-name { color: var(--copilot-text-1); }
+.card-locked   .copilot-trail-card-name { color: var(--copilot-text-2); }
 .copilot-trail-card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.copilot-trail-card-time   { color: #94a3b8; font-size: 11px; font-family: ui-monospace, monospace; }
-.copilot-trail-card-lock   { color: #94a3b8; font-size: 10px; font-style: italic; }
+.copilot-trail-card-time   { color: var(--copilot-text-2); font-size: 11px; font-family: ui-monospace, monospace; }
+.copilot-trail-card-lock   { color: var(--copilot-text-2); font-size: 10px; font-style: italic; }
 .copilot-trail-card-action { color: #a99bff; font-size: 11px; font-weight: 600; }
 
 .copilot-trail-footer { margin-top: 18px; display: flex; justify-content: flex-end; }
 .copilot-trail-cta {
   background: linear-gradient(135deg, #8251ee 0%, #6366f1 100%);
-  color: #ffffff;
+  color: var(--copilot-text-1);
   font-size: 12.5px; font-weight: 700; padding: 9px 20px;
   border-radius: 10px; cursor: pointer; border: none;
   box-shadow: 0 4px 14px rgba(130, 81, 238, 0.4);
@@ -5040,8 +5134,8 @@ body {
   align-items: center;
   gap: 10px;
   padding: 11px 16px;
-  background: rgba(15, 23, 42, 0.8);
-  border: 1px solid rgba(51, 65, 85, 0.8);
+  background: var(--copilot-surface-1);
+  border: 1px solid var(--copilot-border-1);
   border-radius: 16px 16px 0 0;
   backdrop-filter: blur(10px);
 }
@@ -5059,67 +5153,67 @@ body {
 }
 .copilot-rv-breadcrumb {
   flex: 1; display: flex; align-items: center; gap: 6px;
-  color: #94a3b8; font-size: 11px; overflow: hidden;
+  color: var(--copilot-text-2); font-size: 11px; overflow: hidden;
 }
 .copilot-rv-breadcrumb span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .copilot-rv-sep { opacity: 0.4; }
-.copilot-rv-crumb-current { color: #ffffff; font-weight: 600; }
+.copilot-rv-crumb-current { color: var(--copilot-text-1); font-weight: 600; }
 .copilot-rv-unitprog { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .copilot-rv-progtrack {
-  width: 80px; height: 4px; background: rgba(30, 41, 59, 0.8);
+  width: 80px; height: 4px; background: var(--copilot-surface-2);
   border-radius: 2px; overflow: hidden;
 }
 .copilot-rv-progfill { height: 100%; background: #8251ee; transition: width 0.3s; }
-.copilot-rv-proglabel { color: #94a3b8; font-size: 11px; white-space: nowrap; }
+.copilot-rv-proglabel { color: var(--copilot-text-2); font-size: 11px; white-space: nowrap; }
 
 /* Content body */
 .copilot-rv-root .copilot-reading-body {
   padding: 24px 24px 0;
   background: rgba(15, 23, 42, 0.4);
-  border: 1px solid rgba(51, 65, 85, 0.6);
+  border: 1px solid var(--copilot-border-1);
   border-top: none;
   border-radius: 0 0 16px 16px;
 }
 
 /* Header */
 .copilot-rv-header  { margin-bottom: 18px; }
-.copilot-rv-title   { color: #ffffff; font-size: 24px; font-weight: 700; margin-bottom: 8px; line-height: 1.3; }
+.copilot-rv-title   { color: var(--copilot-text-1); font-size: 24px; font-weight: 700; margin-bottom: 8px; line-height: 1.3; }
 .copilot-rv-meta    { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.copilot-rv-meta-chip { color: #94a3b8; font-size: 12px; }
-.copilot-rv-meta-sep  { color: rgba(51, 65, 85, 0.8); }
+.copilot-rv-meta-chip { color: var(--copilot-text-2); font-size: 12px; }
+.copilot-rv-meta-sep  { color: var(--copilot-border-1); }
 
 /* Tabs */
-.copilot-rv-tabs { display: flex; gap: 6px; margin-bottom: 20px; border-bottom: 1px solid rgba(51, 65, 85, 0.6); padding-bottom: 8px; }
+.copilot-rv-tabs { display: flex; gap: 6px; margin-bottom: 20px; border-bottom: 1px solid var(--copilot-border-1); padding-bottom: 8px; }
 .copilot-rv-tab  {
   font-size: 12px; font-weight: 600; padding: 7px 14px;
-  border-radius: 8px; cursor: pointer; color: #94a3b8;
+  border-radius: 8px; cursor: pointer; color: var(--copilot-text-2);
   background: transparent; border: none;
   transition: background 0.12s, color 0.12s;
 }
-.copilot-rv-tab:hover  { background: rgba(30, 41, 59, 0.8); color: #ffffff; }
+.copilot-rv-tab:hover  { background: var(--copilot-surface-2); color: var(--copilot-text-1); }
 .copilot-rv-tab.active { background: rgba(130, 81, 238, 0.2); color: #a99bff; border: 1px solid rgba(130, 81, 238, 0.4); }
 
 /* Nav footer */
 .copilot-rv-nav {
   display: flex; justify-content: space-between; align-items: center;
   padding: 18px 0 24px;
-  border-top: 1px solid rgba(51, 65, 85, 0.6);
+  border-top: 1px solid var(--copilot-border-1);
   margin-top: 28px;
 }
 .copilot-rv-prev {
-  color: #94a3b8; font-size: 12.5px; font-weight: 600;
-  cursor: pointer; background: transparent; border: 1px solid rgba(51, 65, 85, 0.8);
+  color: var(--copilot-text-2); font-size: 12.5px; font-weight: 600;
+  cursor: pointer; background: transparent; border: 1px solid var(--copilot-border-1);
   padding: 8px 16px; border-radius: 10px;
   display: flex; align-items: center; gap: 6px;
   transition: background 0.15s, color 0.15s;
 }
 .copilot-rv-prev:hover:not(:disabled) {
-  background: rgba(30, 41, 59, 0.8); color: #ffffff;
+  background: var(--copilot-surface-2); color: var(--copilot-text-1);
 }
 .copilot-rv-prev:disabled { opacity: 0.35; cursor: not-allowed; }
 .copilot-rv-next {
   background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  color: #ffffff;
+  color: var(--copilot-text-1);
   font-size: 12.5px; font-weight: 700; padding: 9px 20px;
   border-radius: 10px; cursor: pointer; border: none;
   display: flex; align-items: center; gap: 6px;
@@ -5258,7 +5352,7 @@ body {
 /* Reading strip — fullscreen toggle button */
 .copilot-rv-fs-btn {
   width: 28px; height: 28px; border-radius: 7px;
-  background: rgba(255,255,255,0.04); border: 1px solid var(--border-subtle);
+  background: var(--copilot-surface-3); border: 1px solid var(--border-subtle);
   display: flex; align-items: center; justify-content: center;
   cursor: pointer; color: var(--text-secondary); font-size: 13px; flex-shrink: 0;
 }

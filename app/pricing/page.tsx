@@ -35,7 +35,7 @@ export default function PricingPage() {
       originalPrice: annual ? 99 : null,
       featured: true,
       badge: "Most popular",
-      cta: { label: "Coming Soon", variant: "ghost" as const },
+      cta: { label: "Upgrade to Pro", variant: "primary" as const },
       sectionLabel: "Daily limits",
       features: [
         { text: "Unlimited chat messages", included: true },

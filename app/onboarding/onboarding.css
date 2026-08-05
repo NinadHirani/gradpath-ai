@@ -1,11 +1,11 @@
 /* ── Onboarding Page Shell ── */
 .onboarding-page {
   min-height: 100vh;
-  background: #0f0f11;
+  background: var(--color-canvas);
   display: flex;
   flex-direction: column;
   font-family: var(--font-sans), system-ui, sans-serif;
-  color: var(--color-ink, #fff);
+  color: var(--color-ink);
 }
 
 /* ── Topbar ── */
@@ -14,14 +14,14 @@
   align-items: center;
   justify-content: space-between;
   padding: 14px 24px;
-  border-bottom: 0.5px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 0.5px solid var(--ink-a06);
   flex-shrink: 0;
 }
 
 .onboarding-logo {
   font-size: 15px;
   font-weight: 500;
-  color: #fff;
+  color: var(--color-ink);
 }
 
 .onboarding-logo strong {
@@ -32,7 +32,7 @@
   background: none;
   border: none;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.35);
+  color: var(--ink-a35);
   cursor: pointer;
   font-family: inherit;
   padding: 6px 12px;
@@ -41,15 +41,15 @@
 }
 
 .onboarding-skip-all:hover {
-  color: rgba(255, 255, 255, 0.75);
-  background-color: rgba(255, 255, 255, 0.04);
+  color: var(--ink-a75);
+  background-color: var(--ink-a04);
 }
 
 /* ── Progress bar ── */
 .onboarding-progress-track {
   width: 100%;
   height: 2px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--ink-a06);
   flex-shrink: 0;
 }
 
@@ -83,7 +83,7 @@
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.06em;
-  color: rgba(255, 255, 255, 0.25);
+  color: var(--ink-a25);
   text-transform: uppercase;
   margin-bottom: 16px;
 }
@@ -92,7 +92,7 @@
 .onboarding-question {
   font-size: 28px;
   font-weight: 500;
-  color: #fff;
+  color: var(--color-ink);
   line-height: 1.3;
   margin-bottom: 8px;
   letter-spacing: -0.01em;
@@ -101,7 +101,7 @@
 /* ── Hint ── */
 .onboarding-hint {
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--ink-a40);
   margin-bottom: 32px;
   line-height: 1.5;
 }
@@ -109,12 +109,12 @@
 /* ── Text input ── */
 .onboarding-input {
   width: 100%;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--ink-a04);
+  border: 1px solid var(--ink-a08);
   border-radius: 12px;
   padding: 14px 18px;
   font-size: 16px;
-  color: #fff;
+  color: var(--color-ink);
   font-family: inherit;
   text-align: center;
   outline: none;
@@ -123,7 +123,7 @@
 }
 
 .onboarding-input::placeholder {
-  color: rgba(255, 255, 255, 0.2);
+  color: var(--ink-a20);
 }
 
 .onboarding-input:focus {
@@ -143,10 +143,10 @@
 .onboarding-chip {
   padding: 10px 20px;
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--ink-a04);
+  border: 1px solid var(--ink-a08);
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--ink-a55);
   cursor: pointer;
   font-family: inherit;
   transition: all 0.15s ease;
@@ -180,16 +180,16 @@
   gap: 6px;
   padding: 6px 12px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--ink-a06);
+  border: 1px solid var(--ink-a10);
   font-size: 13px;
-  color: #fff;
+  color: var(--color-ink);
 }
 
 .onboarding-tag-remove {
   background: none;
   border: none;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--ink-a40);
   cursor: pointer;
   padding: 0 2px;
   font-size: 14px;
@@ -213,7 +213,7 @@
   background: none;
   border: none;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.35);
+  color: var(--ink-a35);
   cursor: pointer;
   font-family: inherit;
   padding: 10px 4px;
@@ -221,7 +221,7 @@
 }
 
 .onboarding-skip-step:hover {
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--ink-a65);
 }
 
 .onboarding-continue {

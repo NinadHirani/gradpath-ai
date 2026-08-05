@@ -2,7 +2,7 @@
   max-width: 960px;
   margin: 0 auto;
   padding: 48px 24px 64px;
-  background-color: #0f0f11;
+  background-color: var(--color-canvas);
   min-height: 100vh;
 }
 
@@ -14,12 +14,12 @@
 .pricing-title {
   font-size: 28px;
   font-weight: 500;
-  color: #fff;
+  color: var(--color-ink);
   margin-bottom: 8px;
 }
 .pricing-subtitle {
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--ink-a45);
 }
 
 /* Toggle */
@@ -32,11 +32,11 @@
 }
 .toggle-label {
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.35);
+  color: var(--ink-a35);
   transition: color 0.15s;
 }
 .toggle-label.active {
-  color: #fff;
+  color: var(--color-ink);
 }
 .toggle-track {
   width: 40px;
@@ -54,7 +54,7 @@
 .toggle-thumb {
   width: 16px;
   height: 16px;
-  background: #fff;
+  background: var(--color-surface-card);
   border-radius: 50%;
   position: absolute;
   top: 2px;
@@ -85,8 +85,8 @@
 .pricing-card {
   border-radius: 16px;
   padding: 22px 20px;
-  border: 0.5px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.04);
+  border: 0.5px solid var(--ink-a08);
+  background: var(--ink-a04);
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -121,12 +121,12 @@
 .plan-name {
   font-size: 14px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--ink-a90);
   margin-bottom: 2px;
 }
 .plan-subtitle {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.35);
+  color: var(--ink-a35);
 }
 
 /* Price */
@@ -139,27 +139,27 @@
 .price-main {
   font-size: 28px;
   font-weight: 500;
-  color: #fff;
+  color: var(--color-ink);
 }
 .price-original {
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.25);
+  color: var(--ink-a25);
   text-decoration: line-through;
 }
 .price-per {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--ink-a40);
 }
 .price-note {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.28);
+  color: var(--ink-a28);
   margin-bottom: 18px;
 }
 
 /* Divider */
 .card-divider {
   height: 0.5px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--ink-a08);
   margin-bottom: 14px;
 }
 
@@ -168,7 +168,7 @@
   font-size: 9px;
   font-weight: 500;
   letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.28);
+  color: var(--ink-a28);
   text-transform: uppercase;
   margin-bottom: 10px;
 }
@@ -187,7 +187,7 @@
   align-items: flex-start;
   gap: 8px;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--ink-a65);
   line-height: 1.4;
 }
 .feature-list li i {
@@ -197,10 +197,10 @@
   margin-top: 1px;
 }
 .feature-list li.dim {
-  color: rgba(255, 255, 255, 0.25);
+  color: var(--ink-a25);
 }
 .feature-list li.dim i {
-  color: rgba(255, 255, 255, 0.18);
+  color: var(--ink-a18);
 }
 
 /* CTAs */
@@ -220,12 +220,12 @@
   cursor: not-allowed;
 }
 .cta-ghost {
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(255, 255, 255, 0.5);
-  border: 0.5px solid rgba(255, 255, 255, 0.1);
+  background: var(--ink-a06);
+  color: var(--ink-a50);
+  border: 0.5px solid var(--ink-a10);
 }
 .cta-ghost:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--ink-a10);
 }
 .cta-primary {
   background: #7c6ff7;
@@ -251,7 +251,7 @@
   text-align: center;
   font-size: 22px;
   font-weight: 500;
-  color: #fff;
+  color: var(--color-ink);
   margin-bottom: 24px;
 }
 .pricing-faq-list {
@@ -262,18 +262,18 @@
 .pricing-faq-item {
   border-radius: 12px;
   padding: 16px;
-  border: 0.5px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.04);
+  border: 0.5px solid var(--ink-a08);
+  background: var(--ink-a04);
 }
 .pricing-faq-item h3 {
   font-size: 14px;
   font-weight: 500;
-  color: #fff;
+  color: var(--color-ink);
   margin-bottom: 8px;
 }
 .pricing-faq-item p {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--ink-a45);
   line-height: 1.5;
 }
 
@@ -283,12 +283,12 @@
 }
 .pricing-back a {
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--ink-a45);
   text-decoration: none;
   transition: color 0.15s;
 }
 .pricing-back a:hover {
-  color: #fff;
+  color: var(--color-ink);
 }
 
 /* Responsive */

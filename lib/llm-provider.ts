@@ -9,6 +9,8 @@ export interface LLMOptions {
   jsonMode?: boolean;
 }
 
+let globalGroqBackoffUntil = 0;
+
 /**
  * LLM Provider - Handles Groq (primary) with multiple keys and OpenAI (fallback)
  */
@@ -22,6 +24,10 @@ export async function llmComplete(
   // 1. Try Groq with key rotation and rate-limit retries
   const maxRetries = Math.max(groqKeyManager.keyCount * 4, 5);
   let attempt = 0;
+
+  if (Date.now() < globalGroqBackoffUntil) {
+    attempt = maxRetries; // Skip Groq entirely for now
+  }
 
   while (attempt < maxRetries) {
     const groqKey = groqKeyManager.getCurrentKey();
@@ -55,10 +61,9 @@ export async function llmComplete(
       }
 
       if (res.status === 429 || res.status === 402 || res.status === 403) {
-        console.warn(`[LLM] Groq rate limited (status ${res.status}). Pausing 15s before retry... (${attempt + 1}/${maxRetries})`);
-        await new Promise((resolve) => setTimeout(resolve, 15000));
-        groqKeyManager.rotateKey();
-        attempt++;
+        console.warn(`[LLM] Groq rate limited (status ${res.status}). Skipping Groq for 1 minute...`);
+        globalGroqBackoffUntil = Date.now() + 60 * 1000;
+        attempt = maxRetries; // Force exit to fallback
         continue;
       }
 
