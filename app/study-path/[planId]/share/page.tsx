@@ -67,7 +67,7 @@ export default async function SharePlanPage({ params }: { params: Promise<{ plan
         <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-4 shadow-2xl">
            <img 
              src={`/api/og/study-path?planId=${planId}`} 
-             alt="Study Path Preview"
+             alt="Dynamic Open Graph Study Path Preview Card for exam preparation"
              className="w-full rounded-2xl shadow-sm"
            />
         </div>

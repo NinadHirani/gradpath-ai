@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { EB_Garamond, Inter } from "next/font/google";
 import AppShell from "./components/AppShell";
 import { Toaster } from "sonner";
+import JsonLd from "./components/JsonLd";
+import GoogleAnalytics from "./components/GoogleAnalytics";
 import "./globals.css";
 import "./layout-shell.css";
 
@@ -18,9 +20,35 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "GradPath AI",
+  title: {
+    default: "GradPath AI",
+    template: "%s | GradPath AI",
+  },
   description: "Your AI-powered academic strategist for GTU engineering students.",
   keywords: ["AI", "Academic", "Study", "Education", "Learning", "Research", "GTU"],
+  openGraph: {
+    title: "GradPath AI",
+    description: "Your AI-powered academic strategist for GTU engineering students.",
+    images: ["/api/og"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "GradPath AI",
+    description: "Your AI-powered academic strategist for GTU engineering students.",
+    images: ["/api/og"],
+  },
+};
+
+const orgSchema = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "GradPath AI",
+  "url": "https://TODO(gradpath-domain).com",
+  "logo": "https://TODO(gradpath-domain).com/logo.png",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "TODO(gradpath): confirm",
+  },
 };
 
 /* Inline script to set theme before paint — prevents FOUC */
@@ -34,6 +62,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${ebGaramond.variable} ${inter.variable}`} suppressHydrationWarning>
       <head>
+        <JsonLd data={orgSchema} />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <link
           rel="stylesheet"
@@ -49,9 +78,11 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? ""} />
         <AppShell>{children}</AppShell>
         <Toaster position="bottom-right" richColors />
       </body>
     </html>
   );
 }
+

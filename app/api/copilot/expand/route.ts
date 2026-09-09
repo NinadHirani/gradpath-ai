@@ -10,6 +10,7 @@ import { resolveRequestUserId } from "@/lib/request-auth";
 import { createRateLimiter } from "@/lib/rate-limiter";
 
 export const maxDuration = 60;
+export const dynamic = "force-dynamic";
 
 const limiter = createRateLimiter({ maxRequests: 10, windowMs: 2 * 60 * 1000 });
 

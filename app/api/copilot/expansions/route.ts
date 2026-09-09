@@ -4,6 +4,8 @@ import { supabase } from "@/lib/supabase";
 import { getUserProfile } from "@/lib/user-profile-json";
 import type { TopicExpansion } from "@/lib/copilot-types";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req: NextRequest) {
   const auth = await resolveRequestUserId(req);
   if (!auth.ok) return auth.response;

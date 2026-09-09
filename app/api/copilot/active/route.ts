@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getFullActiveRoadmap } from "@/lib/copilot-engine";
 import { resolveRequestUserId } from "@/lib/request-auth";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(req: NextRequest) {
   const auth = await resolveRequestUserId(req);
   if (!auth.ok) return auth.response;

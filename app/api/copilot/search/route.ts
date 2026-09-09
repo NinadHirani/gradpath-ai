@@ -9,6 +9,7 @@ import { runFullPipeline, saveActiveRoadmap } from "@/lib/copilot-engine";
 import { resolveRequestUserId } from "@/lib/request-auth";
 
 export const maxDuration = 90; // Allow up to 90s for the full pipeline
+export const dynamic = "force-dynamic";
 
 // Simple in-memory rate limiter — max 5 roadmap generations per user per 10 minutes
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
