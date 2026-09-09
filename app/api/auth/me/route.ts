@@ -61,21 +61,29 @@ export async function GET(req: NextRequest) {
     }
 
     // Check if user is anonymous
-    const cookieStore = await cookies();
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-    const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
-      cookies: {
-        getAll() { return cookieStore.getAll(); },
-        setAll(cookiesToSet) {
-          try {
-            cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
-          } catch {}
-        },
-      },
-    });
-    const { data: { user } } = await supabase.auth.getUser();
-    const isAnonymous = user?.is_anonymous ?? false;
+    let isAnonymous = false;
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    if (supabaseUrl && supabaseAnonKey && !supabaseUrl.startsWith('[') && supabaseUrl.startsWith('http')) {
+      try {
+        const cookieStore = await cookies();
+        const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+          cookies: {
+            getAll() { return cookieStore.getAll(); },
+            setAll(cookiesToSet) {
+              try {
+                cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+              } catch {}
+            },
+          },
+        });
+        const { data: { user } } = await supabase.auth.getUser();
+        isAnonymous = user?.is_anonymous ?? false;
+      } catch (e) {
+        console.warn('[/api/auth/me] Error fetching supabase user:', e);
+      }
+    }
 
     return NextResponse.json({
       authenticated: true,

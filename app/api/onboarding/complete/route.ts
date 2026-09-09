@@ -55,22 +55,27 @@ export async function POST(request: NextRequest) {
       onboarding_complete: true,
     });
 
-    const cookieStore = await cookies();
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-    const supabaseServer = createServerClient(supabaseUrl, supabaseAnonKey, {
-      cookies: {
-        getAll() { return cookieStore.getAll(); },
-        setAll(cookiesToSet) {
-          try {
-            cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
-          } catch {}
-        },
-      },
-    });
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    let email = "";
+    let supabaseServer: ReturnType<typeof createServerClient> | null = null;
 
-    const { data: { user } } = await supabaseServer.auth.getUser();
-    const email = user?.email || "";
+    if (supabaseUrl && supabaseAnonKey && !supabaseUrl.startsWith('[') && supabaseUrl.startsWith('http')) {
+      const cookieStore = await cookies();
+      supabaseServer = createServerClient(supabaseUrl, supabaseAnonKey, {
+        cookies: {
+          getAll() { return cookieStore.getAll(); },
+          setAll(cookiesToSet) {
+            try {
+              cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+            } catch {}
+          },
+        },
+      });
+
+      const { data: { user } } = await supabaseServer.auth.getUser();
+      email = user?.email || "";
+    }
 
     const dbClient = supabaseAdmin || supabaseServer;
 
