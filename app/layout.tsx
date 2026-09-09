@@ -20,6 +20,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://ai-project-pearl-theta.vercel.app"),
   title: {
     default: "GradPath AI",
     template: "%s | GradPath AI",

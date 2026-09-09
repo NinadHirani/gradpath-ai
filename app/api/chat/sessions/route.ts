@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getUserSessions, deleteSession, createSession } from "@/lib/chat-history";
 import { resolveRequestUserId } from "@/lib/request-auth";
 
+export const dynamic = "force-dynamic";
+
 interface SessionResponse {
   id: string;
   title: string;
