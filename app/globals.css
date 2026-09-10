@@ -3575,10 +3575,10 @@ body {
 
 .about-title {
   font-family: var(--font-display);
-  font-size: 2.75rem;
+  font-size: clamp(1.85rem, 5vw, 2.75rem);
   font-weight: 400;
   letter-spacing: -0.03em;
-  line-height: 1.1;
+  line-height: 1.15;
   color: var(--color-ink);
   margin-bottom: 1rem;
 }
@@ -3753,7 +3753,7 @@ body {
 /* About Features Grid */
 .about-features-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 1.25rem;
 }
 
@@ -3867,13 +3867,13 @@ body {
 
 @media (max-width: 768px) {
   .about-title {
-    font-size: 2rem;
+    font-size: clamp(1.75rem, 6vw, 2.25rem);
   }
 
   .about-stats {
     grid-template-columns: repeat(2, 1fr);
     gap: 1rem;
-    padding: 1.5rem;
+    padding: 1.25rem;
   }
 
   .about-stat-value {
@@ -3891,6 +3891,7 @@ body {
 
   .about-step {
     max-width: 100%;
+    width: 100%;
   }
 
   .about-comparison {
@@ -3901,8 +3902,12 @@ body {
     grid-template-columns: 1fr;
   }
 
+  .about-feature-card {
+    padding: 1.25rem 1rem;
+  }
+
   .about-hero {
-    padding: 3rem 0 2rem;
+    padding: 2.5rem 0 1.5rem;
   }
 }
 
