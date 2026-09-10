@@ -180,7 +180,7 @@ export default function TopBar() {
       {/* LEFT — actions */}
       <div className="topbar-left">
         <button className="topbar-btn topbar-btn-primary" onClick={handleNewChat}>
-          <span>+</span> New Chat
+          <span>+</span> <span className="hidden sm:inline">New Chat</span><span className="sm:hidden">New</span>
         </button>
         <div className="past-chats-dropdown" ref={dropdownRef}>
           <button
@@ -192,7 +192,7 @@ export default function TopBar() {
               }
             }}
           >
-            📋 Past Chats
+            <span>📋</span> <span className="hidden sm:inline">Past Chats</span><span className="sm:hidden">Chats</span>
           </button>
           {showPastChats && (
             <div className="past-chats-menu" style={{ left: 0, right: "auto" }}>
@@ -273,14 +273,14 @@ export default function TopBar() {
               className={`mode-btn ${mode === "study" ? "active" : ""}`}
               onClick={() => handleModeChange("study")}
             >
-              Study mode
+              <span className="hidden sm:inline">Study mode</span><span className="sm:hidden">Study</span>
             </button>
             <div className="mode-divider" />
             <button
               className={`mode-btn ${mode === "deepExplore" ? "active" : ""}`}
               onClick={() => handleModeChange("deepExplore")}
             >
-              DeepExplore mode
+              <span className="hidden sm:inline">DeepExplore mode</span><span className="sm:hidden">Deep</span>
             </button>
             <div className="mode-divider" style={{ marginRight: "8px" }} />
           </>
@@ -290,7 +290,7 @@ export default function TopBar() {
         {!loading && !user && (
           <Link 
             href="/auth/login" 
-            className="flex items-center justify-center px-5 py-2 rounded-full bg-[var(--color-primary)] text-white font-semibold text-sm tracking-wide shadow-[0_2px_10px_rgba(130,81,238,0.3)] hover:bg-[var(--color-primary-active)] hover:-translate-y-0.5 hover:shadow-[0_4px_16px_rgba(130,81,238,0.4)] transition-all duration-200"
+            className="flex items-center justify-center px-3 py-1.5 sm:px-5 sm:py-2 rounded-full bg-[var(--color-primary)] text-white font-semibold text-xs sm:text-sm tracking-wide shadow-[0_2px_10px_rgba(130,81,238,0.3)] hover:bg-[var(--color-primary-active)] hover:-translate-y-0.5 hover:shadow-[0_4px_16px_rgba(130,81,238,0.4)] transition-all duration-200 whitespace-nowrap"
           >
             Log in
           </Link>

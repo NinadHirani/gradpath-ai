@@ -4,12 +4,14 @@
 
 html, body {
   height: 100vh !important;
+  height: 100dvh !important;
   overflow: hidden !important;
 }
 
 .gradpath-shell {
   display: flex !important;
   height: 100vh !important;
+  height: 100dvh !important;
   overflow: hidden !important;
   background: var(--bg-primary);
 }
@@ -19,6 +21,7 @@ html, body {
   position: relative;
   width: 64px;
   height: 100vh;
+  height: 100dvh;
   background: var(--color-surface-card);
   border-right: 1px solid var(--color-hairline);
   box-shadow: 2px 0 10px rgba(0, 0, 0, 0.02);
@@ -366,16 +369,34 @@ html, body {
 .sidebar-hamburger {
   display: none;
   position: fixed;
-  top: 16px;
-  left: 16px;
+  top: 6px;
+  left: 10px;
   z-index: 200;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  padding: 8px 10px;
-  font-size: 1.1rem;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  background: var(--color-surface-card);
+  border: 1px solid var(--color-hairline);
+  border-radius: 10px;
+  padding: 0;
   cursor: pointer;
-  color: var(--text-primary);
+  color: var(--color-ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  -webkit-tap-highlight-color: transparent;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+[data-theme="dark"] .sidebar-hamburger {
+  background: var(--ink-a08);
+  border-color: var(--ink-a12);
+  color: var(--color-ink);
+}
+
+.sidebar-hamburger:hover {
+  background: var(--color-surface-strong);
 }
 
 .sidebar-overlay {
@@ -393,6 +414,7 @@ html, body {
     top: 0;
     width: 220px;
     height: 100vh;
+    height: 100dvh;
     z-index: 160;
     transition: left 0.25s ease;
     box-shadow: 4px 0 24px rgba(0,0,0,0.3);
@@ -424,7 +446,7 @@ html, body {
   }
 
   .sidebar-hamburger {
-    display: block;
+    display: inline-flex;
   }
 
   .sidebar-overlay {
@@ -432,12 +454,56 @@ html, body {
   }
 
   .gradpath-main {
-    padding-top: 60px;
+    padding-top: 0;
+  }
+
+  .topbar {
+    padding-left: 62px !important;
+    padding-right: 12px !important;
+  }
+
+  .topbar-mode-desc {
+    display: none !important;
+  }
+
+  .topbar-mode-name {
+    font-size: 11.5px;
   }
 
   .home-chat-panel .chat-messages {
     min-height: 0 !important;
     max-height: none !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar {
+    padding-left: 58px !important;
+    padding-right: 8px !important;
+    gap: 6px;
+    height: 52px;
+  }
+
+  .sidebar-hamburger {
+    top: 4px;
+    left: 6px;
+  }
+
+  .topbar-btn {
+    padding: 5px 8px !important;
+    font-size: 11px !important;
+    gap: 4px !important;
+  }
+
+  .mode-btn {
+    padding: 4px 7px !important;
+    font-size: 10px !important;
+  }
+
+  .past-chats-menu {
+    max-width: calc(100vw - 16px) !important;
+    width: 280px !important;
+    left: -40px !important;
   }
 }
 
