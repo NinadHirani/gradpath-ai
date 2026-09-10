@@ -14,7 +14,7 @@ export default function NotFound() {
       <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 shadow-sm space-y-6">
         <div className="flex justify-center">
           <Image
-            src="/logo.png"
+            src="/logo-purple.png"
             alt="GradPath AI logo"
             width={64}
             height={64}

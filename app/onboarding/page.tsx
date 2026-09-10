@@ -178,7 +178,7 @@ export default function OnboardingPage() {
       {/* Topbar */}
       <div className="onboarding-topbar">
         <div className="onboarding-logo flex items-center">
-          <img src="/logo.png" alt="GradPath AI" className="h-10 w-auto object-contain" />
+          <img src="/logo-purple.png" alt="GradPath AI" className="h-10 w-auto object-contain" />
         </div>
         <button
           className="onboarding-skip-all"

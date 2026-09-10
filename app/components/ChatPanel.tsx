@@ -670,7 +670,7 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
                 transition: "opacity 0.35s ease",
               }}
             >
-              <img src="/logo.png" alt="GradPath AI Watermark" className="object-contain" style={{ width: "220px", height: "220px", opacity: 0.15 }} />
+              <img src="/logo-purple.png" alt="GradPath AI Watermark" className="object-contain" />
             </div>
 
             {/* Central Ask Text */}

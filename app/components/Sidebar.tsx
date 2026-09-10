@@ -80,9 +80,14 @@ export default function Sidebar() {
       {/* ── Collapsible sidebar ── */}
       <aside className={`sidebar-shell group ${mobileOpen ? "sidebar-open" : ""}`}>
         {/* ── Logo ── */}
-        <div className="sidebar-logo justify-center">
-          <span className="text-[var(--color-ink)] font-bold text-lg tracking-wider whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200">GRADPATH AI</span>
-        </div>
+        <Link href="/" className="sidebar-logo" aria-label="GradPath AI Home">
+          <img
+            src="/logo-icon-purple.png"
+            alt="GradPath AI"
+            className="logo-icon"
+          />
+          <span className="logo-wordmark">GradPath AI</span>
+        </Link>
 
         {/* ── Primary nav ── */}
         <nav className="sidebar-nav">
