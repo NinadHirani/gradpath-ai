@@ -70,6 +70,13 @@
   gap: 0;
   border-bottom: 1px solid var(--color-hairline);
   margin-bottom: 2rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.tabBar::-webkit-scrollbar {
+  display: none;
 }
 
 .tabBtn {
@@ -86,6 +93,8 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .tabBtn:hover {
@@ -892,7 +901,12 @@
 /* ── Responsive ── */
 @media (max-width: 640px) {
   .pageContainer {
-    padding: 1.25rem 1rem 2rem;
+    padding: 1.25rem 0.75rem 2rem;
+  }
+
+  .tabBtn {
+    padding: 0.6rem 0.9rem;
+    font-size: 0.8125rem;
   }
 
   .heroTitle {
@@ -905,7 +919,7 @@
   }
 
   .stickyFooter {
-    margin: 1rem -1rem -2rem;
+    margin: 1rem -0.75rem -2rem;
     padding: 0.75rem 1rem;
   }
 

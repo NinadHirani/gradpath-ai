@@ -353,14 +353,14 @@ export function CopilotSearchView({
               className="w-full p-4 bg-[var(--bg-input)] border border-[var(--border-default)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-primary)] font-mono text-xs leading-relaxed transition-all resize-y"
             />
 
-            <div className="flex items-center justify-between pt-1">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
               <span className="text-xs text-[var(--text-muted)]">
                 The engine will parse your units into a weekly milestone sequence.
               </span>
               <button
                 type="submit"
                 disabled={isSearching || (!customTitle.trim() && !customSyllabus.trim())}
-                className="px-6 py-3 bg-[#8251ee] hover:bg-[#7342df] active:scale-[0.99] disabled:opacity-50 text-white font-medium text-sm rounded-xl transition-all shadow-md flex items-center justify-center min-w-[160px]"
+                className="px-6 py-3 bg-[#8251ee] hover:bg-[#7342df] active:scale-[0.99] disabled:opacity-50 text-white font-medium text-sm rounded-xl transition-all shadow-md flex items-center justify-center min-w-[160px] w-full sm:w-auto"
               >
                 {isSearching ? (
                   <span className="flex items-center space-x-2">

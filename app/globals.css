@@ -5431,6 +5431,53 @@ body {
 .copilot-split-home::-webkit-scrollbar { width: 3px; }
 .copilot-split-home::-webkit-scrollbar-thumb { background: rgba(130,81,238,0.25); border-radius: 2px; }
 
+/* ── Responsive Copilot Split Shell ── */
+@media (max-width: 768px) {
+  .copilot-split-shell {
+    height: auto;
+    min-height: calc(100vh - 56px);
+    min-height: calc(100dvh - 56px);
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .copilot-split-handle {
+    display: none !important;
+  }
+
+  .copilot-split-left {
+    width: 100% !important;
+    border-right: none !important;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .copilot-split-shell.has-reading .copilot-split-left {
+    display: none !important;
+  }
+
+  .copilot-split-right {
+    width: 100% !important;
+  }
+
+  .copilot-rv-strip {
+    padding: 8px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .copilot-rv-breadcrumb {
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+  }
+
+  .copilot-rv-unitprog {
+    display: none;
+  }
+}
+
 /* ── Copilot Search View Redesign ── */
 .copilot-search-hero-title {
   font-family: var(--font-display);

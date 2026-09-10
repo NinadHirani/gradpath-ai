@@ -441,7 +441,7 @@ export default function CopilotPage() {
   const isLoading = state.step === "searching" || state.step === "parsing" || state.step === "roadmap";
 
   return (
-    <div className="copilot-split-shell">
+    <div className={`copilot-split-shell ${activeReadingTopic ? "has-reading" : ""}`}>
 
       {/* ── LEFT PANEL ── */}
       <div

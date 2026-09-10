@@ -186,17 +186,19 @@ export default function CareerPage() {
   });
 
   return (
-    <main className="main-content container-premium section-spacing" style={{ minHeight: "100vh" }}>
+    <main className="main-content" style={{ minHeight: "100vh" }}>
       <style>{`
         * { box-sizing: border-box; margin: 0; padding: 0; }
         button:focus { outline: none; }
         ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: var(--color-hairline-strong); border-radius: 4px; }
+        .scrollbar-none::-webkit-scrollbar { display: none; }
       `}</style>
 
-      <div style={{ maxWidth: 1000, width: "100%", margin: "0 auto" }}>
+      {/* ── Outer wrapper ── */}
+      <div className="p-3 sm:p-6 md:p-7 max-w-[1040px] mx-auto w-full">
 
-        {/* ── Header ── */}
-        <div style={{ ...fadeIn(0), marginBottom: 28 }}>
+        {/* ── Page header ── */}
+        <div style={{ ...fadeIn(0), display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24, flexWrap: "wrap", gap: 12 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <div style={{ width: 42, height: 42, borderRadius: "var(--rounded-lg)", background: "var(--color-primary)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "var(--shadow-md)", flexShrink: 0 }}>
               <IconBriefcase color="var(--color-on-primary)" size={20} />
@@ -211,11 +213,11 @@ export default function CareerPage() {
         </div>
 
         {/* ── Body: sidebar + main ── */}
-        <div style={{ display: "grid", gridTemplateColumns: "200px 1fr", gap: 18, alignItems: "start" }}>
+        <div className="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 md:gap-5 items-start">
 
-          {/* ── Sidebar ── */}
-          <div style={{ ...fadeIn(0.1), display: "flex", flexDirection: "column", gap: 6 }}>
-            <span style={{ fontSize: 10, fontWeight: 800, color: "var(--color-muted)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 4, paddingLeft: 4 }}>
+          {/* ── Sidebar / Role Selector (horizontal scroll on mobile) ── */}
+          <div style={fadeIn(0.1)} className="flex flex-row md:flex-col gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-none w-full">
+            <span className="hidden md:block" style={{ fontSize: 10, fontWeight: 800, color: "var(--color-muted)", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 4, paddingLeft: 4 }}>
               Target Roles
             </span>
             {ROLES.map((role, i) => {
@@ -223,13 +225,13 @@ export default function CareerPage() {
               const rd = READINESS_DATA[role];
               const c  = getColor(rd.percentage);
               return (
-                <button key={role} onClick={() => setSelectedRole(role)} style={{
+                <button key={role} onClick={() => setSelectedRole(role)} className="flex-shrink-0 min-w-[140px] md:min-w-0 md:w-full" style={{
                   textAlign: "left", padding: "10px 12px", borderRadius: 10,
                   border: `1.5px solid ${isActive ? "rgba(16,163,249,0.3)" : "var(--color-hairline)"}`,
                   background: isActive ? "rgba(16,163,249,0.12)" : "var(--color-surface-card)",
                   cursor: "pointer",
                   opacity: visible ? 1 : 0,
-                  transform: visible ? "none" : "translateX(-8px)",
+                  transform: visible ? "none" : "translateY(-8px)",
                   transition: `opacity 0.4s ease ${0.1 + i * 0.05}s, transform 0.4s ease ${0.1 + i * 0.05}s, background 0.15s, border-color 0.15s`,
                 }}>
                   <span style={{ fontSize: 13, fontWeight: isActive ? 700 : 500, color: isActive ? "var(--accent-blue)" : "var(--color-body)", display: "block", marginBottom: 5 }}>
@@ -251,7 +253,7 @@ export default function CareerPage() {
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
 
             {/* Readiness card */}
-            <div style={{ ...fadeIn(0.2), ...card({ padding: "28px", overflow: "hidden", position: "relative" }) }}>
+            <div style={{ ...fadeIn(0.2), ...card({ overflow: "hidden", position: "relative" }) }} className="p-4 sm:p-6 md:p-7">
               {/* Ambient glow */}
               <div style={{ position: "absolute", top: -60, right: -60, width: 200, height: 200, borderRadius: "50%", background: color.glow, filter: "blur(40px)", pointerEvents: "none" }} />
 
@@ -260,7 +262,7 @@ export default function CareerPage() {
                 <p style={{ fontSize: 12, color: "var(--color-muted)", marginTop: 3, marginBottom: 24 }}>Your Academic Readiness Score</p>
 
                 {/* Score + skills row */}
-                <div style={{ display: "flex", gap: 24, alignItems: "center", flexWrap: "wrap" }}>
+                <div className="flex flex-col sm:flex-row gap-5 sm:gap-6 items-center sm:items-start flex-wrap">
                   {/* Circle */}
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
                     <CircularProgress key={selectedRole} target={readiness.percentage} color={color} />
@@ -270,7 +272,7 @@ export default function CareerPage() {
                   </div>
 
                   {/* Skills */}
-                  <div style={{ flex: 1, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, minWidth: 280 }}>
+                  <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0 w-full">
                     {/* Mastered */}
                     <div style={{ background: "rgba(34,197,94,0.12)", border: "1px solid rgba(34,197,94,0.35)", borderRadius: 12, padding: "16px" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 12 }}>
