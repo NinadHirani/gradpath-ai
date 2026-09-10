@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import ThemeToggle from "./ThemeToggle";
-import { createBrowserClient } from "@supabase/ssr";
+import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 import { User } from "lucide-react";
 
 interface ChatSession {
@@ -42,12 +42,13 @@ export default function TopBar() {
   const router = useRouter();
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const supabase = createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
+  const supabase = getSupabaseClient();
 
   useEffect(() => {
+    if (!isSupabaseConfigured) {
+      setLoading(false);
+      return;
+    }
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
       setLoading(false);
@@ -56,7 +57,7 @@ export default function TopBar() {
       setUser(session?.user ?? null);
     });
     return () => subscription.unsubscribe();
-  }, []);
+  }, [supabase]);
 
   useEffect(() => {
     const saved = localStorage.getItem("chat_mode") as "study" | "deepExplore";

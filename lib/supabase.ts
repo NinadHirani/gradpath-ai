@@ -1,9 +1,29 @@
 import { createBrowserClient } from '@supabase/ssr';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
+function isValidHttpUrl(str?: string): boolean {
+  if (!str || str.startsWith('[') || str.includes(' ')) return false;
+  try {
+    const u = new URL(str);
+    return u.protocol === 'http:' || u.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 // Get Supabase URL and keys from environment
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const rawKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+export const isSupabaseConfigured = Boolean(
+  isValidHttpUrl(rawUrl) &&
+  rawKey &&
+  !rawKey.startsWith('[')
+);
+
+// Fallback to placeholder URL and key so Next.js build-time static evaluation and page data collection never throws
+const supabaseUrl = isValidHttpUrl(rawUrl) ? rawUrl! : 'https://placeholder.supabase.co';
+const supabaseAnonKey = (rawKey && !rawKey.startsWith('[')) ? rawKey : 'placeholder-anon-key';
 
 // Supabase client for browser
 export const supabase = createBrowserClient(
@@ -14,16 +34,23 @@ export const supabase = createBrowserClient(
 export const getSupabaseClient = () => supabase;
 
 export async function getCurrentUser() {
-  const { data: { user } } = await supabase.auth.getUser();
-  return user;
+  if (!isSupabaseConfigured) return null;
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    return user;
+  } catch {
+    return null;
+  }
 }
 
 
 // Supabase admin client for server-side operations (service role key)
-export const supabaseAdmin = process.env.SUPABASE_SERVICE_ROLE_KEY
-  && process.env.NEXT_PUBLIC_SUPABASE_URL
-  ? createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
+export const supabaseAdmin = (
+  isValidHttpUrl(rawUrl) &&
+  process.env.SUPABASE_SERVICE_ROLE_KEY &&
+  !process.env.SUPABASE_SERVICE_ROLE_KEY.startsWith('[')
+) ? createClient(
+    rawUrl!,
     process.env.SUPABASE_SERVICE_ROLE_KEY,
     {
       auth: {
@@ -110,6 +137,7 @@ export interface ContextPreset {
 
 // Helper function to check Supabase connection
 export async function checkSupabaseConnection(): Promise<boolean> {
+  if (!isSupabaseConfigured) return false;
   try {
     const { error } = await supabase.from('pg_catalog.pg_tables').select('*').limit(1);
     return !error || error.code !== 'PGRST116';

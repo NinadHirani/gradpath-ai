@@ -17,12 +17,35 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  const isConfigured = Boolean(
+    supabaseUrl &&
+    supabaseAnonKey &&
+    !supabaseUrl.startsWith('[') &&
+    !supabaseAnonKey.startsWith('[') &&
+    (supabaseUrl.startsWith('http://') || supabaseUrl.startsWith('https://'))
+  );
+
+  // Protected paths that require authentication
+  const protectedPaths = ["/copilot", "/study", "/pyq-analysis", "/career", "/flashcards"];
+  const isProtected = protectedPaths.some((path) => request.nextUrl.pathname.startsWith(path));
+
+  // If Supabase is not configured, redirect protected routes to login or let public routes through
+  if (!isConfigured) {
+    if (isProtected) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/auth/login";
+      url.searchParams.set("next", request.nextUrl.pathname);
+      return NextResponse.redirect(url);
+    }
+    return response;
+  }
 
   const supabase = createServerClient(
-    supabaseUrl,
-    supabaseAnonKey,
+    supabaseUrl!,
+    supabaseAnonKey!,
     {
       cookies: {
         getAll() {
@@ -45,13 +68,15 @@ export async function middleware(request: NextRequest) {
     }
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  // Protected paths that require authentication
-  const protectedPaths = ["/copilot", "/study", "/pyq-analysis", "/career", "/flashcards"];
-  const isProtected = protectedPaths.some((path) => request.nextUrl.pathname.startsWith(path));
+  let user = null;
+  try {
+    const {
+      data: { user: authUser },
+    } = await supabase.auth.getUser();
+    user = authUser;
+  } catch (authError) {
+    console.warn("[Middleware] Auth getUser error:", authError);
+  }
 
   if (isProtected && !user) {
     const url = request.nextUrl.clone();
@@ -73,8 +98,15 @@ export async function middleware(request: NextRequest) {
 
   // Unified Profile Fetch (Gating + Role check)
   if (user) {
-    const supabaseAdmin = process.env.SUPABASE_SERVICE_ROLE_KEY
-      ? createClient(supabaseUrl, process.env.SUPABASE_SERVICE_ROLE_KEY, {
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const canUseAdmin = Boolean(
+      serviceKey &&
+      !serviceKey.startsWith('[') &&
+      supabaseUrl
+    );
+
+    const supabaseAdmin = canUseAdmin
+      ? createClient(supabaseUrl!, serviceKey!, {
         auth: {
           persistSession: false,
           autoRefreshToken: false,

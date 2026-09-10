@@ -2,7 +2,7 @@
  * Chat History Management - Supabase Database Integration
  */
 
-import { getSupabaseClient } from './supabase';
+import { getSupabaseClient, isSupabaseConfigured } from './supabase';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
 export type ChatMode = 'study' | 'deepExplore' | 'tutor' | 'review';
@@ -42,13 +42,27 @@ function getClient() {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   
-  if (serviceKey && supabaseUrl) {
-    if (!_adminClient) {
-      _adminClient = createClient(supabaseUrl, serviceKey, {
-        auth: { autoRefreshToken: false, persistSession: false }
-      });
+  if (
+    serviceKey &&
+    supabaseUrl &&
+    !serviceKey.startsWith('[') &&
+    !supabaseUrl.startsWith('[') &&
+    (supabaseUrl.startsWith('http://') || supabaseUrl.startsWith('https://'))
+  ) {
+    try {
+      if (!_adminClient) {
+        _adminClient = createClient(supabaseUrl, serviceKey, {
+          auth: { autoRefreshToken: false, persistSession: false }
+        });
+      }
+      return _adminClient;
+    } catch {
+      // Fall through to anon / in-memory
     }
-    return _adminClient;
+  }
+  
+  if (!isSupabaseConfigured) {
+    return null;
   }
   
   // Fall back to anon client

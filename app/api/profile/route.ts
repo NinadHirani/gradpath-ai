@@ -3,6 +3,8 @@ import { getUserProfile, updateUserProfile } from "@/lib/user-profile-json";
 import type { UserProfileData } from "@/lib/user-profile-json";
 import { resolveRequestUserId } from "@/lib/request-auth";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(request: NextRequest) {
   try {
     const auth = await resolveRequestUserId(request);

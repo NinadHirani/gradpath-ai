@@ -30,10 +30,18 @@ export async function GET(request: NextRequest) {
   }
 
   // ── Build the SSR Supabase client ─────────────────────────────────
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !supabaseAnonKey || supabaseUrl.startsWith('[') || !supabaseUrl.startsWith('http')) {
+    console.error("[auth/callback] Supabase credentials not configured");
+    return NextResponse.redirect(new URL("/auth/login?error=missing_config", origin));
+  }
+
   const cookieStore = await cookies();
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    supabaseUrl,
+    supabaseAnonKey,
     {
       cookies: {
         getAll() {
