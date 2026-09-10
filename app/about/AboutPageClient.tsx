@@ -52,19 +52,19 @@ const TEAM = [
   {
     name: "Founder & Lead Strategist",
     role: "Academic Product Lead",
-    image: "/logo.png", // TODO(gradpath): add real team photo
+    image: "/logo-icon-purple.png", // TODO(gradpath): add real team photo
     alt: "Founder & Lead Strategist at GradPath AI",
   },
   {
     name: "Engineering Lead",
     role: "AI & Systems Architecture",
-    image: "/logo.png", // TODO(gradpath): add real team photo
+    image: "/logo-icon-purple.png", // TODO(gradpath): add real team photo
     alt: "Engineering Lead at GradPath AI",
   },
   {
     name: "Student Success Lead",
     role: "Curriculum & PYQ Analysis",
-    image: "/logo.png", // TODO(gradpath): add real team photo
+    image: "/logo-icon-purple.png", // TODO(gradpath): add real team photo
     alt: "Student Success Lead at GradPath AI",
   },
 ];

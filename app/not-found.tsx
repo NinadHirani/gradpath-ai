@@ -14,7 +14,7 @@ export default function NotFound() {
       <div className="max-w-md w-full bg-[var(--color-surface-card)] border border-[var(--color-hairline)] rounded-2xl p-8 sm:p-10 shadow-xl space-y-6">
         <div className="flex justify-center">
           <Image
-            src="/logo.png"
+            src="/logo-purple.png"
             alt="GradPath AI logo"
             width={64}
             height={64}
