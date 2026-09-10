@@ -1,4 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+};
 import { EB_Garamond, Inter } from "next/font/google";
 import AppShell from "./components/AppShell";
 import { Toaster } from "sonner";
