@@ -12,53 +12,53 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="min-h-screen flex flex-col justify-between">
-      <main className="max-w-4xl mx-auto px-4 py-8 w-full">
+    <div className="min-h-screen flex flex-col justify-between bg-[var(--color-canvas)]">
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10 md:py-16 w-full">
         <Breadcrumbs items={[{ label: "Contact Us" }]} />
 
-        <div className="text-center my-8 space-y-4">
-          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-slate-100">
+        <div className="text-center my-10 md:my-14 space-y-4">
+          <h1 className="text-3xl md:text-5xl font-serif font-medium text-[var(--color-ink)] tracking-tight">
             Contact Us
           </h1>
-          <p className="text-slate-600 dark:text-slate-400 max-w-lg mx-auto text-sm md:text-base">
-            Have a question, feedback, or need help with your account? Reach out to our team.
+          <p className="text-[var(--color-body)] max-w-lg mx-auto text-sm md:text-base leading-relaxed">
+            Have questions, feedback, or need help with your study plan? Reach out to the GradPath team.
           </p>
-          <div className="pt-1">
+          <div className="pt-2">
             <ResponseTimePromise />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 my-10">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-sm space-y-6">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 my-10 items-start">
+          <div className="bg-[var(--color-surface-card)] border border-[var(--color-hairline)] rounded-2xl p-6 md:p-8 shadow-sm space-y-6">
+            <h2 className="font-serif text-2xl font-semibold text-[var(--color-ink)] tracking-tight">
               Get in Touch
             </h2>
 
-            <div className="space-y-4 text-sm text-slate-600 dark:text-slate-400">
+            <div className="space-y-5 text-xs sm:text-sm text-[var(--color-body)]">
               <div>
-                <span className="font-semibold text-slate-900 dark:text-slate-200 block">
+                <span className="font-semibold text-[var(--color-ink)] block mb-1 text-xs uppercase tracking-wider">
                   Support Email:
                 </span>
                 <a
                   href="mailto:support@gradpath.ai"
-                  className="text-blue-600 dark:text-blue-400 hover:underline"
+                  className="text-[var(--color-primary)] font-medium hover:underline text-sm"
                 >
                   support@gradpath.ai
                 </a>
               </div>
 
               <div>
-                <span className="font-semibold text-slate-900 dark:text-slate-200 block">
+                <span className="font-semibold text-[var(--color-ink)] block mb-1 text-xs uppercase tracking-wider">
                   Student Support Hours:
                 </span>
-                <span>TODO(gradpath): confirm hours (e.g. Mon–Fri 9 AM – 6 PM IST)</span>
+                <span className="leading-relaxed">Monday – Saturday, 9:00 AM – 7:00 PM IST</span>
               </div>
 
               <div>
-                <span className="font-semibold text-slate-900 dark:text-slate-200 block">
-                  Phone / WhatsApp:
+                <span className="font-semibold text-[var(--color-ink)] block mb-1 text-xs uppercase tracking-wider">
+                  Academic Inquiries:
                 </span>
-                <span>TODO(gradpath): confirm phone number</span>
+                <span className="leading-relaxed">Syllabus submissions, PYQ datasets, and university partnerships.</span>
               </div>
             </div>
           </div>

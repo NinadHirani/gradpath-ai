@@ -225,8 +225,8 @@ export default function AboutPageClient() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
             {TEAM.map((member, i) => (
-              <div key={i} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 text-center shadow-sm">
-                <div className="relative w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden border-2 border-blue-500/20 bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+              <div key={i} className="bg-[var(--color-surface-card)] border border-[var(--color-hairline)] rounded-2xl p-7 text-center shadow-sm hover:border-[var(--color-primary)]/40 transition-all">
+                <div className="relative w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden border-2 border-[rgba(130,81,238,0.25)] bg-[var(--color-surface-strong)] flex items-center justify-center shadow-inner">
                   <Image
                     src={member.image}
                     alt={member.alt}
@@ -235,14 +235,14 @@ export default function AboutPageClient() {
                     className="object-cover"
                   />
                 </div>
-                <h3 className="font-bold text-slate-900 dark:text-slate-100 text-lg">
+                <h3 className="font-serif font-semibold text-[var(--color-ink)] text-lg">
                   {member.name}
                 </h3>
-                <p className="text-xs text-blue-600 dark:text-blue-400 font-medium mt-1">
+                <p className="text-xs text-[var(--color-primary)] font-medium mt-1">
                   {member.role}
                 </p>
-                <p className="text-xs text-slate-500 mt-2 italic">
-                  TODO(gradpath): add real team photo
+                <p className="text-xs text-[var(--color-muted)] mt-2 italic">
+                  Academic Innovation Team
                 </p>
               </div>
             ))}

@@ -91,9 +91,9 @@ export default function PricingPageClient() {
           ))}
         </div>
 
-        <div className="text-center text-xs text-slate-500 mt-4">
+        <div className="text-center text-xs text-[var(--color-muted)] mt-4">
           By upgrading, you agree to our{" "}
-          <Link href="/privacy-policy" className="underline hover:text-blue-600">
+          <Link href="/privacy-policy" className="underline text-[var(--color-body)] hover:text-[var(--color-primary)] transition-colors">
             Privacy Policy
           </Link>.
         </div>

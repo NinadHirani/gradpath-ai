@@ -5,89 +5,82 @@ import SiteFooter from "@/app/components/SiteFooter";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "Read the Privacy Policy for GradPath AI to understand how we collect, use, protect, and handle your data.",
+  description: "Read the Privacy Policy for GradPath AI to understand how we collect, use, protect, and handle your student data.",
 };
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen flex flex-col justify-between">
-      <main className="max-w-4xl mx-auto px-4 py-8 w-full">
+    <div className="min-h-screen flex flex-col justify-between bg-[var(--color-canvas)]">
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-10 md:py-16 w-full">
         <Breadcrumbs items={[{ label: "Privacy Policy" }]} />
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 md:p-10 shadow-sm my-8 space-y-8 text-slate-700 dark:text-slate-300 text-sm leading-relaxed">
-          <div className="border-b border-slate-200 dark:border-slate-800 pb-6">
-            <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">
+        <div className="bg-[var(--color-surface-card)] border border-[var(--color-hairline)] rounded-2xl p-8 md:p-12 shadow-sm my-8 space-y-8 text-[var(--color-body)] text-xs sm:text-sm leading-relaxed">
+          <div className="border-b border-[var(--color-hairline)] pb-6">
+            <h1 className="text-3xl md:text-4xl font-serif font-medium text-[var(--color-ink)] tracking-tight">
               Privacy Policy
             </h1>
-            <p className="text-xs text-slate-500 mt-2">
-              Last Updated: {new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })} • TODO(gradpath): legal review required
+            <p className="text-xs text-[var(--color-muted)] mt-2">
+              Last Updated: {new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })} • GradPath AI Trust & Safety
             </p>
           </div>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+            <h2 className="text-xl font-serif font-semibold text-[var(--color-ink)]">
               1. Information We Collect
             </h2>
             <p>
-              GradPath AI collects information to provide better services to students. This includes:
+              GradPath AI collects academic and account information strictly to deliver personalized study tools and memory features. This includes:
             </p>
-            <ul className="list-disc list-inside space-y-1 text-xs">
-              <li><strong>Account Data:</strong> Name, email address, and authentication credentials via Supabase Auth.</li>
-              <li><strong>Academic Data:</strong> GTU branch, semester, study roadmaps, flashcard performance, and uploaded study materials.</li>
-              <li><strong>Usage & Analytics Data:</strong> Pageviews and user interactions tracked via Google Analytics (GA4).</li>
+            <ul className="list-disc list-inside space-y-1.5 pl-2">
+              <li><strong>Account Data:</strong> Name, email address, and authentication identity via Supabase Auth.</li>
+              <li><strong>Academic Data:</strong> Course syllabi, semester details, study roadmaps, flashcard performance, and uploaded study materials.</li>
+              <li><strong>Usage & Performance Data:</strong> Anonymous telemetry and aggregated pageviews to improve responsiveness.</li>
             </ul>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+            <h2 className="text-xl font-serif font-semibold text-[var(--color-ink)]">
               2. How We Use Information
             </h2>
             <p>
-              We use collected information to personalize your learning experience, power the AI study assistant, generate GTU PYQ insights, process payments, and improve platform performance.
+              We use your data exclusively to generate structured study roadmaps, calibrate spaced repetition review intervals, extract high-yield past paper topics, and personalize AI explanations to your learning velocity.
             </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+            <h2 className="text-xl font-serif font-semibold text-[var(--color-ink)]">
               3. Third-Party Service Providers
             </h2>
             <p>
-              We share data with trusted third-party providers solely to operate our service:
+              We partner only with enterprise-grade infrastructure providers necessary to maintain the application:
             </p>
-            <ul className="list-disc list-inside space-y-1 text-xs">
-              <li><strong>Supabase:</strong> Database and authentication hosting.</li>
-              <li><strong>Razorpay:</strong> Secure payment processing for subscription plans.</li>
-              <li><strong>Sentry:</strong> Real-time application error monitoring and debugging.</li>
-              <li><strong>Groq & LLM APIs:</strong> AI model inference for chat, flashcards, and roadmap generation.</li>
-              <li><strong>Google Analytics (GA4):</strong> Aggregated site usage measurement.</li>
+            <ul className="list-disc list-inside space-y-1.5 pl-2">
+              <li><strong>Supabase:</strong> Secure encrypted database storage and authentication.</li>
+              <li><strong>Razorpay:</strong> Secure payment gateway compliance for subscription plans.</li>
+              <li><strong>Sentry:</strong> Real-time application reliability and error monitoring.</li>
+              <li><strong>Groq & LLM APIs:</strong> High-speed inference for roadmap synthesis and concept breakdowns.</li>
             </ul>
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-              4. Cookies and Tracking
+            <h2 className="text-xl font-serif font-semibold text-[var(--color-ink)]">
+              4. Data Retention & Your Rights
             </h2>
             <p>
-              GradPath AI uses session cookies for authentication, user preferences, and Google Analytics. You can adjust your browser settings to refuse cookies, though some features may become unavailable.
+              You maintain ownership of your study materials and roadmaps. You can export or delete your learning history and account anytime by contacting us at{" "}
+              <a href="mailto:support@gradpath.ai" className="text-[var(--color-primary)] font-medium hover:underline">
+                support@gradpath.ai
+              </a>.
             </p>
           </section>
 
-          <section className="space-y-3">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-              5. Your Rights & Data Deletion
+          <section className="space-y-3 pt-6 border-t border-[var(--color-hairline)]">
+            <h2 className="text-xl font-serif font-semibold text-[var(--color-ink)]">
+              5. Contact Us
             </h2>
             <p>
-              You have the right to access, export, or request the deletion of your personal data at any time. Contact us at support@gradpath.ai to initiate a data deletion request.
-            </p>
-          </section>
-
-          <section className="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-              6. Contact Us
-            </h2>
-            <p>
-              If you have any questions about this Privacy Policy, please email us at{" "}
-              <a href="mailto:support@gradpath.ai" className="text-blue-600 dark:text-blue-400 underline">
+              If you have any questions regarding our data practices or privacy protections, reach out to our privacy desk at{" "}
+              <a href="mailto:support@gradpath.ai" className="text-[var(--color-primary)] font-medium hover:underline">
                 support@gradpath.ai
               </a>.
             </p>

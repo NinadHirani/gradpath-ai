@@ -17,26 +17,26 @@ export default function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
       "@type": "ListItem",
       position: index + 1,
       name: item.label,
-      item: item.href ? `https://TODO(gradpath-domain).com${item.href}` : undefined,
+      item: item.href ? `https://gradpath.ai${item.href}` : undefined,
     })),
   };
 
   return (
     <>
       <JsonLd data={breadcrumbListSchema} />
-      <nav aria-label="Breadcrumb" className="py-3 px-4 text-sm text-slate-500 dark:text-slate-400">
+      <nav aria-label="Breadcrumb" className="py-4 text-xs font-medium text-[var(--color-muted)]">
         <ol className="flex items-center space-x-2 flex-wrap">
           {allItems.map((item, idx) => {
             const isLast = idx === allItems.length - 1;
             return (
               <li key={idx} className="flex items-center space-x-2">
-                {idx > 0 && <span className="text-slate-400 select-none">/</span>}
+                {idx > 0 && <span className="text-[var(--color-muted-soft)] select-none">/</span>}
                 {isLast || !item.href ? (
-                  <span className="font-medium text-slate-800 dark:text-slate-200">{item.label}</span>
+                  <span className="font-semibold text-[var(--color-ink)]">{item.label}</span>
                 ) : (
                   <Link
                     href={item.href}
-                    className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                    className="text-[var(--color-body)] hover:text-[var(--color-primary)] transition-colors"
                   >
                     {item.label}
                   </Link>

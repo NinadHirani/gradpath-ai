@@ -15,27 +15,27 @@ export default function FAQAccordion({ items }: { items: FAQItem[] }) {
   };
 
   return (
-    <div className="space-y-4 max-w-3xl mx-auto">
+    <div className="space-y-3.5 max-w-3xl mx-auto">
       {items.map((item, idx) => {
         const isOpen = openIndex === idx;
         return (
           <div
             key={idx}
-            className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden bg-white dark:bg-slate-900 transition-colors"
+            className="border border-[var(--color-hairline)] rounded-xl overflow-hidden bg-[var(--color-surface-card)] transition-all shadow-xs"
           >
             <button
               type="button"
               onClick={() => toggle(idx)}
-              className="w-full text-left p-4 md:p-5 flex items-center justify-between font-semibold text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+              className="w-full text-left p-4 md:p-5 flex items-center justify-between font-medium text-sm md:text-base text-[var(--color-ink)] hover:bg-[var(--color-surface-strong)] transition-colors cursor-pointer"
               aria-expanded={isOpen}
             >
-              <span>{item.question}</span>
-              <span className="ml-4 text-xl font-bold text-slate-400">
+              <span className="pr-4">{item.question}</span>
+              <span className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold bg-[var(--color-surface-strong)] text-[var(--color-primary)] shrink-0 transition-transform">
                 {isOpen ? "−" : "+"}
               </span>
             </button>
             {isOpen && (
-              <div className="p-4 md:p-5 pt-0 text-sm text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800/50 leading-relaxed">
+              <div className="p-4 md:p-5 pt-0 text-xs md:text-sm text-[var(--color-body)] border-t border-[var(--color-hairline-soft)] leading-relaxed">
                 {item.answer}
               </div>
             )}

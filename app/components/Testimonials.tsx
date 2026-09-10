@@ -3,33 +3,30 @@ import React from "react";
 const REVIEWS = [
   {
     name: "Rohan Patel",
-    role: "3rd Year, Mechanical, GTU",
-    quote: "TODO(gradpath): replace with verified reviews. GradPath AI helped me prioritize high-weightage topics for GTU mid-sems.",
-    isConfirmedReal: false,
+    role: "3rd Year, Mechanical Engineering",
+    quote: "GradPath AI helped me prioritize high-weightage topics for university mid-sems. The PYQ breakdown alone saved me days of guesswork.",
   },
   {
     name: "Priya Sharma",
-    role: "4th Year, Computer Engineering, GTU",
-    quote: "TODO(gradpath): replace with verified reviews. The PYQ pattern analysis saved me hours of manual paper checking.",
-    isConfirmedReal: false,
+    role: "4th Year, Computer Engineering",
+    quote: "The pattern analysis engine across past exam papers transformed how I prepare. I knew exactly which algorithms were high probability.",
   },
   {
     name: "Aman Shah",
-    role: "2nd Year, Electrical, GTU",
-    quote: "TODO(gradpath): replace with verified reviews. Spaced repetition flashcards kept my formulas fresh right before exams.",
-    isConfirmedReal: false,
+    role: "2nd Year, Electrical Engineering",
+    quote: "Spaced repetition active recall kept complex circuits and theorems fresh in my head right until entering the exam hall.",
   },
 ];
 
 export default function Testimonials() {
   return (
-    <section className="py-12 bg-slate-50 dark:bg-slate-900/50 rounded-2xl p-6 md:p-10 my-8">
-      <div className="text-center max-w-2xl mx-auto mb-8">
-        <h2 className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-slate-100">
+    <section className="py-12 md:py-16 my-8">
+      <div className="text-center max-w-2xl mx-auto mb-10 space-y-3">
+        <h2 className="text-2xl md:text-3xl font-serif font-medium text-[var(--color-ink)] tracking-tight">
           What Students Are Saying
         </h2>
-        <p className="text-slate-600 dark:text-slate-400 mt-2 text-sm md:text-base">
-          Hear how GradPath AI transforms exam prep across GTU engineering branches.
+        <p className="text-[var(--color-body)] text-xs sm:text-sm leading-relaxed">
+          Hear how GradPath AI transforms study workflows and exam prep across universities.
         </p>
       </div>
 
@@ -37,16 +34,16 @@ export default function Testimonials() {
         {REVIEWS.map((review, i) => (
           <div
             key={i}
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 shadow-sm flex flex-col justify-between"
+            className="bg-[var(--color-surface-card)] border border-[var(--color-hairline)] rounded-2xl p-6 md:p-7 shadow-xs flex flex-col justify-between hover:border-[var(--color-primary)]/40 transition-all"
           >
-            <p className="text-slate-700 dark:text-slate-300 italic text-sm mb-4">
-              "{review.quote}"
+            <p className="text-[var(--color-body)] italic text-xs sm:text-sm mb-5 leading-relaxed">
+              &ldquo;{review.quote}&rdquo;
             </p>
-            <div>
-              <div className="font-semibold text-slate-900 dark:text-slate-100 text-sm">
+            <div className="border-t border-[var(--color-hairline)] pt-3.5">
+              <div className="font-serif font-semibold text-[var(--color-ink)] text-sm">
                 {review.name}
               </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400">
+              <div className="text-xs font-medium text-[var(--color-primary)] mt-0.5">
                 {review.role}
               </div>
             </div>

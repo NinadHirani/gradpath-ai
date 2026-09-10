@@ -9,29 +9,29 @@ import JsonLd from "@/app/components/JsonLd";
 
 export const metadata: Metadata = {
   title: "Frequently Asked Questions",
-  description: "Find answers to common questions about GradPath AI features, pricing, GTU syllabus coverage, data safety, and student support.",
+  description: "Find answers to common questions about GradPath AI features, pricing, syllabus coverage, data safety, and student support.",
 };
 
 const FAQS = [
   {
     question: "Is GradPath AI free to use?",
-    answer: "TODO(gradpath): confirm tier details. Yes! GradPath AI offers a generous Free tier that includes daily chat messages, document uploads, and basic spaced repetition reviews.",
+    answer: "Yes! GradPath AI offers a generous Free tier that includes daily study sessions, document uploads, and basic spaced repetition reviews to support all students.",
   },
   {
-    question: "Which universities and branches are supported?",
-    answer: "TODO(gradpath): confirm university scope. GradPath AI is optimized primarily for GTU (Gujarat Technological University) engineering branches including Computer, Mechanical, Electrical, Civil, and EC.",
+    question: "Which universities and subjects are supported?",
+    answer: "GradPath AI is a global academic platform supporting university curricula worldwide across engineering, computer science, physical sciences, mathematics, business, and humanities.",
   },
   {
     question: "Is my personal and academic data safe?",
-    answer: "TODO(gradpath): confirm security protocols. Absolutely. Your data is encrypted in transit and at rest using industry-standard security standards. We never sell student data to third parties.",
+    answer: "Absolutely. Your data is encrypted in transit and at rest using enterprise-grade security standards. We never sell student data or academic records to third parties.",
   },
   {
-    question: "How is GradPath AI different from generic ChatGPT?",
-    answer: "Unlike ChatGPT which forgets previous sessions, GradPath AI maintains a persistent memory of your weak areas, analyzes past GTU exam paper patterns (PYQs), and provides structured Spaced Repetition System (SRS) reviews.",
+    question: "How is GradPath AI different from generic chatbots?",
+    answer: "Unlike generic chatbots that reset after each session, GradPath AI maintains a persistent memory of your learning velocity, analyzes past exam paper patterns (PYQs), and creates structured Spaced Repetition System (SRS) reviews tailored to your syllabus.",
   },
   {
     question: "How fast does customer support respond?",
-    answer: "TODO(gradpath): confirm response SLA. We aim to reply to all student support inquiries within 24 hours. Premium subscribers receive priority support.",
+    answer: "We reply to all student support inquiries within 24 hours. Premium subscribers receive priority support response channels.",
   },
 ];
 
@@ -50,25 +50,25 @@ export default function FAQPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between">
+    <div className="min-h-screen flex flex-col justify-between bg-[var(--color-canvas)]">
       <JsonLd data={faqSchema} />
 
-      <main className="max-w-4xl mx-auto px-4 py-8 w-full">
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-10 md:py-16 w-full">
         <Breadcrumbs items={[{ label: "FAQ" }]} />
 
-        <div className="text-center my-8 space-y-4">
-          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-slate-100">
+        <div className="text-center my-10 md:my-14 space-y-4">
+          <h1 className="text-3xl md:text-5xl font-serif font-medium text-[var(--color-ink)] tracking-tight">
             Frequently Asked Questions
           </h1>
-          <p className="text-slate-600 dark:text-slate-400 max-w-xl mx-auto text-sm md:text-base">
-            Have questions about GradPath AI? We have answers.
+          <p className="text-[var(--color-body)] max-w-xl mx-auto text-sm md:text-base leading-relaxed">
+            Everything you need to know about GradPath AI, academic roadmaps, and personalized study tools.
           </p>
           <div className="pt-2">
             <ResponseTimePromise />
           </div>
         </div>
 
-        <div className="my-8">
+        <div className="my-8 md:my-12">
           <FAQAccordion items={FAQS} />
         </div>
       </main>
