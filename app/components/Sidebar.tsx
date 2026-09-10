@@ -81,7 +81,7 @@ export default function Sidebar() {
       <aside className={`sidebar-shell group ${mobileOpen ? "sidebar-open" : ""}`}>
         {/* ── Logo ── */}
         <div className="sidebar-logo justify-center">
-          <span className="text-white font-bold text-lg tracking-wider whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200">GRADPATH AI</span>
+          <span className="text-[var(--color-ink)] font-bold text-lg tracking-wider whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200">GRADPATH AI</span>
         </div>
 
         {/* ── Primary nav ── */}

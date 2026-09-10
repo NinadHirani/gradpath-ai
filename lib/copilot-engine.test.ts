@@ -27,7 +27,7 @@ vi.mock("./groq-key-manager", () => ({
 
 // Mock config
 vi.mock("./config", () => ({
-  GROQ_MODEL: "llama-3.3-70b-versatile",
+  GROQ_MODEL: "openai/gpt-oss-120b",
 }));
 
 import {
@@ -268,5 +268,48 @@ describe("callGroqJSON self-correction loop", () => {
     const result = await callGroqJSON("system", "user", validateSyllabus);
     expect(result.subject).toBe("Chemistry");
     expect(callCount).toBe(3);
+  });
+
+  it("correctly parses JSON containing <think> reasoning tags and markdown preamble/fences", async () => {
+    const rawContent = `<think>
+I need to generate a syllabus for Data Science.
+The user wants valid JSON.
+</think>
+Here is the requested syllabus:
+\`\`\`json
+{
+  "subject": "Data Science",
+  "university": "MU",
+  "semester": "Sem 4",
+  "units": [
+    {
+      "title": "Statistics",
+      "topics": [{ "name": "Probability", "subtopics": [{ "name": "Bayes Theorem" }] }]
+    }
+  ],
+  "totalTopics": 1
+}
+\`\`\`
+Hope this helps!`;
+
+    const mockResponse = {
+      choices: [
+        {
+          message: {
+            content: rawContent,
+          },
+        },
+      ],
+    };
+
+    const globalFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => mockResponse,
+    });
+    vi.stubGlobal("fetch", globalFetch);
+
+    const result = await callGroqJSON("system", "user", validateSyllabus);
+    expect(result.subject).toBe("Data Science");
+    expect(result.units[0].title).toBe("Statistics");
   });
 });

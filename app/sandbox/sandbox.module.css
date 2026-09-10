@@ -74,9 +74,11 @@
 .smallButton {
   padding: 0.3rem 0.8rem;
   background: var(--bg-tertiary);
-  border: none;
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   cursor: pointer;
+  font-size: 0.8rem;
 }
 
 .saveButton {

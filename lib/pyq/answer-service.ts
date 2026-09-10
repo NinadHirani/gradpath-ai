@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import { groqKeyManager } from "@/lib/groq-key-manager";
+import { GROQ_MODEL } from "@/lib/config";
 import { getPolicyForMarks } from "@/lib/pyq/answer-policy";
 import { GeneratedAnswer, QuestionCluster } from "@/lib/pyq/types";
 
@@ -75,7 +76,7 @@ async function generateSingleAnswer(cluster: QuestionCluster): Promise<Generated
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
+        model: GROQ_MODEL,
         temperature: 0.2,
         messages: [
           {

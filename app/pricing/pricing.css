@@ -84,19 +84,44 @@
 /* Card base */
 .pricing-card {
   border-radius: 16px;
-  padding: 22px 20px;
-  border: 0.5px solid var(--ink-a08);
-  background: var(--ink-a04);
+  padding: 24px 20px;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   gap: 0;
   position: relative;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pricing-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+[data-theme="dark"] .pricing-card {
+  border: 0.5px solid var(--ink-a08);
+  background: var(--ink-a04);
+  box-shadow: none;
+}
+
+[data-theme="dark"] .pricing-card:hover {
+  box-shadow: none;
+  transform: none;
 }
 
 /* Featured card */
 .pricing-card.featured {
+  border: 2px solid var(--color-primary);
+  background: var(--color-surface-card);
+  box-shadow: 0 8px 30px rgba(130, 81, 238, 0.12);
+}
+
+[data-theme="dark"] .pricing-card.featured {
   border: 1.5px solid rgba(124, 111, 247, 0.55);
   background: rgba(124, 111, 247, 0.06);
+  box-shadow: none;
 }
 
 /* Badge */
@@ -120,13 +145,13 @@
 }
 .plan-name {
   font-size: 14px;
-  font-weight: 500;
-  color: var(--ink-a90);
+  font-weight: 600;
+  color: var(--color-ink);
   margin-bottom: 2px;
 }
 .plan-subtitle {
   font-size: 12px;
-  color: var(--ink-a35);
+  color: var(--color-muted);
 }
 
 /* Price */
@@ -138,37 +163,42 @@
 }
 .price-main {
   font-size: 28px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--color-ink);
 }
 .price-original {
   font-size: 14px;
-  color: var(--ink-a25);
+  color: var(--color-muted-soft);
   text-decoration: line-through;
 }
 .price-per {
   font-size: 12px;
-  color: var(--ink-a40);
+  color: var(--color-muted);
 }
 .price-note {
   font-size: 11px;
-  color: var(--ink-a28);
+  color: var(--color-muted);
   margin-bottom: 18px;
 }
 
 /* Divider */
 .card-divider {
+  height: 1px;
+  background: var(--color-hairline);
+  margin-bottom: 14px;
+}
+
+[data-theme="dark"] .card-divider {
   height: 0.5px;
   background: var(--ink-a08);
-  margin-bottom: 14px;
 }
 
 /* Section label */
 .section-label {
   font-size: 9px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.08em;
-  color: var(--ink-a28);
+  color: var(--color-muted);
   text-transform: uppercase;
   margin-bottom: 10px;
 }
@@ -187,7 +217,7 @@
   align-items: flex-start;
   gap: 8px;
   font-size: 12px;
-  color: var(--ink-a65);
+  color: var(--color-body);
   line-height: 1.4;
 }
 .feature-list li i {
@@ -197,10 +227,10 @@
   margin-top: 1px;
 }
 .feature-list li.dim {
-  color: var(--ink-a25);
+  color: var(--color-muted-soft);
 }
 .feature-list li.dim i {
-  color: var(--ink-a18);
+  color: var(--color-muted-soft);
 }
 
 /* CTAs */
@@ -220,27 +250,36 @@
   cursor: not-allowed;
 }
 .cta-ghost {
+  background: var(--color-surface-strong);
+  color: var(--color-ink);
+  border: 1px solid var(--color-hairline-strong);
+}
+.cta-ghost:hover:not(:disabled) {
+  background: var(--color-hairline);
+}
+
+[data-theme="dark"] .cta-ghost {
   background: var(--ink-a06);
   color: var(--ink-a50);
   border: 0.5px solid var(--ink-a10);
 }
-.cta-ghost:hover:not(:disabled) {
+[data-theme="dark"] .cta-ghost:hover:not(:disabled) {
   background: var(--ink-a10);
 }
 .cta-primary {
-  background: #7c6ff7;
+  background: var(--color-primary);
   color: #fff;
 }
 .cta-primary:hover:not(:disabled) {
-  opacity: 0.88;
+  background: var(--color-primary-active);
 }
 .cta-outline {
   background: transparent;
-  color: #a89af8;
-  border: 1px solid rgba(124, 111, 247, 0.35);
+  color: var(--color-primary);
+  border: 1px solid rgba(130, 81, 238, 0.35);
 }
 .cta-outline:hover:not(:disabled) {
-  background: rgba(124, 111, 247, 0.1);
+  background: rgba(130, 81, 238, 0.08);
 }
 
 /* FAQ section styling consistency */
@@ -262,18 +301,25 @@
 .pricing-faq-item {
   border-radius: 12px;
   padding: 16px;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="dark"] .pricing-faq-item {
   border: 0.5px solid var(--ink-a08);
   background: var(--ink-a04);
+  box-shadow: none;
 }
 .pricing-faq-item h3 {
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--color-ink);
   margin-bottom: 8px;
 }
 .pricing-faq-item p {
   font-size: 12px;
-  color: var(--ink-a45);
+  color: var(--color-body);
   line-height: 1.5;
 }
 

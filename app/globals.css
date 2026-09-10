@@ -314,13 +314,13 @@
 
   /* Ink-alpha overlay/text scale — dark values are the exact literals
      already used across the codebase today. No visual change in dark mode. */
-  --ink-a01: var(--ink-a01);
-  --ink-a02: var(--ink-a02);
-  --ink-a03: var(--ink-a03);
-  --ink-a04: var(--ink-a04);
+  --ink-a01: rgba(255, 255, 255, 0.01);
+  --ink-a02: rgba(255, 255, 255, 0.02);
+  --ink-a03: rgba(255, 255, 255, 0.03);
+  --ink-a04: rgba(255, 255, 255, 0.04);
   --ink-a045: rgba(255, 255, 255, 0.045);
-  --ink-a05: var(--ink-a05);
-  --ink-a06: var(--ink-a06);
+  --ink-a05: rgba(255, 255, 255, 0.05);
+  --ink-a06: rgba(255, 255, 255, 0.06);
   --ink-a07: rgba(255, 255, 255, 0.07);
   --ink-a08: rgba(255, 255, 255, 0.08);
   --ink-a09: rgba(255, 255, 255, 0.09);
@@ -1558,10 +1558,13 @@ body {
   border-left: 3px solid var(--color-primary);
   margin: 0.75rem 0;
   padding: 0.5rem 0.75rem 0.5rem 1rem;
-  background: var(--color-surface-dark-elevated);
+  background: var(--color-surface-strong);
   border-radius: 0 var(--rounded-sm) var(--rounded-sm) 0;
   color: var(--color-body);
   font-style: italic;
+}
+[data-theme="dark"] .markdown-content blockquote {
+  background: var(--color-surface-dark-elevated);
 }
 
 .markdown-content .table-wrapper {
@@ -1578,9 +1581,14 @@ body {
   overflow-x: auto;
   margin: 0.75rem 0;
   padding: 0.5rem;
-  background: var(--color-surface-dark-elevated);
+  background: var(--color-surface-strong);
+  border: 1px solid var(--color-hairline);
   border-radius: var(--rounded-sm);
   text-align: center;
+}
+[data-theme="dark"] .markdown-content .latex-block {
+  background: var(--color-surface-dark-elevated);
+  border-color: var(--color-hairline);
 }
 
 .markdown-content .latex-inline {
@@ -1602,8 +1610,12 @@ body {
 }
 
 .markdown-content th {
-  background: var(--color-surface-dark-elevated);
+  background: var(--color-surface-strong);
   font-weight: 600;
+  color: var(--color-ink);
+}
+[data-theme="dark"] .markdown-content th {
+  background: var(--color-surface-dark-elevated);
   color: var(--color-ink);
 }
 
@@ -2075,9 +2087,14 @@ body {
 
 .deep-explore-section {
   padding: 0.75rem;
-  background: var(--color-surface-dark-elevated);
+  background: var(--color-surface-card);
+  border: 1px solid var(--color-hairline);
   border-radius: var(--rounded-md);
-  border-left: 2px solid var(--color-primary);
+  border-left: 3px solid var(--color-primary);
+}
+[data-theme="dark"] .deep-explore-section {
+  background: var(--color-surface-dark-elevated);
+  border-color: var(--color-hairline);
 }
 
 .deep-explore-section-header {
@@ -2116,7 +2133,12 @@ body {
 
 .message.bot-message.deep-explore-mode .message-text {
   padding: 1rem;
+  background: var(--color-surface-card);
+  border: 1px solid var(--color-hairline);
+}
+[data-theme="dark"] .message.bot-message.deep-explore-mode .message-text {
   background: var(--color-surface-dark-elevated);
+  border-color: transparent;
 }
 
 /* Welcome Message */
@@ -2266,9 +2288,12 @@ body {
 }
 
 .attach-btn:hover {
-  background: var(--color-surface-dark-elevated);
+  background: var(--color-surface-strong);
   border-color: var(--color-primary);
   transform: scale(1.05);
+}
+[data-theme="dark"] .attach-btn:hover {
+  background: var(--color-surface-dark-elevated);
 }
 
 /* ============================================================================
@@ -3584,9 +3609,14 @@ body {
 }
 
 .about-cta-secondary:hover {
-  background: var(--color-surface-dark-elevated);
+  background: var(--color-surface-card);
   border-color: var(--color-hairline-strong);
   color: var(--color-ink);
+  box-shadow: var(--shadow-sm);
+}
+[data-theme="dark"] .about-cta-secondary:hover {
+  background: var(--color-surface-dark-elevated);
+  color: #ffffff;
 }
 
 /* About Stats Bar */
@@ -4129,9 +4159,14 @@ body {
 }
 
 .pricing-cta-secondary:hover {
-  background: var(--color-surface-dark-elevated);
+  background: var(--color-surface-card);
   border-color: var(--color-hairline-strong);
   color: var(--color-ink);
+  box-shadow: var(--shadow-sm);
+}
+[data-theme="dark"] .pricing-cta-secondary:hover {
+  background: var(--color-surface-dark-elevated);
+  color: #ffffff;
 }
 
 .pricing-cta-disabled {
@@ -4588,7 +4623,7 @@ body {
 
 .copilot-reading-cta {
   background: var(--accent-primary);
-  color: var(--color-canvas);
+  color: #ffffff;
   font-size: 12.5px;
   font-weight: 600;
   padding: 9px 18px;
@@ -5071,12 +5106,15 @@ body {
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 .dot-completed { background: #8251ee; }
-.dot-current   {
-  background: #0f172a;
+.dot-current {
+  background: var(--color-surface-card);
   border: 2.5px solid #8251ee;
   box-shadow: 0 0 0 4px rgba(130, 81, 238, 0.25);
 }
-.dot-locked    { background: var(--copilot-surface-2); border: 1.5px solid var(--copilot-border-1); opacity: 0.5; }
+[data-theme="dark"] .dot-current {
+  background: #0f172a;
+}
+.dot-locked { background: var(--copilot-surface-2); border: 1.5px solid var(--copilot-border-1); opacity: 0.5; }
 
 /* Trail cards */
 .copilot-trail-card {
@@ -5093,10 +5131,13 @@ body {
   cursor: pointer;
 }
 .card-current:hover { transform: translateX(4px); background: rgba(130, 81, 238, 0.25); }
-.card-locked  {
-  background: rgba(15, 23, 42, 0.4);
+.card-locked {
+  background: var(--copilot-surface-2);
   border: 1px solid var(--copilot-border-1);
   opacity: 0.5;
+}
+[data-theme="dark"] .card-locked {
+  background: rgba(15, 23, 42, 0.4);
 }
 .copilot-trail-card-name {
   font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--copilot-text-1);
@@ -5169,10 +5210,13 @@ body {
 /* Content body */
 .copilot-rv-root .copilot-reading-body {
   padding: 24px 24px 0;
-  background: rgba(15, 23, 42, 0.4);
+  background: var(--copilot-surface-1);
   border: 1px solid var(--copilot-border-1);
   border-top: none;
   border-radius: 0 0 16px 16px;
+}
+[data-theme="dark"] .copilot-rv-root .copilot-reading-body {
+  background: rgba(15, 23, 42, 0.4);
 }
 
 /* Header */
@@ -5289,7 +5333,7 @@ body {
 /* Trail CTA */
 .copilot-split-cta-row { padding: 10px 14px; border-top: 1px solid var(--border-subtle); flex-shrink: 0; }
 .copilot-split-cta {
-  width: 100%; background: var(--accent-primary); color: var(--color-canvas);
+  width: 100%; background: var(--accent-primary); color: #ffffff;
   font-size: 12px; font-weight: 700; padding: 9px;
   border-radius: 9px; border: none; cursor: pointer;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;

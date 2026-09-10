@@ -189,7 +189,7 @@ function Checkpoint({ unit, x, y, state, onClick }: CheckpointProps) {
         <path
           d={`M ${x - 7} ${y} L ${x - 2} ${y + 5} L ${x + 8} ${y - 6}`}
           fill="none"
-          stroke="#0f0f11"
+          stroke="#ffffff"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -205,14 +205,14 @@ function Checkpoint({ unit, x, y, state, onClick }: CheckpointProps) {
           <animate attributeName="r" values="20;30;20" dur="2.2s" repeatCount="indefinite" />
           <animate attributeName="opacity" values="0.4;0;0.4" dur="2.2s" repeatCount="indefinite" />
         </circle>
-        <circle cx={x} cy={y} r="20" fill="#0f0f11" stroke="#8251ee" strokeWidth="2.5" />
+        <circle cx={x} cy={y} r="20" fill="var(--color-surface-card)" stroke="#8251ee" strokeWidth="2.5" />
         <text
           x={x}
           y={y + 4}
           textAnchor="middle"
-          fill="#a99bff"
+          fill="var(--color-primary)"
           fontSize="11"
-          fontWeight="600"
+          fontWeight="700"
           fontFamily="-apple-system, Inter, sans-serif"
         >
           {unit.unitNumber}
@@ -223,18 +223,18 @@ function Checkpoint({ unit, x, y, state, onClick }: CheckpointProps) {
 
   return (
     <g opacity="0.45">
-      <circle cx={x} cy={y} r="18" fill="#1a1a22" stroke="#2a2a38" strokeWidth="1.5" />
+      <circle cx={x} cy={y} r="18" fill="var(--copilot-surface-2)" stroke="var(--copilot-border-1)" strokeWidth="1.5" />
       <path
         d={`M ${x - 5} ${y + 1} h10 v7 h-10 z`}
         fill="none"
-        stroke="#3a3a48"
+        stroke="var(--copilot-text-3)"
         strokeWidth="1.5"
         strokeLinejoin="round"
       />
       <path
         d={`M ${x - 3} ${y + 1} v-3 a3 3 0 0 1 6 0 v3`}
         fill="none"
-        stroke="#3a3a48"
+        stroke="var(--copilot-text-3)"
         strokeWidth="1.5"
         strokeLinecap="round"
       />
@@ -258,7 +258,7 @@ function TopicTrail({ unit, allTopics, onOpenTopic, onClose }: TopicTrailProps) 
     <div className="copilot-trail-root">
       <div className="copilot-trail-header">
         {onClose && (
-          <button className="copilot-trail-back text-xs font-semibold px-2.5 py-1 rounded bg-purple-950/60 text-purple-300 border border-purple-800/40" onClick={onClose}>
+          <button className="copilot-trail-back text-xs font-semibold px-2.5 py-1 rounded bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-300 dark:border-purple-800/40" onClick={onClose}>
             ← Road
           </button>
         )}
@@ -284,7 +284,7 @@ function TopicTrail({ unit, allTopics, onOpenTopic, onClose }: TopicTrailProps) 
             <div key={topic.id} className={`copilot-trail-item state-${state}`}>
               <div className={`copilot-trail-dot dot-${state}`}>
                 {state === "completed" && (
-                  <span style={{ color: "#0f0f11", fontSize: 13, fontWeight: 700 }}>✓</span>
+                  <span style={{ color: "#ffffff", fontSize: 13, fontWeight: 700 }}>✓</span>
                 )}
                 {state === "current" && (
                   <span style={{ color: "#a99bff", fontSize: 11, fontWeight: 700 }}>

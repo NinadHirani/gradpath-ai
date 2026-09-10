@@ -674,7 +674,7 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
             </div>
 
             {/* Central Ask Text */}
-            <h2 className="text-xl sm:text-2xl font-medium text-zinc-500 text-center tracking-tight z-10 max-w-xl">
+            <h2 className="text-xl sm:text-2xl font-medium text-[var(--color-body)] dark:text-zinc-400 text-center tracking-tight z-10 max-w-xl">
               Ask GradPath AI about your academic strategy...
             </h2>
           </div>
