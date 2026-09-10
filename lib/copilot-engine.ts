@@ -30,10 +30,8 @@ import { saveUserInsights } from "./dashboard-store";
 const SEARCH_TIMEOUT = 15000;
 const LLM_TIMEOUT = 90000; // Increased for complex syllabus generation
 
-function getGroqKey(): string {
-  const key = process.env.GROQ_API_KEY;
-  if (!key) throw new Error("GROQ_API_KEY is not set");
-  return key;
+function getGroqKey(): string | null {
+  return process.env.GROQ_API_KEY || null;
 }
 
 function getTavilyKey(): string | null {
@@ -937,11 +935,41 @@ export async function callGroqJSON(
   const openrouterKey = process.env.OPENROUTER_API_KEY;
 
   const parseJsonContent = (content: string) => {
-    const cleaned = content
-      .replace(/^```json?\s*/i, "")
-      .replace(/```\s*$/i, "")
-      .trim();
-    return JSON.parse(cleaned);
+    // 1. Remove reasoning / think blocks (e.g. <think>...</think>)
+    let cleaned = content.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+
+    // 2. Remove markdown code fences if wrapped in ```json ... ``` or ``` ... ```
+    const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+    if (fenceMatch) {
+      cleaned = fenceMatch[1].trim();
+    }
+
+    // 3. Try parsing directly
+    try {
+      return JSON.parse(cleaned);
+    } catch {
+      // 4. If direct parse fails, try extracting first outermost { ... } or [ ... ]
+      const firstBrace = cleaned.indexOf("{");
+      const lastBrace = cleaned.lastIndexOf("}");
+      if (firstBrace !== -1 && lastBrace > firstBrace) {
+        const candidate = cleaned.slice(firstBrace, lastBrace + 1);
+        try {
+          return JSON.parse(candidate);
+        } catch {
+          // continue to array check
+        }
+      }
+
+      const firstBracket = cleaned.indexOf("[");
+      const lastBracket = cleaned.lastIndexOf("]");
+      if (firstBracket !== -1 && lastBracket > firstBracket) {
+        const candidate = cleaned.slice(firstBracket, lastBracket + 1);
+        return JSON.parse(candidate);
+      }
+
+      // Re-throw original parse error if recovery fails
+      return JSON.parse(cleaned);
+    }
   };
 
   // 1) Try Groq — multiple models in priority order
@@ -956,7 +984,7 @@ export async function callGroqJSON(
 
   const fallbackModels = (
     process.env.OPENROUTER_MODELS ||
-    "meta-llama/llama-3.3-70b-instruct:free,google/gemma-3-27b-it:free,mistralai/mistral-small-3.1-24b-instruct:free,qwen/qwen3-coder:free"
+    "nvidia/nemotron-3-super-120b-a12b:free,nex-agi/nex-n2.5-pro:free,cohere/north-mini-code:free,liquid/lfm-2.5-2.6b:free,nex-agi/nex-n2.5-mini:free"
   )
     .split(",")
     .map((model) => model.trim())
@@ -966,9 +994,13 @@ export async function callGroqJSON(
 
   // Build the list of all models in priority order
   const executionQueue: Array<{ provider: "groq" | "openrouter"; model: string }> = [
-    ...groqModels.map(m => ({ provider: "groq" as const, model: m })),
+    ...(groqKey ? groqModels.map(m => ({ provider: "groq" as const, model: m })) : []),
     ...(openrouterKey ? fallbackModels.map(m => ({ provider: "openrouter" as const, model: m })) : []),
   ];
+
+  if (executionQueue.length === 0) {
+    throw new Error("Neither GROQ_API_KEY nor OPENROUTER_API_KEY is configured");
+  }
 
   let queueIndex = 0;
   let isCorrectionActive = false;
@@ -1002,10 +1034,13 @@ export async function callGroqJSON(
         
         let url = "";
         let headers: Record<string, string> = { "Content-Type": "application/json" };
+        const safeSystemPrompt = activeSystemPrompt.toLowerCase().includes("json")
+          ? activeSystemPrompt
+          : `${activeSystemPrompt}\nReturn your response as a valid JSON object.`;
         let bodyPayload: any = {
           model,
           messages: [
-            { role: "system", content: activeSystemPrompt },
+            { role: "system", content: safeSystemPrompt },
             { role: "user", content: activeUserPrompt },
           ],
           temperature: options?.temperature !== undefined ? options.temperature : 0.1,

@@ -52,8 +52,8 @@ const orgSchema = {
   },
 };
 
-/* Inline script to set theme before paint — prevents FOUC */
-const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})()`;
+/* Inline script to set theme before paint — default to light mode */
+const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(!t){t='light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})()`;
 
 export default function RootLayout({
   children,
@@ -61,7 +61,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${ebGaramond.variable} ${inter.variable}`} suppressHydrationWarning>
+    <html lang="en" data-theme="light" className={`${ebGaramond.variable} ${inter.variable}`} suppressHydrationWarning>
       <head>
         <JsonLd data={orgSchema} />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

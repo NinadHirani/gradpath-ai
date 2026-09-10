@@ -10,7 +10,7 @@ export async function ocrImageWithGroq(base64: string, mimeType: string): Promis
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "llama-3.2-90b-vision-preview",
+      model: "qwen/qwen3.8-27b",
       temperature: 0,
       messages: [
         {

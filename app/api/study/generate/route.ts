@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { groqKeyManager } from '@/lib/groq-key-manager';
+import { GROQ_MODEL } from '@/lib/config';
 import { supabaseAdmin } from '@/lib/supabase';
 import { generateEmbeddings } from '@/lib/embeddings';
 import { resolveRequestUserId } from '@/lib/request-auth';
@@ -101,7 +102,7 @@ Format: { "quiz": [{ "question": "...", "options": ["A", "B", "C", "D"], "correc
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
-                    model: 'llama-3.3-70b-versatile',
+                    model: GROQ_MODEL,
                     messages: [
                         { role: 'system', content: systemPrompt },
                         { role: 'user', content: userPrompt }

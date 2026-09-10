@@ -235,7 +235,7 @@ export default function TopBar() {
                           textAlign: "center",
                           padding: "8px",
                           fontSize: "11px",
-                          color: "rgba(255, 255, 255, 0.4)",
+                          color: "var(--color-muted)",
                           background: "none",
                           border: "none",
                           cursor: "pointer",
@@ -290,7 +290,7 @@ export default function TopBar() {
         {!loading && !user && (
           <Link 
             href="/auth/login" 
-            className="flex items-center justify-center px-6 py-2 rounded-full bg-[#1e2025] text-white font-bold text-sm tracking-wide shadow-[0_4px_14px_rgba(0,0,0,0.25)] hover:bg-[#2a2d35] hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(0,0,0,0.3)] transition-all duration-200 border border-white/5"
+            className="flex items-center justify-center px-5 py-2 rounded-full bg-[var(--color-primary)] text-white font-semibold text-sm tracking-wide shadow-[0_2px_10px_rgba(130,81,238,0.3)] hover:bg-[var(--color-primary-active)] hover:-translate-y-0.5 hover:shadow-[0_4px_16px_rgba(130,81,238,0.4)] transition-all duration-200"
           >
             Log in
           </Link>

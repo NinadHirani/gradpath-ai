@@ -91,20 +91,20 @@ function randomFrom<T>(arr: T[]): T {
 
 // ── Shared styles ─────────────────────────────────────────────────────────────
 const card = (extra = {}) => ({
-  background: "#171717", borderRadius: 16,
-  border: "1px solid #2a2a2a", boxShadow: "0 1px 6px rgba(0,0,0,.04)",
+  background: "var(--color-surface-card)", borderRadius: 16,
+  border: "1px solid var(--color-hairline)", boxShadow: "var(--shadow-sm)",
   ...extra,
 });
 
 const inputStyle = {
   width: "100%", padding: "9px 12px",
-  background: "#1f1f1f", border: "1px solid #2a2a2a",
-  borderRadius: 10, fontSize: 13, color: "#a3a3a3",
+  background: "var(--color-surface-card)", border: "1px solid var(--color-hairline-strong)",
+  borderRadius: 10, fontSize: 13, color: "var(--color-ink)",
   fontFamily: "inherit", outline: "none",
   transition: "border-color 0.15s",
 };
 
-const labelStyle = { fontSize: 11, fontWeight: 700, color: "#737373", textTransform: "uppercase" as const, letterSpacing: "0.07em", marginBottom: 5, display: "block" };
+const labelStyle = { fontSize: 11, fontWeight: 700, color: "var(--color-muted)", textTransform: "uppercase" as const, letterSpacing: "0.07em", marginBottom: 5, display: "block" };
 
 // ── Field components ──────────────────────────────────────────────────────────
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -131,8 +131,8 @@ function Select<T extends string>({
     <Field label={label}>
       <select value={value} onChange={(e) => onChange(e.target.value as T)}
         style={inputStyle}
-        onFocus={e => e.target.style.borderColor = "rgba(130,81,238,0.3)"}
-        onBlur={e => e.target.style.borderColor = "#2a2a2a"}>
+        onFocus={e => e.target.style.borderColor = "var(--color-primary)"}
+        onBlur={e => e.target.style.borderColor = "var(--color-hairline-strong)"}>
         {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
     </Field>
@@ -143,8 +143,8 @@ function Input({ label, ...props }: { label: string } & InputHTMLAttributes<HTML
   return (
     <Field label={label}>
       <input {...props} style={inputStyle}
-        onFocus={e => e.target.style.borderColor = "rgba(130,81,238,0.3)"}
-        onBlur={e => e.target.style.borderColor = "#2a2a2a"} />
+        onFocus={e => e.target.style.borderColor = "var(--color-primary)"}
+        onBlur={e => e.target.style.borderColor = "var(--color-hairline-strong)"} />
     </Field>
   );
 }
@@ -161,11 +161,11 @@ function Toggle({
   return (
     <label style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", userSelect: "none" }}>
       <div style={{ position: "relative", width: 36, height: 20, flexShrink: 0 }}>
-        <div style={{ position: "absolute", inset: 0, borderRadius: 99, background: checked ? "#8251ee" : "#2a2a2a", transition: "background 0.2s" }} />
-        <div style={{ position: "absolute", top: 2, left: checked ? 18 : 2, width: 16, height: 16, borderRadius: "50%", background: "#171717", boxShadow: "0 1px 4px rgba(0,0,0,.15)", transition: "left 0.2s" }} />
+        <div style={{ position: "absolute", inset: 0, borderRadius: 99, background: checked ? "var(--color-primary)" : "var(--color-hairline-strong)", transition: "background 0.2s" }} />
+        <div style={{ position: "absolute", top: 2, left: checked ? 18 : 2, width: 16, height: 16, borderRadius: "50%", background: "#ffffff", boxShadow: "0 1px 4px rgba(0,0,0,.15)", transition: "left 0.2s" }} />
         <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} style={{ position: "absolute", opacity: 0, width: 0, height: 0 }} />
       </div>
-      <span style={{ fontSize: 13, fontWeight: 500, color: "#a3a3a3" }}>{label}</span>
+      <span style={{ fontSize: 13, fontWeight: 500, color: "var(--color-body)" }}>{label}</span>
     </label>
   );
 }
@@ -388,13 +388,13 @@ export default function SandboxPage() {
   const currentPrompt = editingPrompt ?? builtPrompt;
 
   return (
-    <div style={{ fontFamily: "'Plus Jakarta Sans','Segoe UI',sans-serif", background: "#0a0a0a", minHeight: "100vh", padding: "32px 24px" }}>
+    <div style={{ fontFamily: "'Plus Jakarta Sans','Segoe UI',sans-serif", background: "var(--color-canvas)", minHeight: "100vh", padding: "32px 24px" }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
         * { box-sizing: border-box; margin: 0; padding: 0; }
         button:focus, input:focus, select:focus, textarea:focus { outline: none; }
         select, input[type="number"] { appearance: none; }
-        ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 4px; }
+        ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: var(--color-hairline-strong); border-radius: 4px; }
       `}</style>
 
       <div style={{ maxWidth: 820, margin: "0 auto" }}>
@@ -406,11 +406,11 @@ export default function SandboxPage() {
               <IconTarget color="#fff" size={20} />
             </div>
             <div>
-              <h1 style={{ fontSize: 22, fontWeight: 800, color: "#fafafa", letterSpacing: "-0.02em" }}>Exam Prompt Builder</h1>
-              <p style={{ fontSize: 13, color: "#a3a3a3", marginTop: 2 }}>Build focused, rubric-aligned prompts for exam prep.</p>
+              <h1 style={{ fontSize: 22, fontWeight: 800, color: "var(--color-ink)", letterSpacing: "-0.02em" }}>Exam Prompt Builder</h1>
+              <p style={{ fontSize: 13, color: "var(--color-muted)", marginTop: 2 }}>Build focused, rubric-aligned prompts for exam prep.</p>
             </div>
           </div>
-          <span style={{ fontSize: 11, fontWeight: 800, color: "#a855f7", background: "rgba(168,85,247,0.12)", border: "1px solid rgba(168,85,247,0.3)", padding: "4px 12px", borderRadius: 20, letterSpacing: "0.06em", textTransform: "uppercase" }}>
+          <span style={{ fontSize: 11, fontWeight: 800, color: "var(--color-primary)", background: "var(--accent-purple-dim)", border: "1px solid rgba(130,81,238,0.3)", padding: "4px 12px", borderRadius: 20, letterSpacing: "0.06em", textTransform: "uppercase" }}>
             Prompt Maker
           </span>
         </div>
@@ -424,7 +424,7 @@ export default function SandboxPage() {
             {/* Inline description — replaces About tab */}
             <div style={{
               background: "rgba(130,81,238,0.06)",
-              border: "1px solid rgba(130,81,238,0.15)",
+              border: "1px solid rgba(130,81,238,0.18)",
               borderRadius: 10,
               padding: "10px 14px",
               marginBottom: 20,
@@ -433,10 +433,10 @@ export default function SandboxPage() {
               gap: 10,
             }}>
               <span style={{ fontSize: 14, marginTop: 1, flexShrink: 0 }}>💡</span>
-              <p style={{ fontSize: 12, color: "#8b8b9e", lineHeight: 1.6 }}>
-                This tool <strong style={{ color: "var(--accent-primary)", fontWeight: 500 }}>
+              <p style={{ fontSize: 12, color: "var(--color-body)", lineHeight: 1.6 }}>
+                This tool <strong style={{ color: "var(--accent-primary)", fontWeight: 600 }}>
                 builds the prompt</strong> — not the answer. Configure your topic, mode, and
-                constraints below, then click <strong style={{ color: "var(--accent-primary)", fontWeight: 500 }}>
+                constraints below, then click <strong style={{ color: "var(--accent-primary)", fontWeight: 600 }}>
                 Build Prompt</strong> to get a ready-to-paste prompt for the Study AI.
               </p>
             </div>
@@ -444,17 +444,17 @@ export default function SandboxPage() {
             {/* Tip row */}
             <div style={{
               display: "flex", alignItems: "center", justifyContent: "space-between",
-              background: "rgba(255,255,255,0.025)", border: "1px solid rgba(255,255,255,0.06)",
+              background: "var(--color-surface-strong)", border: "1px solid var(--color-hairline)",
               borderRadius: 9, padding: "9px 13px", marginBottom: 20, gap: 12, flexWrap: "wrap",
             }}>
-              <p style={{ fontSize: 12, color: "#6b6b7e", flex: 1 }}>
-                <span style={{ color: "#f5c57a", fontWeight: 700, marginRight: 6 }}>TIP</span>
+              <p style={{ fontSize: 12, color: "var(--color-muted)", flex: 1 }}>
+                <span style={{ color: "var(--color-warning)", fontWeight: 700, marginRight: 6 }}>TIP</span>
                 {MODE_TIPS[studyMode]}
               </p>
               <button onClick={handleRandomize} style={{
                 display: "flex", alignItems: "center", gap: 6,
-                fontSize: 12, fontWeight: 700, color: "#8b8b9e",
-                background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
+                fontSize: 12, fontWeight: 700, color: "var(--color-body)",
+                background: "var(--color-surface-card)", border: "1px solid var(--color-hairline-strong)",
                 borderRadius: 8, padding: "6px 14px", cursor: "pointer", flexShrink: 0,
               }}>
                 <IconDice size={14} /> Randomize
@@ -462,7 +462,7 @@ export default function SandboxPage() {
             </div>
 
             {/* Study mode cards */}
-            <p style={{ fontSize: 10, fontWeight: 700, color: "#5d5d6e", letterSpacing: "0.06em", marginBottom: 10 }}>
+            <p style={{ fontSize: 10, fontWeight: 700, color: "var(--color-muted)", letterSpacing: "0.06em", marginBottom: 10 }}>
               STUDY MODE
             </p>
             <div style={{
@@ -475,22 +475,22 @@ export default function SandboxPage() {
                   style={{
                     padding: "8px 16px",
                     borderRadius: 9,
-                    border: `1px solid ${studyMode === m.value ? "rgba(130,81,238,0.4)" : "rgba(255,255,255,0.08)"}`,
-                    background: studyMode === m.value ? "rgba(130,81,238,0.12)" : "rgba(255,255,255,0.03)",
+                    border: `1px solid ${studyMode === m.value ? "var(--color-primary)" : "var(--color-hairline)"}`,
+                    background: studyMode === m.value ? "var(--accent-purple-dim)" : "var(--color-surface-strong)",
                     cursor: "pointer",
                     transition: "all 0.15s",
                     textAlign: "left" as const,
                   }}
                 >
                   <div style={{
-                    fontSize: 12.5, fontWeight: 500, marginBottom: 2,
-                    color: studyMode === m.value ? "#fff" : "#8b8b9e",
+                    fontSize: 12.5, fontWeight: 600, marginBottom: 2,
+                    color: studyMode === m.value ? "var(--color-primary)" : "var(--color-ink)",
                   }}>
                     {m.label}
                   </div>
                   <div style={{
                     fontSize: 10,
-                    color: studyMode === m.value ? "var(--accent-primary)" : "#4a4a5a",
+                    color: studyMode === m.value ? "var(--color-primary)" : "var(--color-muted)",
                   }}>
                     {MODE_HINTS[m.value]}
                   </div>
@@ -498,12 +498,12 @@ export default function SandboxPage() {
               ))}
             </div>
 
-            <h2 style={{ fontSize: 15, fontWeight: 800, color: "#fafafa", marginBottom: 4 }}>Configure Your Prompt</h2>
-            <p style={{ fontSize: 12, color: "#737373", marginBottom: 20 }}>
+            <h2 style={{ fontSize: 15, fontWeight: 800, color: "var(--color-ink)", marginBottom: 4 }}>Configure Your Prompt</h2>
+            <p style={{ fontSize: 12, color: "var(--color-muted)", marginBottom: 20 }}>
               Build a focused, exam-style prompt you can paste into the main Study AI.
             </p>
 
-            {/* Form grid — Study Mode dropdown removed */}
+            {/* Form grid */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 14 }}>
               <Input label="Topic / Chapter" value={studyTopic} onChange={(e: ChangeEvent<HTMLInputElement>) => setStudyTopic(e.target.value)}
                 placeholder="e.g. Photosynthesis, Derivatives…" />
@@ -522,7 +522,7 @@ export default function SandboxPage() {
             </div>
 
             {/* Toggles */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 12, marginTop: 18, padding: "16px", background: "#1f1f1f", borderRadius: 12, border: "1px solid #0a0a0a" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 12, marginTop: 18, padding: "16px", background: "var(--color-surface-strong)", borderRadius: 12, border: "1px solid var(--color-hairline)" }}>
               <Toggle checked={includeExamples}      onChange={setIncludeExamples}   label="Include Examples" />
               <Toggle checked={includeReferences}    onChange={setIncludeReferences} label="Include References" />
               <Toggle checked={constraints.bullets}  onChange={(v: boolean) => con("bullets", v)}  label="Bullet-only Answers" />
@@ -532,7 +532,7 @@ export default function SandboxPage() {
 
             {/* Build error */}
             {buildError && (
-              <p style={{ fontSize: 12, color: "#f08080", marginTop: 14, marginBottom: -6 }}>
+              <p style={{ fontSize: 12, color: "var(--color-error)", marginTop: 14, marginBottom: -6 }}>
                 ⚠ {buildError}
               </p>
             )}
@@ -564,13 +564,13 @@ export default function SandboxPage() {
           {/* Loading skeleton */}
           {isBuildingPrompt && (
             <div style={{
-              background: "#171717", border: "1px solid #2a2a2a",
+              background: "var(--color-surface-card)", border: "1px solid var(--color-hairline)",
               borderRadius: 16, padding: 20, marginTop: 0,
             }}>
-              <div style={{ height: 12, width: "30%", background: "#2a2a2a", borderRadius: 6, marginBottom: 14 }} />
+              <div style={{ height: 12, width: "30%", background: "var(--color-hairline)", borderRadius: 6, marginBottom: 14 }} />
               {[100, 85, 92, 70].map((w, i) => (
                 <div key={i} style={{
-                  height: 10, width: `${w}%`, background: "#1f1f1f",
+                  height: 10, width: `${w}%`, background: "var(--color-surface-strong)",
                   borderRadius: 5, marginBottom: 10,
                   animation: "pulse 1.5s ease-in-out infinite",
                   animationDelay: `${i * 0.1}s`,
@@ -583,12 +583,12 @@ export default function SandboxPage() {
           {builtPrompt && (
             <div style={card({ padding: "20px" })}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14, flexWrap: "wrap", gap: 8 }}>
-                <h3 style={{ fontSize: 13, fontWeight: 800, color: "#fafafa" }}>Generated Prompt</h3>
+                <h3 style={{ fontSize: 13, fontWeight: 800, color: "var(--color-ink)" }}>Generated Prompt</h3>
                 <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                   <button onClick={() => setEditingPrompt(editingPrompt !== null ? null : builtPrompt)} style={{
                     display: "flex", alignItems: "center", gap: 5, padding: "6px 12px", borderRadius: 8,
-                    fontSize: 12, fontWeight: 600, color: "#a3a3a3",
-                    background: "#1f1f1f", border: "1px solid #2a2a2a", cursor: "pointer",
+                    fontSize: 12, fontWeight: 600, color: "var(--color-body)",
+                    background: "var(--color-surface-card)", border: "1px solid var(--color-hairline-strong)", cursor: "pointer",
                   }}>
                     <IconEdit size={13}/> {editingPrompt !== null ? "Cancel" : "Edit"}
                   </button>
@@ -604,8 +604,8 @@ export default function SandboxPage() {
                   <CopyButton text={currentPrompt} />
                   <button onClick={() => { if (!favorites.includes(currentPrompt)) setFavorites(f => [...f, currentPrompt]); }} style={{
                     display: "flex", alignItems: "center", gap: 5, padding: "6px 12px", borderRadius: 8,
-                    fontSize: 12, fontWeight: 700, color: "#a855f7",
-                    background: "rgba(168,85,247,0.12)", border: "1px solid rgba(168,85,247,0.3)", cursor: "pointer",
+                    fontSize: 12, fontWeight: 700, color: "var(--color-primary)",
+                    background: "var(--accent-purple-dim)", border: "1px solid rgba(130,81,238,0.3)", cursor: "pointer",
                   }}>
                     <IconStar size={12}/> Save
                   </button>
@@ -614,9 +614,9 @@ export default function SandboxPage() {
 
               {editingPrompt !== null ? (
                 <textarea value={editingPrompt} onChange={(e) => setEditingPrompt(e.target.value)}
-                  style={{ width: "100%", minHeight: 100, padding: "12px", background: "#1f1f1f", border: "1px solid rgba(130,81,238,0.3)", borderRadius: 10, fontSize: 13, color: "#a3a3a3", fontFamily: "inherit", lineHeight: 1.6, resize: "vertical" }} />
+                  style={{ width: "100%", minHeight: 100, padding: "12px", background: "var(--color-surface-card)", border: "1px solid var(--color-primary)", borderRadius: 10, fontSize: 13, color: "var(--color-ink)", fontFamily: "inherit", lineHeight: 1.6, resize: "vertical" }} />
               ) : (
-                <div style={{ background: "#1f1f1f", border: "1px solid #0a0a0a", borderRadius: 10, padding: "14px", fontSize: 13, color: "#a3a3a3", lineHeight: 1.7, whiteSpace: "pre-wrap" }}>
+                <div style={{ background: "var(--color-surface-strong)", border: "1px solid var(--color-hairline)", borderRadius: 10, padding: "14px", fontSize: 13, color: "var(--color-ink)", lineHeight: 1.7, whiteSpace: "pre-wrap" }}>
                   {builtPrompt}
                 </div>
               )}
@@ -627,15 +627,15 @@ export default function SandboxPage() {
           {favorites.length > 0 && (
             <div style={card({ padding: "20px" })}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12, gap: 8 }}>
-                <h3 style={{ fontSize: 13, fontWeight: 800, color: "#fafafa", display: "flex", alignItems: "center", gap: 6 }}>
-                  <span style={{ color: "#a855f7" }}><IconStar size={14}/></span> Saved Prompts
+                <h3 style={{ fontSize: 13, fontWeight: 800, color: "var(--color-ink)", display: "flex", alignItems: "center", gap: 6 }}>
+                  <span style={{ color: "var(--color-primary)" }}><IconStar size={14}/></span> Saved Prompts
                 </h3>
                 <button
                   onClick={() => setFavorites([])}
                   style={{
                     fontSize: 11,
                     fontWeight: 600,
-                    color: "#737373",
+                    color: "var(--color-muted)",
                     background: "transparent",
                     border: "none",
                     cursor: "pointer",
@@ -647,8 +647,8 @@ export default function SandboxPage() {
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 {favorites.map((fp, i) => (
-                  <div key={i} style={{ background: "#1f1f1f", border: "1px solid #2a2a2a", borderRadius: 10, padding: "12px 14px" }}>
-                    <p style={{ fontSize: 12, color: "#a3a3a3", lineHeight: 1.6, marginBottom: 10 }}>{fp}</p>
+                  <div key={i} style={{ background: "var(--color-surface-strong)", border: "1px solid var(--color-hairline)", borderRadius: 10, padding: "12px 14px" }}>
+                    <p style={{ fontSize: 12, color: "var(--color-ink)", lineHeight: 1.6, marginBottom: 10 }}>{fp}</p>
                     <div style={{ display: "flex", gap: 8 }}>
                       <button onClick={() => { setBuiltPrompt(fp); setEditingPrompt(null); }} style={{
                         fontSize: 12, fontWeight: 700, color: "#fff",
@@ -657,8 +657,8 @@ export default function SandboxPage() {
                       }}>Use</button>
                       <CopyButton text={fp} />
                       <button onClick={() => setFavorites(f => f.filter((_, j) => j !== i))} style={{
-                        fontSize: 12, fontWeight: 600, color: "#737373",
-                        background: "#171717", border: "1px solid #2a2a2a",
+                        fontSize: 12, fontWeight: 600, color: "var(--color-body)",
+                        background: "var(--color-surface-card)", border: "1px solid var(--color-hairline-strong)",
                         borderRadius: 8, padding: "5px 12px", cursor: "pointer",
                       }}>Remove</button>
                     </div>
