@@ -836,7 +836,8 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
               title={`${authData.credits.chat.remaining} chat credits remaining today`}
             >
               <Zap size={12} />
-              <span>{authData.credits.chat.remaining} left</span>
+              <span className="hidden sm:inline">{authData.credits.chat.remaining} left</span>
+              <span className="sm:hidden">{authData.credits.chat.remaining}</span>
             </div>
           )}
 

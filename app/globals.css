@@ -1502,6 +1502,8 @@ body {
 /* Markdown content styling */
 .markdown-content {
   line-height: 1.6;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .markdown-content strong {
@@ -1680,6 +1682,9 @@ body {
   background: var(--accent-blue-dim);
   border-radius: var(--rounded-lg) 0 var(--rounded-lg) var(--rounded-lg);
   border: 1px solid rgba(16, 163, 249, 0.2);
+  overflow-wrap: break-word;
+  word-break: break-word;
+  max-width: 100%;
 }
 
 .message-time {

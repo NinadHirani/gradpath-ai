@@ -835,6 +835,12 @@ html, body {
   padding: 0 1.5rem;
 }
 
+@media (max-width: 640px) {
+  .composer-shell {
+    padding: 0 0.75rem;
+  }
+}
+
 .composer-shell + .composer-shell {
   margin-top: 14px;
   padding-top: 0;
