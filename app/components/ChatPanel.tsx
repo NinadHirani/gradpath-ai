@@ -302,6 +302,19 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
     fetchAuthData();
   }, []);
 
+  // Pre-fill input if redirected from Exam Prompt Builder
+  useEffect(() => {
+    try {
+      const pending = sessionStorage.getItem("gradpath_pending_prompt");
+      if (pending) {
+        setInputValue(pending);
+        sessionStorage.removeItem("gradpath_pending_prompt");
+      }
+    } catch {
+      // Ignore if sessionStorage is blocked
+    }
+  }, []);
+
   // Sync session loading from query parameter
   useEffect(() => {
     if (initialSessionId && initialSessionId !== sessionId) {

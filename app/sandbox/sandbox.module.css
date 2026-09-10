@@ -1,196 +1,869 @@
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+/* ============================================================================
+   Exam Prompt Builder — Dark Studio Workbench Design System
+   ============================================================================ */
+
+.studioRoot {
+  min-height: 100vh;
+  background: #08090e;
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(130, 81, 238, 0.12) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(56, 189, 248, 0.08) 0px, transparent 50%),
+    linear-gradient(180deg, #090a10 0%, #06070a 100%);
+  color: #e2e8f0;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  padding: 24px 28px 48px;
+  position: relative;
+  box-sizing: border-box;
 }
 
-.fieldLabel {
-  font-size: 0.7rem;
-  color: var(--text-tertiary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+.studioContainer {
+  max-width: 1400px;
+  margin: 0 auto;
 }
 
-.input {
-  padding: 0.5rem 0.6rem;
-  background: var(--bg-input);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  color: var(--text-primary);
-  font-size: 0.8rem;
-  font-family: var(--font-mono);
-  outline: none;
-  width: 100%;
-}
-
-.checkboxRow {
+/* ── Top Header Bar ────────────────────────────────────────────────────────── */
+.topBar {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
-.checkboxText {
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-}
-
-.actionButton {
-  margin-top: 0.75rem;
-  padding: 0.65rem 1.25rem;
-  background: var(--gradient-primary);
-  border: none;
-  border-radius: var(--radius-md);
-  color: white;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.promptBox {
-  position: relative;
-  padding: 1rem;
-  background: var(--bg-secondary);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-subtle);
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  white-space: pre-wrap;
-  margin-bottom: 0.5rem;
-}
-
-.textareaEdit {
-  width: 100%;
-  min-height: 80px;
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  margin-top: 0.5rem;
-}
-
-.buttonRow {
+.headerLeft {
   display: flex;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
+  align-items: center;
+  gap: 16px;
 }
 
-.smallButton {
-  padding: 0.3rem 0.8rem;
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
+.terminalIconWrapper {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(130, 81, 238, 0.9), rgba(99, 102, 241, 0.8));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 20px rgba(130, 81, 238, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+
+.headerTitleGroup h1 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  margin: 0 0 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.headerTitleGroup p {
+  font-size: 0.82rem;
+  color: #94a3b8;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.terminalTag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  padding: 4px 10px;
+  border-radius: 6px;
+  letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pulseDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+  animation: pulseDotAnim 2s infinite ease-in-out;
+}
+
+@keyframes pulseDotAnim {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
+}
+
+.randomizeBtn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 6px 14px;
   cursor: pointer;
-  font-size: 0.8rem;
+  transition: all 0.2s ease;
 }
 
-.saveButton {
-  padding: 0.3rem 0.8rem;
-  background: var(--gradient-primary);
-  color: white;
-  border: none;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
+.randomizeBtn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  transform: translateY(-1px);
 }
 
-.favoriteButton {
-  padding: 0.3rem 0.8rem;
-  background: #a855f7;
-  color: white;
-  border: none;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
+/* ── Main Two-Column Studio Layout ─────────────────────────────────────────── */
+.studioLayout {
+  display: grid;
+  grid-template-columns: minmax(480px, 1.25fr) minmax(400px, 1fr);
+  gap: 24px;
+  align-items: start;
 }
 
-.favorites {
-  margin-bottom: 1rem;
+@media (max-width: 1024px) {
+  .studioLayout {
+    grid-template-columns: 1fr;
+  }
 }
 
-.favoritesTitle {
-  font-size: 0.9rem;
-  color: var(--accent-blue);
-  margin-bottom: 0.5rem;
+/* ── Workbench Left Panel ─────────────────────────────────────────────────── */
+.workbenchPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
-.favoriteList {
-  list-style: none;
-  padding: 0;
+.panelCard {
+  background: rgba(15, 17, 26, 0.88);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  position: relative;
+  overflow: hidden;
 }
 
-.favoriteItem {
-  margin-bottom: 0.5rem;
-  background: var(--bg-tertiary);
-  border-radius: var(--radius-sm);
-  padding: 0.5rem;
+.panelCard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(130, 81, 238, 0.4), transparent);
 }
 
-.favoritePrompt {
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  margin-bottom: 0.25rem;
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
 }
 
-.useButton {
-  padding: 0.2rem 0.7rem;
-  background: var(--gradient-primary);
-  color: white;
-  border: none;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  font-size: 0.85rem;
+.sectionLabel {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.aboutCard {
-  padding: 1.25rem;
-  background: var(--bg-secondary);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-subtle);
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  line-height: 1.8;
-}
-
-.aboutHeading {
-  color: var(--text-primary);
-  margin-bottom: 0.75rem;
-  font-size: 1.1rem;
-}
-
-.aboutSection {
-  margin-bottom: 1.25rem;
-}
-
-.aboutSubheading {
-  color: var(--accent-blue);
-  font-size: 0.9rem;
-  margin-bottom: 0.5rem;
-}
-
-.aboutList {
-  padding-left: 1.25rem;
-}
-
-.tipCard {
-  padding: 0.75rem;
-  background: rgba(168, 85, 247, 0.08);
-  border-radius: var(--radius-md);
-}
-
-.tipHeading {
+.sectionLabelAccent {
   color: #a855f7;
-  font-size: 0.9rem;
-  margin-bottom: 0.5rem;
 }
 
-.copyButton {
+/* ── Topic Input & Presets ─────────────────────────────────────────────────── */
+.topicInputWrapper {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.topicInput {
+  width: 100%;
+  padding: 12px 16px;
+  background: rgba(8, 10, 16, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  font-size: 0.9rem;
+  color: #ffffff;
+  outline: none;
+  transition: all 0.2s;
+  box-sizing: border-box;
+}
+
+.topicInput:focus {
+  border-color: #8251ee;
+  box-shadow: 0 0 0 3px rgba(130, 81, 238, 0.2);
+  background: rgba(12, 14, 24, 0.98);
+}
+
+.customInstructionsInput {
+  width: 100%;
+  padding: 10px 14px;
+  background: rgba(8, 10, 16, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  outline: none;
+  transition: all 0.2s;
+  box-sizing: border-box;
+  margin-bottom: 14px;
+}
+
+.customInstructionsInput:focus {
+  border-color: rgba(130, 81, 238, 0.6);
+  background: rgba(12, 14, 24, 0.95);
+}
+
+.presetChipsRow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.presetChipLabel {
+  font-size: 0.7rem;
+  color: #64748b;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-right: 2px;
+}
+
+.presetChip {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.presetChip:hover {
+  background: rgba(130, 81, 238, 0.12);
+  border-color: rgba(130, 81, 238, 0.35);
+  color: #c084fc;
+}
+
+/* ── Mode Grid ────────────────────────────────────────────────────────────── */
+.modeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 580px) {
+  .modeGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.modeCard {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  padding: 12px 14px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.18s ease;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.modeCard:hover {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
+}
+
+.modeCardActive {
+  background: rgba(130, 81, 238, 0.12);
+  border-color: #8251ee;
+  box-shadow: 0 0 16px rgba(130, 81, 238, 0.22);
+}
+
+.modeCardActive::after {
+  content: '';
   position: absolute;
   top: 8px;
-  right: 16px;
-  padding: 0.4rem 1rem;
-  background: var(--gradient-primary);
-  color: white;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #a855f7;
+  box-shadow: 0 0 8px #a855f7;
+}
+
+.modeCardTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modeIcon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.modeName {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.modeCardActive .modeName {
+  color: #e9d5ff;
+}
+
+.modeHint {
+  font-size: 0.7rem;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.modeCardActive .modeHint {
+  color: #c084fc;
+}
+
+/* ── Segmented Controls Group ─────────────────────────────────────────────── */
+.controlsGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.controlRow {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.controlRowHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.controlRowLabel {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+}
+
+.controlRowValue {
+  font-size: 0.7rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: #38bdf8;
+}
+
+.segmentedPills {
+  display: flex;
+  gap: 6px;
+  background: rgba(6, 8, 14, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 4px;
+  border-radius: 8px;
+  flex-wrap: wrap;
+}
+
+.segmentedBtn {
+  flex: 1;
+  min-width: 70px;
+  padding: 7px 10px;
+  background: transparent;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 6px;
+  font-size: 0.75rem;
   font-weight: 600;
-  font-size: 0.85rem;
+  color: #94a3b8;
   cursor: pointer;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
-  z-index: 2;
+  transition: all 0.15s ease;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.segmentedBtn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.segmentedBtnActive {
+  background: #8251ee;
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(130, 81, 238, 0.4);
+}
+
+/* ── Interactive Constraint Tags (Toggles) ────────────────────────────────── */
+.guardrailSection {
+  margin-top: 4px;
+}
+
+.guardrailChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.guardrailChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
+}
+
+.guardrailChip:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
+}
+
+.guardrailChipActive {
+  background: rgba(130, 81, 238, 0.15);
+  border-color: rgba(130, 81, 238, 0.45);
+  color: #d8b4fe;
+  box-shadow: 0 0 10px rgba(130, 81, 238, 0.2);
+}
+
+.guardrailDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #64748b;
+  transition: all 0.2s;
+}
+
+.guardrailChipActive .guardrailDot {
+  background: #a855f7;
+  box-shadow: 0 0 6px #a855f7;
+}
+
+/* ── Build Command Button ─────────────────────────────────────────────────── */
+.buildBtn {
+  width: 100%;
+  padding: 14px 20px;
+  background: linear-gradient(135deg, #8251ee 0%, #6366f1 100%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 4px 24px rgba(130, 81, 238, 0.4);
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+  letter-spacing: 0.02em;
+}
+
+.buildBtn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 30px rgba(130, 81, 238, 0.55);
+}
+
+.buildBtn:disabled {
+  background: rgba(130, 81, 238, 0.25);
+  border-color: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.4);
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.errorBanner {
+  font-size: 0.78rem;
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── Right Panel: Prompt Studio Console ────────────────────────────────────── */
+.consolePanel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: sticky;
+  top: 24px;
+}
+
+.consoleCard {
+  background: rgba(11, 13, 20, 0.95);
+  border: 1px solid rgba(130, 81, 238, 0.25);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 24px rgba(130, 81, 238, 0.1);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.consoleHeader {
+  background: rgba(18, 20, 31, 0.9);
+  padding: 12px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.consoleTitleWrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.terminalDots {
+  display: flex;
+  gap: 5px;
+}
+
+.tDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.tDotRed { background: #ef4444; opacity: 0.8; }
+.tDotYellow { background: #f59e0b; opacity: 0.8; }
+.tDotGreen { background: #10b981; opacity: 0.8; }
+
+.consoleTitle {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  letter-spacing: 0.06em;
+}
+
+.consoleMetrics {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.metricBadge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.68rem;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+/* ── Prompt Canvas Viewport ────────────────────────────────────────────────── */
+.canvasBody {
+  padding: 18px;
+  position: relative;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+}
+
+.livePreviewBanner {
+  font-size: 0.68rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.promptTextContent {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: #e2e8f0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 8px;
+  padding: 14px;
+  flex-grow: 1;
+}
+
+.promptTextPreview {
+  color: #94a3b8;
+  font-style: normal;
+  border-style: dashed;
+}
+
+.promptEditTextarea {
+  width: 100%;
+  min-height: 220px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid #8251ee;
+  border-radius: 8px;
+  padding: 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: #ffffff;
+  outline: none;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+/* ── Console Action Buttons ────────────────────────────────────────────────── */
+.consoleActionBar {
+  background: rgba(14, 16, 25, 0.95);
+  padding: 12px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.actionButtonGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.actionBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+}
+
+.actionBtn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.actionBtnSuccess {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #34d399;
+}
+
+.launchStudyAiBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 2px 14px rgba(37, 99, 235, 0.35);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.launchStudyAiBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 18px rgba(37, 99, 235, 0.5);
+}
+
+/* ── Saved Prompts Drawer / Library ────────────────────────────────────────── */
+.libraryPanel {
+  background: rgba(15, 17, 26, 0.88);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.libraryHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.libraryTitle {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #cbd5e1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.clearAllBtn {
+  font-size: 0.68rem;
+  color: #64748b;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.clearAllBtn:hover {
+  color: #f87171;
+}
+
+.savedList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.savedCard {
+  background: rgba(6, 8, 14, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  padding: 10px 12px;
+  transition: border-color 0.15s;
+}
+
+.savedCard:hover {
+  border-color: rgba(130, 81, 238, 0.3);
+}
+
+.savedPromptSnippet {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.74rem;
+  color: #94a3b8;
+  line-height: 1.4;
+  margin-bottom: 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.savedCardActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.savedActionBtn {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s;
+}
+
+.savedUseBtn {
+  background: rgba(130, 81, 238, 0.2);
+  color: #c084fc;
+}
+.savedUseBtn:hover {
+  background: #8251ee;
+  color: #ffffff;
+}
+
+.savedDeleteBtn {
+  background: transparent;
+  color: #64748b;
+}
+.savedDeleteBtn:hover {
+  color: #f87171;
+}
+
+/* ── Skeleton Loading ──────────────────────────────────────────────────────── */
+.skeletonContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px 0;
+}
+
+.skeletonBar {
+  height: 12px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.03) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.copilotSpinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
