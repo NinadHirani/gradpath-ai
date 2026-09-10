@@ -101,6 +101,7 @@
 .auth-page {
   background: var(--auth-bg-page);
   min-height: calc(100vh - 48px); /* fits inside sidebar shell, below TopBar */
+  min-height: calc(100dvh - 48px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -624,14 +625,15 @@
 /* ── Responsive ─────────────────────────────────────────── */
 @media (max-width: 480px) {
   .auth-card {
-    padding: 40px 24px 28px;
+    padding: 36px 18px 24px;
     border-radius: 16px;
   }
 
   .auth-card-container {
-    margin: 0 16px;
-    margin-top: 44px;
+    margin: 0 12px;
+    margin-top: 40px;
     width: auto;
+    max-width: calc(100vw - 24px);
   }
 
   .auth-card-header h1 {
@@ -665,5 +667,6 @@ body:has(.auth-page) .gradpath-main {
 
 body:has(.auth-page) .auth-page {
   min-height: 100vh;
+  min-height: 100dvh;
   flex: 1;
 }
