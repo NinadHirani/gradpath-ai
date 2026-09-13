@@ -5,7 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
 import Testimonials from "@/app/components/Testimonials";
-import StickyMobileCTA from "@/app/components/StickyMobileCTA";
 import SiteFooter from "@/app/components/SiteFooter";
 
 const FEATURES = [
@@ -263,7 +262,6 @@ export default function AboutPageClient() {
         </section>
       </main>
 
-      <StickyMobileCTA />
       <SiteFooter />
     </div>
   );
