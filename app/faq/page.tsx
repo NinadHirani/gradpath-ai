@@ -1,37 +1,52 @@
 import React from "react";
 import type { Metadata } from "next";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
-import FAQAccordion from "@/app/components/FAQAccordion";
 import ResponseTimePromise from "@/app/components/ResponseTimePromise";
 import StickyMobileCTA from "@/app/components/StickyMobileCTA";
 import SiteFooter from "@/app/components/SiteFooter";
 import JsonLd from "@/app/components/JsonLd";
+import FAQClient, { FAQItem } from "./FAQClient";
 
 export const metadata: Metadata = {
   title: "Frequently Asked Questions",
-  description: "Find answers to common questions about GradPath AI features, pricing, syllabus coverage, data safety, and student support.",
+  description: "Find clear answers to common questions about GradPath AI engineering syllabus coverage, PYQ analysis, spaced repetition, and student accounts.",
 };
 
-const FAQS = [
+const FAQS: FAQItem[] = [
   {
+    category: "Academics & PYQs",
+    question: "Which universities and engineering branches are supported?",
+    answer: "GradPath AI is tuned specifically for engineering and technical university curricula, featuring deep indexing for Gujarat Technological University (GTU) syllabi and degree branches including Computer Engineering, Information Technology, Mechanical, Electrical, Civil, and EC.",
+  },
+  {
+    category: "Academics & PYQs",
+    question: "How does the past paper (PYQ) intelligence work?",
+    answer: "Our indexing engine clusters 5 years of university examination papers (both Summer and Winter exam cycles) by syllabus module. It calculates question recurrence frequencies and mark distributions so you prioritize topics with the highest exam probability.",
+  },
+  {
+    category: "Study Tools & OCR",
+    question: "Can I upload my own handwritten notes and question paper PDFs?",
+    answer: "Yes. You can upload PDF documents, scanned lecture notes, and textbook excerpts. The document processing pipeline performs optical character recognition (OCR) to extract mathematical equations, derivations, and theory definitions into reviewable flashcards.",
+  },
+  {
+    category: "Study Tools & OCR",
+    question: "How does the spaced repetition review system function?",
+    answer: "The platform uses an automated Leitner spaced repetition framework. Review intervals are calibrated based on your recall accuracy during revision drills, testing you at 1-day, 3-day, and 7-day intervals before exam week.",
+  },
+  {
+    category: "Account & Billing",
     question: "Is GradPath AI free to use?",
-    answer: "Yes! GradPath AI offers a generous Free tier that includes daily study sessions, document uploads, and basic spaced repetition reviews to support all students.",
+    answer: "Yes. Registered students have free access to essential study roadmaps, standard document uploads, and daily practice sessions. Full 5-year PYQ archives and unlimited copilot queries are available under flexible paid plans.",
   },
   {
-    question: "Which universities and subjects are supported?",
-    answer: "GradPath AI is a global academic platform supporting university curricula worldwide across engineering, computer science, physical sciences, mathematics, business, and humanities.",
+    category: "Account & Billing",
+    question: "How do cancellations and subscription renewals work?",
+    answer: "Payments are processed securely through certified payment gateways including Razorpay. You can cancel your subscription renewal anytime from your account settings with zero cancellation fees or lock-ins.",
   },
   {
-    question: "Is my personal and academic data safe?",
-    answer: "Absolutely. Your data is encrypted in transit and at rest using enterprise-grade security standards. We never sell student data or academic records to third parties.",
-  },
-  {
-    question: "How is GradPath AI different from generic chatbots?",
-    answer: "Unlike generic chatbots that reset after each session, GradPath AI maintains a persistent memory of your learning velocity, analyzes past exam paper patterns (PYQs), and creates structured Spaced Repetition System (SRS) reviews tailored to your syllabus.",
-  },
-  {
-    question: "How fast does customer support respond?",
-    answer: "We reply to all student support inquiries within 24 hours. Premium subscribers receive priority support response channels.",
+    category: "Account & Billing",
+    question: "How can I contact student support if I encounter a problem?",
+    answer: "Our academic support team responds to student inquiries within 24 hours. You can send a message directly through our Contact page or email us at support@gradpath.ai.",
   },
 ];
 
@@ -53,24 +68,22 @@ export default function FAQPage() {
     <div className="min-h-screen flex flex-col justify-between bg-[var(--color-canvas)]">
       <JsonLd data={faqSchema} />
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-10 md:py-16 w-full">
+      <main className="page-container-content w-full">
         <Breadcrumbs items={[{ label: "FAQ" }]} />
 
-        <div className="text-center my-10 md:my-14 space-y-4">
-          <h1 className="text-3xl md:text-5xl font-serif font-medium text-[var(--color-ink)] tracking-tight">
+        <header className="page-hero-header">
+          <h1 className="page-hero-title">
             Frequently Asked Questions
           </h1>
-          <p className="text-[var(--color-body)] max-w-xl mx-auto text-sm md:text-base leading-relaxed">
-            Everything you need to know about GradPath AI, academic roadmaps, and personalized study tools.
+          <p className="page-hero-subtitle">
+            Direct answers regarding syllabus coverage, past paper analysis, active recall flashcards, and student accounts.
           </p>
-          <div className="pt-2">
+          <div className="pt-4 flex justify-center">
             <ResponseTimePromise />
           </div>
-        </div>
+        </header>
 
-        <div className="my-8 md:my-12">
-          <FAQAccordion items={FAQS} />
-        </div>
+        <FAQClient items={FAQS} />
       </main>
 
       <StickyMobileCTA />

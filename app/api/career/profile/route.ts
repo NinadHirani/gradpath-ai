@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { saveCareerProfile, getCareerProfile, CAREER_MAP } from "@/lib/career-engine";
+import { resolveRequestUserId } from "@/lib/request-auth";
 
 export const dynamic = 'force-dynamic';
-import { resolveRequestUserId } from "@/lib/request-auth";
 
 export async function GET(request: NextRequest) {
   const auth = await resolveRequestUserId(request);
@@ -28,6 +28,13 @@ export async function POST(request: NextRequest) {
     const alignedSubjects = Array.isArray(body?.alignedSubjects)
       ? body.alignedSubjects.filter((v: unknown): v is string => typeof v === "string")
       : [];
+    const knownSkills = Array.isArray(body?.knownSkills)
+      ? body.knownSkills.filter((v: unknown): v is string => typeof v === "string")
+      : [];
+    const simulatedSkills = Array.isArray(body?.simulatedSkills)
+      ? body.simulatedSkills.filter((v: unknown): v is string => typeof v === "string")
+      : [];
+    const readinessScore = typeof body?.readinessScore === "number" ? body.readinessScore : undefined;
 
     if (!targetRole) {
       return NextResponse.json({ success: false, error: "targetRole is required" }, { status: 400 });
@@ -38,6 +45,9 @@ export async function POST(request: NextRequest) {
       requiredSkills,
       gapSkills,
       alignedSubjects,
+      knownSkills,
+      simulatedSkills,
+      readinessScore
     });
 
     return NextResponse.json({ success: true });

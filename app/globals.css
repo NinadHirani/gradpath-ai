@@ -5625,4 +5625,121 @@ body {
   box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.3);
 }
 
+/* ============================================================================
+   UNIFIED PAGE LAYOUT & ALIGNMENT CONTAINERS
+   Enforces identical gutters, max-widths, and vertical rhythm across all pages
+   ============================================================================ */
+
+.page-container-grid {
+  width: 100%;
+  max-width: 1152px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 1.5rem 1rem 3rem;
+  box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
+  .page-container-grid {
+    padding: 2rem 1.5rem 4rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page-container-grid {
+    padding: 2.5rem 2rem 5rem;
+  }
+}
+
+.page-container-content {
+  width: 100%;
+  max-width: 864px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 1.5rem 1rem 3rem;
+  box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
+  .page-container-content {
+    padding: 2rem 1.5rem 4rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page-container-content {
+    padding: 2.5rem 2rem 5rem;
+  }
+}
+
+.page-hero-header {
+  text-align: center;
+  margin-top: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+@media (min-width: 768px) {
+  .page-hero-header {
+    margin-top: 2rem;
+    margin-bottom: 3.5rem;
+  }
+}
+
+.page-hero-title {
+  font-family: var(--font-serif, "EB Garamond", serif);
+  font-size: 2.25rem;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--color-ink);
+  letter-spacing: -0.02em;
+}
+
+@media (min-width: 768px) {
+  .page-hero-title {
+    font-size: 3rem;
+  }
+}
+
+.page-hero-subtitle {
+  color: var(--color-body);
+  max-width: 38rem;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+@media (min-width: 768px) {
+  .page-hero-subtitle {
+    font-size: 1rem;
+  }
+}
+
+.standard-card {
+  background: var(--color-surface-card);
+  border: 1px solid var(--color-hairline);
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+@media (min-width: 768px) {
+  .standard-card {
+    padding: 1.75rem;
+  }
+}
+
+.standard-card:hover {
+  border-color: rgba(130, 81, 238, 0.35);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="dark"] .standard-card:hover {
+  border-color: rgba(130, 81, 238, 0.45);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+
 

@@ -4,66 +4,95 @@ import Breadcrumbs from "@/app/components/Breadcrumbs";
 import LocationMap from "@/app/components/LocationMap";
 import ResponseTimePromise from "@/app/components/ResponseTimePromise";
 import SiteFooter from "@/app/components/SiteFooter";
+import ContactInquiryForm from "./ContactInquiryForm";
+import { Mail, Clock, BookOpen } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Contact Us",
-  description: "Get in touch with the GradPath AI team for student support, feedback, partnership opportunities, or office visits.",
+  description: "Get in touch with the GradPath AI team for student support, syllabus requests, PYQ datasets, or technical assistance.",
 };
 
 export default function ContactPage() {
   return (
     <div className="min-h-screen flex flex-col justify-between bg-[var(--color-canvas)]">
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10 md:py-16 w-full">
+      <main className="page-container-grid w-full">
         <Breadcrumbs items={[{ label: "Contact Us" }]} />
 
-        <div className="text-center my-10 md:my-14 space-y-4">
-          <h1 className="text-3xl md:text-5xl font-serif font-medium text-[var(--color-ink)] tracking-tight">
-            Contact Us
+        <header className="page-hero-header">
+          <h1 className="page-hero-title">
+            Contact Academic Support
           </h1>
-          <p className="text-[var(--color-body)] max-w-lg mx-auto text-sm md:text-base leading-relaxed">
-            Have questions, feedback, or need help with your study plan? Reach out to the GradPath team.
+          <p className="page-hero-subtitle">
+            Have questions about syllabus indexing, past paper coverage, or need technical help with your study plan? Reach our desk directly.
           </p>
-          <div className="pt-2">
+          <div className="pt-4 flex justify-center">
             <ResponseTimePromise />
           </div>
-        </div>
+        </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 my-10 items-start">
-          <div className="bg-[var(--color-surface-card)] border border-[var(--color-hairline)] rounded-2xl p-6 md:p-8 shadow-sm space-y-6">
-            <h2 className="font-serif text-2xl font-semibold text-[var(--color-ink)] tracking-tight">
-              Get in Touch
-            </h2>
-
-            <div className="space-y-5 text-xs sm:text-sm text-[var(--color-body)]">
-              <div>
-                <span className="font-semibold text-[var(--color-ink)] block mb-1 text-xs uppercase tracking-wider">
-                  Support Email:
-                </span>
-                <a
-                  href="mailto:support@gradpath.ai"
-                  className="text-[var(--color-primary)] font-medium hover:underline text-sm"
-                >
-                  support@gradpath.ai
-                </a>
-              </div>
-
-              <div>
-                <span className="font-semibold text-[var(--color-ink)] block mb-1 text-xs uppercase tracking-wider">
-                  Student Support Hours:
-                </span>
-                <span className="leading-relaxed">Monday – Saturday, 9:00 AM – 7:00 PM IST</span>
-              </div>
-
-              <div>
-                <span className="font-semibold text-[var(--color-ink)] block mb-1 text-xs uppercase tracking-wider">
-                  Academic Inquiries:
-                </span>
-                <span className="leading-relaxed">Syllabus submissions, PYQ datasets, and university partnerships.</span>
-              </div>
-            </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 my-8 items-start">
+          {/* Left: Contact Form (7 cols) */}
+          <div className="lg:col-span-7">
+            <ContactInquiryForm />
           </div>
 
-          <LocationMap />
+          {/* Right: Direct Details & Campus Location (5 cols) */}
+          <div className="lg:col-span-5 space-y-6">
+            <div className="standard-card space-y-5">
+              <h2 className="font-serif text-xl font-semibold text-[var(--color-ink)] tracking-tight border-b border-[var(--color-hairline)] pb-3">
+                Direct Channels
+              </h2>
+
+              <div className="space-y-4 text-xs sm:text-sm text-[var(--color-body)]">
+                <div className="flex items-start gap-3">
+                  <div className="w-7 h-7 rounded-lg bg-[rgba(130,81,238,0.08)] text-[var(--color-primary)] flex items-center justify-center shrink-0 mt-0.5">
+                    <Mail size={14} />
+                  </div>
+                  <div>
+                    <span className="font-semibold text-[var(--color-ink)] block text-[11px] uppercase tracking-wider">
+                      Student Support Desk
+                    </span>
+                    <a
+                      href="mailto:support@gradpath.ai"
+                      className="text-[var(--color-primary)] font-medium hover:underline text-xs sm:text-sm"
+                    >
+                      support@gradpath.ai
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <div className="w-7 h-7 rounded-lg bg-[rgba(130,81,238,0.08)] text-[var(--color-primary)] flex items-center justify-center shrink-0 mt-0.5">
+                    <Clock size={14} />
+                  </div>
+                  <div>
+                    <span className="font-semibold text-[var(--color-ink)] block text-[11px] uppercase tracking-wider">
+                      Support Desk Hours
+                    </span>
+                    <span className="leading-relaxed text-xs sm:text-sm">
+                      Monday to Saturday: 9:00 AM to 7:00 PM IST
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <div className="w-7 h-7 rounded-lg bg-[rgba(130,81,238,0.08)] text-[var(--color-primary)] flex items-center justify-center shrink-0 mt-0.5">
+                    <BookOpen size={14} />
+                  </div>
+                  <div>
+                    <span className="font-semibold text-[var(--color-ink)] block text-[11px] uppercase tracking-wider">
+                      Curriculum Submissions
+                    </span>
+                    <span className="leading-relaxed text-xs">
+                      Submit university syllabi, Winter/Summer question paper PDFs, or suggested active recall flashcards.
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <LocationMap />
+          </div>
         </div>
       </main>
 

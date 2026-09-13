@@ -7,7 +7,6 @@ import BillingToggle from "@/components/pricing/BillingToggle";
 import { useRazorpay } from "@/lib/useRazorpay";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
 import ResponseTimePromise from "@/app/components/ResponseTimePromise";
-import Testimonials from "@/app/components/Testimonials";
 import StickyMobileCTA from "@/app/components/StickyMobileCTA";
 import SiteFooter from "@/app/components/SiteFooter";
 import "./pricing.css";
@@ -49,7 +48,7 @@ export default function PricingPageClient() {
         { text: "10 roadmap generations/day", included: true },
         { text: "Full SRS + spaced repetition", included: true },
         { text: "Career simulator access", included: true },
-        { text: "PYQ Hub — all subjects", included: true },
+        { text: "PYQ Hub (all subjects included)", included: true },
       ],
     },
   ];
@@ -63,16 +62,18 @@ export default function PricingPageClient() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between">
-      <main className="pricing-page max-w-6xl mx-auto px-4 w-full">
+    <div className="min-h-screen flex flex-col justify-between bg-[var(--color-canvas)]">
+      <main className="page-container-grid w-full">
         <Breadcrumbs items={[{ label: "Pricing" }]} />
 
         <div className="pricing-hero text-center my-6 space-y-4">
-          <h1 className="pricing-title text-3xl md:text-4xl font-bold">Simple, transparent pricing</h1>
-          <p className="pricing-subtitle text-slate-600 dark:text-slate-400">
-            Choose the plan that fits your learning journey
+          <h1 className="pricing-title text-3xl md:text-4xl font-serif font-medium text-[var(--color-ink)] tracking-tight">
+            Simple, Transparent Academic Plans
+          </h1>
+          <p className="pricing-subtitle text-[var(--color-body)] max-w-md mx-auto">
+            Choose the plan that fits your semester exam preparation
           </p>
-          <div>
+          <div className="pt-2 flex justify-center">
             <ResponseTimePromise />
           </div>
         </div>
@@ -91,15 +92,16 @@ export default function PricingPageClient() {
           ))}
         </div>
 
-        <div className="text-center text-xs text-[var(--color-muted)] mt-4">
+        <div className="text-center text-xs text-[var(--color-muted)] mt-6">
           By upgrading, you agree to our{" "}
+          <Link href="/terms" className="underline text-[var(--color-body)] hover:text-[var(--color-primary)] transition-colors">
+            Terms & Conditions
+          </Link>{" "}
+          and{" "}
           <Link href="/privacy-policy" className="underline text-[var(--color-body)] hover:text-[var(--color-primary)] transition-colors">
             Privacy Policy
           </Link>.
         </div>
-
-        {/* Testimonials */}
-        <Testimonials />
 
         {/* FAQ Section */}
         <section className="pricing-faq">

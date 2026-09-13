@@ -46,6 +46,9 @@ export default function SiteFooter() {
           <Link href="/privacy-policy" className="min-h-[44px] inline-flex items-center px-1.5 py-2 hover:text-[var(--color-primary)] transition-colors">
             Privacy Policy
           </Link>
+          <Link href="/terms" className="min-h-[44px] inline-flex items-center px-1.5 py-2 hover:text-[var(--color-primary)] transition-colors">
+            Terms & Conditions
+          </Link>
         </nav>
       </div>
     </footer>

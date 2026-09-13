@@ -25,7 +25,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://ai-project-pearl-theta.vercel.app"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://gradpath.ai"),
   title: {
     default: "GradPath AI",
     template: "%s | GradPath AI",
@@ -49,12 +49,8 @@ const orgSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
   "name": "GradPath AI",
-  "url": "https://TODO(gradpath-domain).com",
-  "logo": "https://TODO(gradpath-domain).com/logo.png",
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "TODO(gradpath): confirm",
-  },
+  "url": "https://gradpath.ai",
+  "logo": "https://gradpath.ai/logo-icon-purple.png",
 };
 
 /* Inline script to set theme before paint — default to light mode */

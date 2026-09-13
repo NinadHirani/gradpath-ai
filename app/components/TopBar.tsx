@@ -5,7 +5,17 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import ThemeToggle from "./ThemeToggle";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
-import { User } from "lucide-react";
+import { 
+  Plus, 
+  History, 
+  BookOpen, 
+  Globe, 
+  Trash2, 
+  Home, 
+  ChevronRight, 
+  Sparkles,
+  User
+} from "lucide-react";
 
 interface ChatSession {
   id: string;
@@ -15,17 +25,22 @@ interface ChatSession {
   updatedAt: string;
 }
 
-const modeConfig = {
-  study: {
-    icon: "📚",
-    name: "Study mode",
-    description: "Quick intuition and understanding of concepts",
-  },
-  deepExplore: {
-    icon: "🌐",
-    name: "DeepExplore",
-    description: "Dive deep into academic research and complex topics",
-  },
+const getBreadcrumbs = (path: string) => {
+  if (path.startsWith("/case-studies")) return { section: "Resources", page: "Case Studies" };
+  if (path.startsWith("/faq")) return { section: "Resources", page: "FAQ" };
+  if (path.startsWith("/pricing")) return { section: "Resources", page: "Pricing" };
+  if (path.startsWith("/about")) return { section: "Resources", page: "About Us" };
+  if (path.startsWith("/contact")) return { section: "Resources", page: "Contact Support" };
+  if (path.startsWith("/privacy-policy")) return { section: "Resources", page: "Privacy Policy" };
+  if (path.startsWith("/terms")) return { section: "Resources", page: "Terms & Conditions" };
+  if (path.startsWith("/copilot")) return { section: "Workspace", page: "Academic Copilot" };
+  if (path.startsWith("/career")) return { section: "Workspace", page: "Career Simulator" };
+  if (path.startsWith("/pyq")) return { section: "Workspace", page: "PYQ Hub" };
+  if (path.startsWith("/sandbox")) return { section: "Workspace", page: "Mini GPT Lab" };
+  if (path.startsWith("/auth/login")) return { section: "Account", page: "Sign In" };
+  if (path.startsWith("/auth/register")) return { section: "Account", page: "Create Account" };
+  if (path.startsWith("/settings")) return { section: "Account", page: "Settings" };
+  return { section: "Platform", page: path.replace(/^\//, "").replace(/-/g, " ") };
 };
 
 export default function TopBar() {
@@ -161,7 +176,6 @@ export default function TopBar() {
     }
   };
 
-
   const formatChatDate = (dateStr: string) => {
     try {
       const d = new Date(dateStr);
@@ -173,94 +187,133 @@ export default function TopBar() {
 
   const isChatPage = pathname === "/" && chatActive;
   const isHomePage = pathname === "/" && !chatActive;
-  const current = modeConfig[mode];
+  const breadcrumb = pathname !== "/" ? getBreadcrumbs(pathname) : null;
+  const isResourcePage = pathname.startsWith("/case-studies") || 
+                         pathname.startsWith("/faq") || 
+                         pathname.startsWith("/pricing") || 
+                         pathname.startsWith("/about") || 
+                         pathname.startsWith("/contact") || 
+                         pathname.startsWith("/privacy-policy") || 
+                         pathname.startsWith("/terms");
 
   return (
     <header className="topbar">
-      {/* LEFT — actions */}
+      {/* LEFT — route-aware actions or breadcrumb */}
       <div className="topbar-left">
-        <button className="topbar-btn topbar-btn-primary" onClick={handleNewChat}>
-          <span>+</span> <span className="hidden sm:inline">New Chat</span><span className="sm:hidden">New</span>
-        </button>
-        <div className="past-chats-dropdown" ref={dropdownRef}>
-          <button
-            className="topbar-btn"
-            onClick={() => {
-              setShowPastChats(!showPastChats);
-              if (!showPastChats) {
-                fetchPastChats();
-              }
-            }}
-          >
-            <span>📋</span> <span className="hidden sm:inline">Past Chats</span><span className="sm:hidden">Chats</span>
-          </button>
-          {showPastChats && (
-            <div className="past-chats-menu" style={{ left: 0, right: "auto" }}>
-              <div className="past-chats-header">
-                <span>Your Chats</span>
-              </div>
-              <div className="past-chats-list">
-                {pastChats.length === 0 ? (
-                  <div className="no-chats">No past chats yet</div>
-                ) : (
-                  <>
-                    {(showAllChats ? pastChats : pastChats.slice(0, 3)).map((chat) => (
-                      <div
-                        key={chat.id}
-                        className={`past-chat-item ${activeSessionId === chat.id ? "active" : ""}`}
-                        onClick={() => handleSessionSelect(chat.id)}
-                      >
-                        <span className="past-chat-icon">
-                          {chat.mode === "deepExplore" ? "🌐" : "📚"}
-                        </span>
-                        <div className="past-chat-info">
-                          <span className="past-chat-title">{chat.title}</span>
-                          <span className="past-chat-date">{formatChatDate(chat.updatedAt)}</span>
-                        </div>
-                        <button
-                          className="past-chat-delete-btn"
-                          title="Delete this conversation"
-                          onClick={(e) => handleDeleteSession(e, chat.id)}
-                        >
-                          🗑️
-                        </button>
-                      </div>
-                    ))}
-                    {pastChats.length > 3 && (
-                      <button
-                        className="show-more-btn"
-                        onClick={() => setShowAllChats(!showAllChats)}
-                        style={{
-                          width: "100%",
-                          textAlign: "center",
-                          padding: "8px",
-                          fontSize: "11px",
-                          color: "var(--color-muted)",
-                          background: "none",
-                          border: "none",
-                          cursor: "pointer",
-                        }}
-                      >
-                        {showAllChats ? "Show less" : `Show more (${pastChats.length - 3} more)`}
-                      </button>
+        {pathname === "/" ? (
+          <>
+            <button className="topbar-btn topbar-btn-primary" onClick={handleNewChat}>
+              <Plus size={14} />
+              <span className="hidden sm:inline">New Chat</span>
+              <span className="sm:hidden">New</span>
+            </button>
+            <div className="past-chats-dropdown" ref={dropdownRef}>
+              <button
+                className="topbar-btn"
+                onClick={() => {
+                  setShowPastChats(!showPastChats);
+                  if (!showPastChats) {
+                    fetchPastChats();
+                  }
+                }}
+              >
+                <History size={14} />
+                <span className="hidden sm:inline">Past Chats</span>
+                <span className="sm:hidden">Chats</span>
+              </button>
+              {showPastChats && (
+                <div className="past-chats-menu" style={{ left: 0, right: "auto" }}>
+                  <div className="past-chats-header">
+                    <span>Your Chats</span>
+                  </div>
+                  <div className="past-chats-list">
+                    {pastChats.length === 0 ? (
+                      <div className="no-chats">No past chats yet</div>
+                    ) : (
+                      <>
+                        {(showAllChats ? pastChats : pastChats.slice(0, 3)).map((chat) => (
+                          <div
+                            key={chat.id}
+                            className={`past-chat-item ${activeSessionId === chat.id ? "active" : ""}`}
+                            onClick={() => handleSessionSelect(chat.id)}
+                          >
+                            <span className="past-chat-icon">
+                              {chat.mode === "deepExplore" ? <Globe size={14} /> : <BookOpen size={14} />}
+                            </span>
+                            <div className="past-chat-info">
+                              <span className="past-chat-title">{chat.title}</span>
+                              <span className="past-chat-date">{formatChatDate(chat.updatedAt)}</span>
+                            </div>
+                            <button
+                              className="past-chat-delete-btn"
+                              title="Delete this conversation"
+                              onClick={(e) => handleDeleteSession(e, chat.id)}
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        ))}
+                        {pastChats.length > 3 && (
+                          <button
+                            className="show-more-btn"
+                            onClick={() => setShowAllChats(!showAllChats)}
+                            style={{
+                              width: "100%",
+                              textAlign: "center",
+                              padding: "8px",
+                              fontSize: "11px",
+                              color: "var(--color-muted)",
+                              background: "none",
+                              border: "none",
+                              cursor: "pointer",
+                            }}
+                          >
+                            {showAllChats ? "Show less" : `Show more (${pastChats.length - 3} more)`}
+                          </button>
+                        )}
+                      </>
                     )}
-                  </>
-                )}
-              </div>
+                  </div>
+                </div>
+              )}
             </div>
-          )}
-        </div>
+          </>
+        ) : (
+          /* Breadcrumb on non-home pages */
+          breadcrumb && (
+            <nav aria-label="Breadcrumb" className="topbar-breadcrumb">
+              <Link href="/" className="topbar-breadcrumb-link" title="Return to Home">
+                <Home size={14} />
+                <span className="hidden sm:inline">Home</span>
+              </Link>
+              <ChevronRight size={12} className="topbar-breadcrumb-sep" />
+              <span className="hidden sm:inline" style={{ color: "var(--color-muted)" }}>
+                {breadcrumb.section}
+              </span>
+              <ChevronRight size={12} className="hidden sm:inline topbar-breadcrumb-sep" />
+              <span className="topbar-breadcrumb-current">
+                {breadcrumb.page}
+              </span>
+            </nav>
+          )
+        )}
       </div>
 
-      {/* CENTER — active mode indicator */}
-      {isChatPage && current && (
+      {/* CENTER — active mode indicator for chat */}
+      {isChatPage && (
         <div className="topbar-mode">
           <span className="topbar-mode-icon" aria-hidden="true">
-            {current.icon}
+            {mode === "deepExplore" ? <Globe size={16} /> : <BookOpen size={16} />}
           </span>
           <div className="topbar-mode-text">
-            <span className="topbar-mode-name">{current.name}</span>
-            <span className="topbar-mode-desc">{current.description}</span>
+            <span className="topbar-mode-name">
+              {mode === "deepExplore" ? "DeepExplore" : "Study mode"}
+            </span>
+            <span className="topbar-mode-desc">
+              {mode === "deepExplore"
+                ? "Academic research and complex conceptual analysis"
+                : "Fast intuition and syllabus breakdown"}
+            </span>
           </div>
         </div>
       )}
@@ -273,29 +326,53 @@ export default function TopBar() {
               className={`mode-btn ${mode === "study" ? "active" : ""}`}
               onClick={() => handleModeChange("study")}
             >
-              <span className="hidden sm:inline">Study mode</span><span className="sm:hidden">Study</span>
+              <span className="hidden sm:inline">Study mode</span>
+              <span className="sm:hidden">Study</span>
             </button>
             <div className="mode-divider" />
             <button
               className={`mode-btn ${mode === "deepExplore" ? "active" : ""}`}
               onClick={() => handleModeChange("deepExplore")}
             >
-              <span className="hidden sm:inline">DeepExplore mode</span><span className="sm:hidden">Deep</span>
+              <span className="hidden sm:inline">DeepExplore mode</span>
+              <span className="sm:hidden">Deep</span>
             </button>
             <div className="mode-divider" style={{ marginRight: "8px" }} />
           </>
         )}
 
-        <ThemeToggle />
-        {!loading && !user && (
-          <Link 
-            href="/auth/login" 
-            className="flex items-center justify-center px-3 py-1.5 sm:px-5 sm:py-2 rounded-full bg-[var(--color-primary)] text-white font-semibold text-xs sm:text-sm tracking-wide shadow-[0_2px_10px_rgba(130,81,238,0.3)] hover:bg-[var(--color-primary-active)] hover:-translate-y-0.5 hover:shadow-[0_4px_16px_rgba(130,81,238,0.4)] transition-all duration-200 whitespace-nowrap"
+        {/* Secondary Launch Copilot CTA on resource pages */}
+        {isResourcePage && (
+          <Link
+            href="/copilot"
+            className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--color-hairline)] bg-[var(--color-surface-card)] text-xs font-medium text-[var(--color-ink)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-all whitespace-nowrap"
           >
-            Log in
+            <Sparkles size={13} className="text-[var(--color-primary)]" />
+            <span>Launch Copilot</span>
           </Link>
+        )}
+
+        <ThemeToggle />
+
+        {!loading && (
+          user ? (
+            <div 
+              className="flex items-center justify-center w-8 h-8 rounded-full border border-[var(--color-hairline)] bg-[var(--color-surface-card)] text-xs font-semibold text-[var(--color-primary)]"
+              title={user.email}
+            >
+              {user.email?.[0]?.toUpperCase() || <User size={14} />}
+            </div>
+          ) : (
+            <Link 
+              href="/auth/login" 
+              className="flex items-center justify-center px-3 py-1.5 sm:px-4 sm:py-1.5 rounded-lg bg-[var(--color-primary)] text-white font-medium text-xs sm:text-sm hover:bg-[var(--color-primary-active)] transition-colors whitespace-nowrap shadow-none"
+            >
+              Log in
+            </Link>
+          )
         )}
       </div>
     </header>
   );
 }
+
