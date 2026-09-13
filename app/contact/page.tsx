@@ -39,7 +39,7 @@ export default function ContactPage() {
           {/* Right: Direct Details & Campus Location (5 cols) */}
           <div className="lg:col-span-5 space-y-6">
             <div className="standard-card space-y-5">
-              <h2 className="font-serif text-xl font-semibold text-[var(--color-ink)] tracking-tight border-b border-[var(--color-hairline)] pb-3">
+              <h2 className="font-sans text-xl font-bold text-[var(--color-ink)] tracking-tight border-b border-[var(--color-hairline)] pb-3">
                 Direct Channels
               </h2>
 

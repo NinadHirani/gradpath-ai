@@ -23,10 +23,10 @@ export default function NotFound() {
         </div>
 
         <div className="space-y-3">
-          <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-[var(--accent-purple-dim)] text-[var(--color-primary)] border border-[rgba(130,81,238,0.2)]">
+          <span className="inline-block px-3 py-1 rounded-md text-xs font-semibold uppercase tracking-wider bg-[var(--accent-purple-dim)] text-[var(--color-primary)] border border-[rgba(130,81,238,0.2)]">
             404 Error
           </span>
-          <h1 className="text-3xl font-serif font-medium text-[var(--color-ink)] tracking-tight">
+          <h1 className="text-3xl font-sans font-bold text-[var(--color-ink)] tracking-tight">
             Page Not Found
           </h1>
           <p className="text-sm text-[var(--color-body)] leading-relaxed">
@@ -37,19 +37,19 @@ export default function NotFound() {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-3">
           <Link
             href="/"
-            className="w-full sm:w-auto px-5 py-2.5 bg-[#8251ee] hover:bg-[#7342df] text-white font-medium rounded-xl text-sm transition-all shadow-md active:scale-[0.99]"
+            className="w-full sm:w-auto px-5 py-2.5 bg-[#8251ee] hover:bg-[#7342df] text-white font-medium rounded-lg text-sm transition-all shadow-sm active:scale-[0.99]"
           >
             Back to Home
           </Link>
           <Link
             href="/pricing"
-            className="w-full sm:w-auto px-5 py-2.5 border border-[var(--color-hairline)] bg-[var(--color-surface-strong)] hover:bg-[var(--color-hairline-soft)] text-[var(--color-ink)] font-medium rounded-xl text-sm transition-all"
+            className="w-full sm:w-auto px-5 py-2.5 border border-[var(--color-hairline)] bg-[var(--color-surface-strong)] hover:bg-[var(--color-hairline-soft)] text-[var(--color-ink)] font-medium rounded-lg text-sm transition-all"
           >
             View Pricing
           </Link>
           <Link
             href="/about"
-            className="w-full sm:w-auto px-5 py-2.5 border border-[var(--color-hairline)] bg-[var(--color-surface-strong)] hover:bg-[var(--color-hairline-soft)] text-[var(--color-ink)] font-medium rounded-xl text-sm transition-all"
+            className="w-full sm:w-auto px-5 py-2.5 border border-[var(--color-hairline)] bg-[var(--color-surface-strong)] hover:bg-[var(--color-hairline-soft)] text-[var(--color-ink)] font-medium rounded-lg text-sm transition-all"
           >
             About Us
           </Link>

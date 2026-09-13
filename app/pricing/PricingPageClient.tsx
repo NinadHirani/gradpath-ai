@@ -67,7 +67,7 @@ export default function PricingPageClient() {
         <Breadcrumbs items={[{ label: "Pricing" }]} />
 
         <div className="pricing-hero text-center my-6 space-y-4">
-          <h1 className="pricing-title text-3xl md:text-4xl font-serif font-medium text-[var(--color-ink)] tracking-tight">
+          <h1 className="pricing-title text-3xl md:text-4xl font-sans font-bold text-[var(--color-ink)] tracking-tight">
             Simple, Transparent Academic Plans
           </h1>
           <p className="pricing-subtitle text-[var(--color-body)] max-w-md mx-auto">

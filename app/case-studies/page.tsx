@@ -87,7 +87,7 @@ export default function CaseStudiesPage() {
                         <IconComponent size={16} />
                       </div>
                       <div>
-                        <h2 className="font-serif font-semibold text-base sm:text-lg text-[var(--color-ink)] leading-snug">
+                        <h2 className="font-sans tracking-tight font-semibold text-base sm:text-lg text-[var(--color-ink)] leading-snug">
                           {method.title}
                         </h2>
                         <p className="text-[11px] text-[var(--color-muted)] font-medium">
@@ -144,7 +144,7 @@ export default function CaseStudiesPage() {
                 <Share2 size={14} />
                 <span>Peer Knowledge Contribution</span>
               </div>
-              <h3 className="font-serif font-medium text-xl text-[var(--color-ink)]">
+              <h3 className="font-sans tracking-tight font-medium text-xl text-[var(--color-ink)]">
                 Have an effective study blueprint or syllabus breakdown?
               </h3>
               <p className="text-xs sm:text-sm text-[var(--color-body)] leading-relaxed">

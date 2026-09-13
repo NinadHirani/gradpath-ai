@@ -16,7 +16,7 @@ export default function TermsPage() {
 
         <div className="bg-[var(--color-surface-card)] border border-[var(--color-hairline)] rounded-2xl p-8 md:p-12 shadow-sm my-6 space-y-8 text-[var(--color-body)] text-xs sm:text-sm leading-relaxed">
           <div className="border-b border-[var(--color-hairline)] pb-6">
-            <h1 className="text-3xl md:text-4xl font-serif font-medium text-[var(--color-ink)] tracking-tight">
+            <h1 className="text-3xl md:text-4xl font-sans font-bold text-[var(--color-ink)] tracking-tight">
               Terms and Conditions
             </h1>
             <p className="text-xs text-[var(--color-muted)] mt-2">
@@ -25,7 +25,7 @@ export default function TermsPage() {
           </div>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-serif font-semibold text-[var(--color-ink)]">
+            <h2 className="text-xl font-sans font-semibold text-[var(--color-ink)] tracking-tight">
               1. Platform Overview and Academic Intent
             </h2>
             <p>
@@ -37,7 +37,7 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-serif font-semibold text-[var(--color-ink)]">
+            <h2 className="text-xl font-sans font-semibold text-[var(--color-ink)] tracking-tight">
               2. User Accounts and Authentication
             </h2>
             <p>
@@ -49,7 +49,7 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-serif font-semibold text-[var(--color-ink)]">
+            <h2 className="text-xl font-sans font-semibold text-[var(--color-ink)] tracking-tight">
               3. Study Materials, OCR, and Document Processing
             </h2>
             <p>
@@ -61,7 +61,7 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-serif font-semibold text-[var(--color-ink)]">
+            <h2 className="text-xl font-sans font-semibold text-[var(--color-ink)] tracking-tight">
               4. Subscription Plans and Billing
             </h2>
             <p>
@@ -75,7 +75,7 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-serif font-semibold text-[var(--color-ink)]">
+            <h2 className="text-xl font-sans font-semibold text-[var(--color-ink)] tracking-tight">
               5. Intellectual Property
             </h2>
             <p>
@@ -84,7 +84,7 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-serif font-semibold text-[var(--color-ink)]">
+            <h2 className="text-xl font-sans font-semibold text-[var(--color-ink)] tracking-tight">
               6. Limitation of Liability
             </h2>
             <p>
@@ -93,7 +93,7 @@ export default function TermsPage() {
           </section>
 
           <section className="space-y-3 pt-6 border-t border-[var(--color-hairline)]">
-            <h2 className="text-xl font-serif font-semibold text-[var(--color-ink)]">
+            <h2 className="text-xl font-sans font-semibold text-[var(--color-ink)] tracking-tight">
               7. Questions and Legal Inquiries
             </h2>
             <p>

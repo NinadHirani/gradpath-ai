@@ -30,7 +30,7 @@ export default function FAQAccordion({ items }: { items: FAQItem[] }) {
               aria-expanded={isOpen}
             >
               <span className="pr-4 leading-snug">{item.question}</span>
-              <span className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold bg-[var(--color-surface-strong)] text-[var(--color-primary)] shrink-0 transition-transform">
+              <span className="w-6 h-6 rounded-md flex items-center justify-center text-xs font-semibold bg-[var(--color-surface-strong)] text-[var(--color-primary)] shrink-0 transition-transform">
                 {isOpen ? "−" : "+"}
               </span>
             </button>

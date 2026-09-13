@@ -15,7 +15,7 @@ export default function SiteFooter() {
               height={28}
               className="rounded-md shadow-xs"
             />
-            <span className="font-serif font-semibold text-sm text-[var(--color-ink)] tracking-tight">
+            <span className="font-sans font-bold text-sm text-[var(--color-ink)] tracking-tight">
               GradPath AI
             </span>
           </div>

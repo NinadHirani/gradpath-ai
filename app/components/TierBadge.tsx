@@ -13,21 +13,18 @@ interface TierBadgeProps {
   size?: 'sm' | 'md';
 }
 
-const TIER_CONFIG: Record<TierType, { label: string; emoji: string; className: string }> = {
+const TIER_CONFIG: Record<TierType, { label: string; className: string }> = {
   free: {
     label: 'Free',
-    emoji: '',
     className: 'bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border-[var(--border-subtle)]',
   },
   premium: {
     label: 'Premium',
-    emoji: '✨',
-    className: 'bg-[rgba(16,163,249,0.12)] text-[var(--accent-blue)] border-[rgba(16,163,249,0.3)]',
+    className: 'bg-[rgba(130,81,238,0.1)] text-[var(--color-primary)] border-[rgba(130,81,238,0.25)]',
   },
   pro: {
     label: 'Pro',
-    emoji: '🏛',
-    className: 'bg-[rgba(168,85,247,0.12)] text-[rgb(168,85,247)] border-[rgba(168,85,247,0.3)]',
+    className: 'bg-[rgba(130,81,238,0.15)] text-[var(--color-primary)] border-[rgba(130,81,238,0.35)]',
   },
 };
 
@@ -37,14 +34,13 @@ export function TierBadge({ tier, showUpgrade = true, size = 'sm' }: TierBadgePr
 
   const sizeClasses = size === 'sm'
     ? 'px-2 py-0.5 text-[10px]'
-    : 'px-3 py-1 text-xs';
+    : 'px-2.5 py-1 text-xs';
 
   return (
     <span className="inline-flex items-center gap-1.5">
       <span
-        className={`inline-flex items-center gap-1 rounded-full border font-semibold tracking-wide uppercase ${config.className} ${sizeClasses}`}
+        className={`inline-flex items-center gap-1 rounded-md border font-semibold tracking-wider uppercase ${config.className} ${sizeClasses}`}
       >
-        {config.emoji && <span>{config.emoji}</span>}
         {config.label}
       </span>
       {showUpgrade && tier === 'free' && (

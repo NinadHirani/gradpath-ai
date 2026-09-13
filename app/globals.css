@@ -25,7 +25,7 @@
   background: var(--color-primary);
   color: var(--color-on-primary);
   border: none;
-  border-radius: var(--rounded-pill);
+  border-radius: 8px;
   font-weight: 500;
   font-size: 0.85rem;
   cursor: pointer;
@@ -36,9 +36,9 @@
   background: rgba(168, 85, 247, 0.12);
   border: 1px solid rgba(168, 85, 247, 0.25);
   color: #a855f7;
-  border-radius: var(--rounded-pill);
-  padding: 4px 10px;
-  font-size: 12px;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 11px;
   font-weight: 600;
 }
 .pb-05rem { padding-bottom: 0.5rem; }
@@ -166,7 +166,7 @@
   --color-surface: var(--color-surface-card);
 
   /* Typography */
-  --font-display: var(--font-serif, 'EB Garamond'), 'Times New Roman', serif;
+  --font-display: var(--font-sans, 'Inter'), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-body: var(--font-sans, 'Inter'), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 
@@ -188,7 +188,7 @@
   --rounded-lg: 12px;
   --rounded-xl: 16px;
   --rounded-xxl: 24px;
-  --rounded-pill: 9999px;
+  --rounded-pill: 8px;
   --rounded-full: 9999px;
 
   /* Shadows */
@@ -498,13 +498,13 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 10px 20px;
-  height: 40px;
+  padding: 9px 18px;
+  height: 38px;
   background: var(--color-primary);
   color: var(--color-on-primary);
-  border-radius: var(--rounded-pill);
+  border-radius: 8px;
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   transition: all 0.2s ease;
   border: none;
@@ -527,13 +527,13 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 10px 20px;
-  height: 40px;
+  padding: 9px 18px;
+  height: 38px;
   background: transparent;
   color: var(--color-ink);
-  border-radius: var(--rounded-pill);
+  border-radius: 8px;
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   transition: all 0.2s ease;
   border: 1px solid var(--color-hairline-strong);
@@ -552,14 +552,14 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 10px 24px;
-  height: 44px;
+  padding: 10px 20px;
+  height: 40px;
   background: var(--color-primary);
   color: var(--color-on-primary);
-  border-radius: var(--rounded-pill);
+  border-radius: 8px;
   font-family: var(--font-body);
   font-weight: 500;
-  font-size: 15px;
+  font-size: 14px;
   transition: all 0.2s ease;
   border: none;
   cursor: pointer;
@@ -745,7 +745,7 @@ body {
   padding: 0.2rem 0.5rem;
   background: rgba(22, 163, 74, 0.1);
   border: 1px solid rgba(22, 163, 74, 0.3);
-  border-radius: var(--rounded-full);
+  border-radius: var(--rounded-md);
   font-size: 0.65rem;
   font-weight: 500;
   color: var(--color-success);
@@ -824,7 +824,7 @@ body {
   color: var(--color-success);
   padding: 0.25rem 0.5rem;
   background: var(--accent-green-dim);
-  border-radius: var(--rounded-full);
+  border-radius: var(--rounded-md);
   white-space: nowrap;
 }
 
@@ -1318,7 +1318,7 @@ body {
 .mentor-topic-chip {
   display: inline-block;
   padding: 0.35rem 0.55rem;
-  border-radius: var(--rounded-full);
+  border-radius: var(--rounded-md);
   border: 1px solid rgba(16, 163, 249, 0.35);
   background: rgba(16, 163, 249, 0.12);
   color: #7dd3fc;
@@ -1786,7 +1786,7 @@ body {
   padding: 0.25rem 0.625rem;
   background: var(--color-surface-strong);
   border: 1px solid var(--color-hairline);
-  border-radius: var(--rounded-full);
+  border-radius: var(--rounded-md);
   font-size: 0.6875rem;
   color: var(--color-body);
   transition: all 0.2s ease;
@@ -2218,7 +2218,7 @@ body {
   padding: 0.5rem 1rem;
   background: var(--color-surface-strong);
   border: 1px solid var(--color-hairline);
-  border-radius: var(--rounded-full);
+  border-radius: var(--rounded-lg);
   color: var(--color-body);
   font-size: 0.75rem;
   font-weight: 500;
@@ -2698,7 +2698,7 @@ body {
 
 .copilot-tag {
   padding: 0.25rem 0.65rem;
-  border-radius: var(--rounded-full);
+  border-radius: var(--rounded-md);
   font-size: 0.72rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -2890,7 +2890,7 @@ body {
 /* Difficulty Badges */
 .copilot-diff-badge {
   padding: 0.1rem 0.45rem;
-  border-radius: var(--rounded-full);
+  border-radius: var(--rounded-md);
   font-size: 0.62rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -2928,7 +2928,7 @@ body {
   padding: 0.2rem 0.55rem;
   background: var(--color-surface-strong);
   border: 1px solid var(--color-hairline);
-  border-radius: var(--rounded-full);
+  border-radius: var(--rounded-md);
   font-size: 0.72rem;
   color: var(--color-body);
 }
@@ -3572,7 +3572,7 @@ body {
   padding: 0.35rem 1rem;
   background: var(--accent-blue-dim);
   border: 1px solid rgba(16, 163, 249, 0.25);
-  border-radius: var(--rounded-full);
+  border-radius: var(--rounded-md);
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--color-primary);
@@ -3582,7 +3582,7 @@ body {
 .about-title {
   font-family: var(--font-display);
   font-size: clamp(1.85rem, 5vw, 2.75rem);
-  font-weight: 400;
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.15;
   color: var(--color-ink);
@@ -4047,7 +4047,7 @@ body {
   padding: 0.15rem 0.5rem;
   background: var(--accent-green-dim);
   border: 1px solid rgba(34, 197, 94, 0.3);
-  border-radius: var(--rounded-full);
+  border-radius: var(--rounded-md);
   font-size: 0.6875rem;
   font-weight: 500;
   color: var(--color-success);
@@ -4111,7 +4111,7 @@ body {
   color: var(--color-surface-dark);
   font-size: 0.75rem;
   font-weight: 600;
-  border-radius: var(--rounded-full);
+  border-radius: var(--rounded-md);
   box-shadow: var(--shadow-md);
 }
 
@@ -4127,7 +4127,7 @@ body {
   padding: 0.2rem 0.6rem;
   background: var(--accent-green-dim);
   border: 1px solid rgba(34, 197, 94, 0.3);
-  border-radius: var(--rounded-full);
+  border-radius: var(--rounded-md);
   font-size: 0.6875rem;
   font-weight: 600;
   color: var(--color-success);
@@ -5686,17 +5686,17 @@ body {
 }
 
 .page-hero-title {
-  font-family: var(--font-serif, "EB Garamond", serif);
-  font-size: 2.25rem;
-  font-weight: 500;
-  line-height: 1.15;
+  font-family: var(--font-sans, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
   color: var(--color-ink);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
 @media (min-width: 768px) {
   .page-hero-title {
-    font-size: 3rem;
+    font-size: 2.75rem;
   }
 }
 

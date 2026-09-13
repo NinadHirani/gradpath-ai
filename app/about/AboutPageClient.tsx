@@ -150,7 +150,7 @@ export default function AboutPageClient() {
                 <div className="w-8 h-8 rounded-lg bg-[rgba(130,81,238,0.08)] text-[var(--color-primary)] flex items-center justify-center mb-1">
                   <Icon size={16} />
                 </div>
-                <h2 className="font-serif font-semibold text-sm sm:text-base text-[var(--color-ink)]">
+                <h2 className="font-sans tracking-tight font-semibold text-sm sm:text-base text-[var(--color-ink)]">
                   {cap.title}
                 </h2>
                 <p className="text-xs text-[var(--color-body)] leading-relaxed">
@@ -164,7 +164,7 @@ export default function AboutPageClient() {
         {/* Platform Architecture & Core Pillars */}
         <section className="my-12 sm:my-16 space-y-8">
           <div className="text-center space-y-2 max-w-xl mx-auto">
-            <h2 className="font-serif font-medium text-2xl sm:text-3xl text-[var(--color-ink)]">
+            <h2 className="font-sans tracking-tight font-medium text-2xl sm:text-3xl text-[var(--color-ink)]">
               Engineered for Technical Rigor
             </h2>
             <p className="text-xs sm:text-sm text-[var(--color-body)]">
@@ -180,7 +180,7 @@ export default function AboutPageClient() {
                   <div className="w-8 h-8 rounded-lg bg-[rgba(130,81,238,0.1)] text-[var(--color-primary)] flex items-center justify-center">
                     <Icon size={16} />
                   </div>
-                  <h3 className="font-serif font-semibold text-base text-[var(--color-ink)]">
+                  <h3 className="font-sans tracking-tight font-semibold text-base text-[var(--color-ink)]">
                     {pillar.title}
                   </h3>
                   <p className="text-xs text-[var(--color-body)] leading-relaxed">
@@ -195,7 +195,7 @@ export default function AboutPageClient() {
         {/* Comparison: GradPath AI vs Generic AI */}
         <section className="my-12 sm:my-16 space-y-6">
           <div className="text-center space-y-2 max-w-xl mx-auto">
-            <h2 className="font-serif font-medium text-2xl sm:text-3xl text-[var(--color-ink)]">
+            <h2 className="font-sans tracking-tight font-medium text-2xl sm:text-3xl text-[var(--color-ink)]">
               Why Generic Chatbots Fall Short for Engineering
             </h2>
             <p className="text-xs sm:text-sm text-[var(--color-body)]">
@@ -244,14 +244,14 @@ export default function AboutPageClient() {
               <ShieldCheck size={15} />
               <span>Academic Integrity & Security</span>
             </div>
-            <h3 className="font-serif font-medium text-xl sm:text-2xl text-[var(--color-ink)]">
+            <h3 className="font-sans tracking-tight font-medium text-xl sm:text-2xl text-[var(--color-ink)]">
               Our Academic Philosophy
             </h3>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-[var(--color-body)] leading-relaxed">
             <div className="space-y-2">
-              <strong className="block text-sm font-serif font-semibold text-[var(--color-ink)]">
+              <strong className="block text-sm font-sans tracking-tight font-semibold text-[var(--color-ink)]">
                 Active Learning Over Passive Answers
               </strong>
               <p>
@@ -259,7 +259,7 @@ export default function AboutPageClient() {
               </p>
             </div>
             <div className="space-y-2">
-              <strong className="block text-sm font-serif font-semibold text-[var(--color-ink)]">
+              <strong className="block text-sm font-sans tracking-tight font-semibold text-[var(--color-ink)]">
                 Strict Syllabus Grounding
               </strong>
               <p>
@@ -267,7 +267,7 @@ export default function AboutPageClient() {
               </p>
             </div>
             <div className="space-y-2">
-              <strong className="block text-sm font-serif font-semibold text-[var(--color-ink)]">
+              <strong className="block text-sm font-sans tracking-tight font-semibold text-[var(--color-ink)]">
                 Student Data Sovereignty
               </strong>
               <p>
@@ -279,7 +279,7 @@ export default function AboutPageClient() {
 
         {/* Bottom CTA Banner */}
         <div className="standard-card my-12 text-center py-10 space-y-4 bg-gradient-to-b from-[rgba(130,81,238,0.05)] to-transparent border border-[rgba(130,81,238,0.2)]">
-          <h2 className="font-serif font-medium text-2xl sm:text-3xl text-[var(--color-ink)]">
+          <h2 className="font-sans tracking-tight font-medium text-2xl sm:text-3xl text-[var(--color-ink)]">
             Begin Your Structured Study Strategy
           </h2>
           <p className="text-xs sm:text-sm text-[var(--color-body)] max-w-lg mx-auto leading-relaxed">

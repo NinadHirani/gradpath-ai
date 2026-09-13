@@ -123,7 +123,7 @@
   font-weight: 600;
   background: var(--accent-purple);
   color: #fff;
-  border-radius: 999px;
+  border-radius: var(--rounded-md);
   padding: 1px 7px;
   line-height: 1.4;
 }
@@ -580,7 +580,7 @@
   align-items: center;
   gap: 0.2rem;
   padding: 2px 8px;
-  border-radius: var(--rounded-pill);
+  border-radius: var(--rounded-md);
   font-size: 0.6875rem;
   font-weight: 500;
   line-height: 1.4;

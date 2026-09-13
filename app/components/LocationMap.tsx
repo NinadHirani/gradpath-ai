@@ -6,7 +6,7 @@ export default function LocationMap() {
 
   return (
     <div className="bg-[var(--color-surface-card)] border border-[var(--color-hairline)] rounded-2xl p-6 md:p-8 shadow-sm space-y-4">
-      <h3 className="font-serif text-xl font-semibold text-[var(--color-ink)] tracking-tight">
+      <h3 className="font-sans text-xl font-bold text-[var(--color-ink)] tracking-tight">
         Campus & Office Location
       </h3>
       <p className="text-xs md:text-sm text-[var(--color-body)] leading-relaxed">

@@ -11,7 +11,7 @@ export default function StickyMobileCTA() {
       </div>
       <Link
         href="/"
-        className="min-h-[44px] px-4 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-active)] text-white text-xs sm:text-sm font-medium rounded-xl transition-all shadow-md whitespace-nowrap active:scale-[0.98] flex items-center justify-center shrink-0"
+        className="min-h-[44px] px-4 py-2.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-active)] text-white text-xs sm:text-sm font-medium rounded-lg transition-all shadow-md whitespace-nowrap active:scale-[0.98] flex items-center justify-center shrink-0"
       >
         Start Free →
       </Link>

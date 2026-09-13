@@ -42,7 +42,7 @@ export default function ContactInquiryForm() {
         <div className="w-12 h-12 rounded-full bg-[rgba(130,81,238,0.1)] text-[var(--color-primary)] flex items-center justify-center mx-auto">
           <CheckCircle2 size={24} />
         </div>
-        <h3 className="font-serif font-semibold text-lg text-[var(--color-ink)]">
+        <h3 className="font-sans font-bold text-lg text-[var(--color-ink)]">
           Message Dispatched Successfully
         </h3>
         <p className="text-xs sm:text-sm text-[var(--color-body)] max-w-sm mx-auto leading-relaxed">
@@ -65,7 +65,7 @@ export default function ContactInquiryForm() {
   return (
     <form onSubmit={handleSubmit} className="standard-card space-y-4">
       <div className="border-b border-[var(--color-hairline)] pb-3">
-        <h2 className="font-serif text-xl font-semibold text-[var(--color-ink)] tracking-tight">
+        <h2 className="font-sans text-xl font-bold text-[var(--color-ink)] tracking-tight">
           Send an Academic Inquiry
         </h2>
         <p className="text-xs text-[var(--color-muted)] mt-1">

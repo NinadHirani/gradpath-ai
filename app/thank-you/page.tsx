@@ -17,11 +17,11 @@ export default function ThankYouPage() {
         <Breadcrumbs items={[{ label: "Thank You" }]} />
 
         <div className="bg-[var(--color-surface-card)] border border-[var(--color-hairline)] rounded-2xl p-8 md:p-12 shadow-sm text-center my-8 space-y-6">
-          <div className="w-16 h-16 bg-[var(--accent-purple-dim)] text-[var(--color-primary)] border border-[rgba(130,81,238,0.25)] rounded-full flex items-center justify-center mx-auto text-2xl font-bold shadow-xs">
+          <div className="w-16 h-16 bg-[var(--accent-purple-dim)] text-[var(--color-primary)] border border-[rgba(130,81,238,0.25)] rounded-2xl flex items-center justify-center mx-auto text-2xl font-bold shadow-xs">
             ✓
           </div>
 
-          <h1 className="text-3xl md:text-4xl font-serif font-medium text-[var(--color-ink)] tracking-tight">
+          <h1 className="text-3xl md:text-4xl font-sans font-bold text-[var(--color-ink)] tracking-tight">
             Submission Confirmed
           </h1>
 
@@ -30,7 +30,7 @@ export default function ThankYouPage() {
           </p>
 
           <div className="bg-[var(--color-surface-strong)] rounded-xl p-6 text-left max-w-md mx-auto space-y-3 border border-[var(--color-hairline)]">
-            <h2 className="font-serif font-semibold text-[var(--color-ink)] text-sm">
+            <h2 className="font-sans font-semibold text-[var(--color-ink)] text-sm">
               What happens next?
             </h2>
             <ul className="text-xs text-[var(--color-body)] space-y-2 list-disc list-inside leading-relaxed">
@@ -47,13 +47,13 @@ export default function ThankYouPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-4">
             <Link
               href="/"
-              className="px-6 py-3 bg-[#8251ee] hover:bg-[#7342df] text-white font-medium rounded-xl text-sm transition-all shadow-md active:scale-[0.99]"
+              className="px-6 py-3 bg-[#8251ee] hover:bg-[#7342df] text-white font-medium rounded-lg text-sm transition-all shadow-sm active:scale-[0.99]"
             >
               Back to Study Hub →
             </Link>
             <Link
               href="/contact"
-              className="px-6 py-3 border border-[var(--color-hairline)] bg-[var(--color-surface-strong)] hover:bg-[var(--color-hairline-soft)] text-[var(--color-ink)] font-medium rounded-xl text-sm transition-all"
+              className="px-6 py-3 border border-[var(--color-hairline)] bg-[var(--color-surface-strong)] hover:bg-[var(--color-hairline-soft)] text-[var(--color-ink)] font-medium rounded-lg text-sm transition-all"
             >
               Contact Support
             </Link>

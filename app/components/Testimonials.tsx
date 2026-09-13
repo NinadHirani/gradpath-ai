@@ -22,7 +22,7 @@ export default function Testimonials() {
   return (
     <section className="py-12 md:py-16 my-8">
       <div className="text-center max-w-2xl mx-auto mb-10 space-y-3">
-        <h2 className="text-2xl md:text-3xl font-serif font-medium text-[var(--color-ink)] tracking-tight">
+        <h2 className="text-2xl md:text-3xl font-sans font-bold text-[var(--color-ink)] tracking-tight">
           What Students Are Saying
         </h2>
         <p className="text-[var(--color-body)] text-xs sm:text-sm leading-relaxed">
@@ -40,7 +40,7 @@ export default function Testimonials() {
               &ldquo;{review.quote}&rdquo;
             </p>
             <div className="border-t border-[var(--color-hairline)] pt-3.5">
-              <div className="font-serif font-semibold text-[var(--color-ink)] text-sm">
+              <div className="font-sans font-semibold text-[var(--color-ink)] text-sm">
                 {review.name}
               </div>
               <div className="text-xs font-medium text-[var(--color-primary)] mt-0.5">

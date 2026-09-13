@@ -16,7 +16,7 @@ export default function PrivacyPolicyPage() {
 
         <div className="bg-[var(--color-surface-card)] border border-[var(--color-hairline)] rounded-2xl p-8 md:p-12 shadow-sm my-8 space-y-8 text-[var(--color-body)] text-xs sm:text-sm leading-relaxed">
           <div className="border-b border-[var(--color-hairline)] pb-6">
-            <h1 className="text-3xl md:text-4xl font-serif font-medium text-[var(--color-ink)] tracking-tight">
+            <h1 className="text-3xl md:text-4xl font-sans font-bold text-[var(--color-ink)] tracking-tight">
               Privacy Policy
             </h1>
             <p className="text-xs text-[var(--color-muted)] mt-2">
@@ -25,7 +25,7 @@ export default function PrivacyPolicyPage() {
           </div>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-serif font-semibold text-[var(--color-ink)]">
+            <h2 className="text-xl font-sans font-semibold text-[var(--color-ink)] tracking-tight">
               1. Information We Collect
             </h2>
             <p>
@@ -39,7 +39,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-serif font-semibold text-[var(--color-ink)]">
+            <h2 className="text-xl font-sans font-semibold text-[var(--color-ink)] tracking-tight">
               2. How We Use Information
             </h2>
             <p>
@@ -48,7 +48,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-serif font-semibold text-[var(--color-ink)]">
+            <h2 className="text-xl font-sans font-semibold text-[var(--color-ink)] tracking-tight">
               3. Third-Party Service Providers
             </h2>
             <p>
@@ -63,7 +63,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="text-xl font-serif font-semibold text-[var(--color-ink)]">
+            <h2 className="text-xl font-sans font-semibold text-[var(--color-ink)] tracking-tight">
               4. Data Retention & Your Rights
             </h2>
             <p>
@@ -75,7 +75,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="space-y-3 pt-6 border-t border-[var(--color-hairline)]">
-            <h2 className="text-xl font-serif font-semibold text-[var(--color-ink)]">
+            <h2 className="text-xl font-sans font-semibold text-[var(--color-ink)] tracking-tight">
               5. Contact Us
             </h2>
             <p>
