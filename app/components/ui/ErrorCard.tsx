@@ -15,7 +15,7 @@ export default function ErrorCard({ message, onRetry }: ErrorCardProps) {
       {onRetry && (
         <button
           onClick={onRetry}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] hover:border-[var(--border-default)] transition text-sm font-medium text-[var(--text-primary)] cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] hover:border-[var(--border-default)] transition text-sm font-medium text-[var(--text-primary)] cursor-pointer active:scale-[0.98]"
         >
           <RotateCcw className="w-4 h-4" />
           Try Again

@@ -20,7 +20,7 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ error = false, label, helperText, className, ...props }, ref) => {
     const baseClass = error ? inputStyles.error : inputStyles.base;
-    const finalClass = cn(baseClass, className);
+    const finalClass = cn(baseClass, 'min-h-[44px]', className);
 
     return (
       <div className="flex flex-col gap-2">

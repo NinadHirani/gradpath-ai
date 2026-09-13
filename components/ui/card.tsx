@@ -6,7 +6,7 @@ const Card = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <div
         ref={ref}
-        className={`rounded-lg border bg-white text-gray-950 shadow-sm dark:bg-gray-950 dark:text-gray-50 dark:border-gray-800 ${className || ""}`}
+        className={`rounded-xl border border-[var(--color-hairline)] bg-[var(--color-surface-card)] text-[var(--color-ink)] shadow-sm transition-all ${className || ""}`}
         {...props}
     />
 ))
@@ -18,7 +18,7 @@ const CardHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <div
         ref={ref}
-        className={`flex flex-col space-y-1.5 p-6 ${className || ""}`}
+        className={`flex flex-col space-y-1.5 p-4 md:p-6 ${className || ""}`}
         {...props}
     />
 ))
@@ -30,7 +30,7 @@ const CardTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <h3
         ref={ref}
-        className={`text-2xl font-semibold leading-none tracking-tight ${className || ""}`}
+        className={`text-xl md:text-2xl font-semibold leading-none tracking-tight text-[var(--color-ink)] ${className || ""}`}
         {...props}
     />
 ))
@@ -42,7 +42,7 @@ const CardDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <p
         ref={ref}
-        className={`text-sm text-gray-500 dark:text-gray-400 ${className || ""}`}
+        className={`text-sm text-[var(--color-muted)] ${className || ""}`}
         {...props}
     />
 ))
@@ -52,7 +52,7 @@ const CardContent = React.forwardRef<
     HTMLDivElement,
     React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
-    <div ref={ref} className={`p-6 pt-0 ${className || ""}`} {...props} />
+    <div ref={ref} className={`p-4 md:p-6 pt-0 md:pt-0 ${className || ""}`} {...props} />
 ))
 CardContent.displayName = "CardContent"
 
@@ -62,7 +62,7 @@ const CardFooter = React.forwardRef<
 >(({ className, ...props }, ref) => (
     <div
         ref={ref}
-        className={`flex items-center p-6 pt-0 ${className || ""}`}
+        className={`flex items-center p-4 md:p-6 pt-0 md:pt-0 ${className || ""}`}
         {...props}
     />
 ))

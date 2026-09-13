@@ -72,15 +72,15 @@ export function QuizModule({ quizData, onClose }: { quizData: QuizQuestion[], on
     }
 
     return (
-        <Card className="p-6 max-w-2xl w-full mx-auto">
+        <Card className="p-4 sm:p-6 max-w-2xl w-full mx-auto">
             <div className="flex justify-between items-center mb-6">
-                <span className="text-sm font-medium text-muted-foreground border px-2 py-1 rounded-md">
+                <span className="text-xs sm:text-sm font-medium text-muted-foreground border px-2.5 py-1 rounded-md">
                     Question {currentQuestionIndex + 1} of {quizData.length}
                 </span>
-                <span className="text-sm font-medium">Score: {score}</span>
+                <span className="text-xs sm:text-sm font-medium">Score: {score}</span>
             </div>
 
-            <h3 className="text-xl font-semibold mb-6">{currentQuestion.question}</h3>
+            <h3 className="text-lg sm:text-xl font-semibold mb-6 text-[var(--color-ink)]">{currentQuestion.question}</h3>
 
             <div className="space-y-3 mb-6">
                 {currentQuestion.options.map((option, idx) => {
@@ -102,13 +102,13 @@ export function QuizModule({ quizData, onClose }: { quizData: QuizQuestion[], on
                         <Button
                             key={idx}
                             variant={buttonVariant}
-                            className={`w-full justify-start text-left h-auto py-3 px-4 ${borderClassName}`}
+                            className={`w-full justify-start text-left min-h-[48px] py-3 px-4 ${borderClassName}`}
                             onClick={() => handleSelectOption(idx)}
                         >
-                            <div className="flex w-full items-center justify-between">
-                                <span><span className="font-bold mr-2">{String.fromCharCode(65 + idx)}.</span> {option}</span>
-                                {isSubmitted && idx === currentQuestion.correctIndex && <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400" />}
-                                {isSubmitted && idx === selectedAnswer && idx !== currentQuestion.correctIndex && <XCircle className="w-5 h-5" />}
+                            <div className="flex w-full items-center justify-between gap-2">
+                                <span className="text-sm leading-snug"><span className="font-bold mr-2">{String.fromCharCode(65 + idx)}.</span> {option}</span>
+                                {isSubmitted && idx === currentQuestion.correctIndex && <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400 shrink-0" />}
+                                {isSubmitted && idx === selectedAnswer && idx !== currentQuestion.correctIndex && <XCircle className="w-5 h-5 shrink-0" />}
                             </div>
                         </Button>
                     );
@@ -117,18 +117,18 @@ export function QuizModule({ quizData, onClose }: { quizData: QuizQuestion[], on
 
             {isSubmitted && (
                 <div className="p-4 bg-muted/50 rounded-lg mb-6 animate-in fade-in">
-                    <p className="font-semibold mb-1">Explanation:</p>
-                    <p className="text-sm text-balance">{currentQuestion.explanation}</p>
+                    <p className="font-semibold mb-1 text-sm">Explanation:</p>
+                    <p className="text-sm text-balance leading-relaxed">{currentQuestion.explanation}</p>
                 </div>
             )}
 
-            <div className="flex justify-end gap-3">
+            <div className="flex flex-col-reverse sm:flex-row justify-end gap-3">
                 {!isSubmitted ? (
-                    <Button onClick={handleSubmit} disabled={selectedAnswer === null}>
+                    <Button onClick={handleSubmit} disabled={selectedAnswer === null} className="w-full sm:w-auto min-h-[44px]">
                         Submit Answer
                     </Button>
                 ) : (
-                    <Button onClick={handleNext}>
+                    <Button onClick={handleNext} className="w-full sm:w-auto min-h-[44px]">
                         {currentQuestionIndex < quizData.length - 1 ? 'Next Question' : 'Finish Quiz'}
                     </Button>
                 )}

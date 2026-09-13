@@ -26,16 +26,16 @@ export default function FAQAccordion({ items }: { items: FAQItem[] }) {
             <button
               type="button"
               onClick={() => toggle(idx)}
-              className="w-full text-left p-4 md:p-5 flex items-center justify-between font-medium text-sm md:text-base text-[var(--color-ink)] hover:bg-[var(--color-surface-strong)] transition-colors cursor-pointer"
+              className="w-full text-left p-4 md:p-5 min-h-[52px] flex items-center justify-between font-medium text-sm md:text-base text-[var(--color-ink)] hover:bg-[var(--color-surface-strong)] transition-colors cursor-pointer"
               aria-expanded={isOpen}
             >
-              <span className="pr-4">{item.question}</span>
-              <span className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold bg-[var(--color-surface-strong)] text-[var(--color-primary)] shrink-0 transition-transform">
+              <span className="pr-4 leading-snug">{item.question}</span>
+              <span className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold bg-[var(--color-surface-strong)] text-[var(--color-primary)] shrink-0 transition-transform">
                 {isOpen ? "−" : "+"}
               </span>
             </button>
             {isOpen && (
-              <div className="p-4 md:p-5 pt-0 text-xs md:text-sm text-[var(--color-body)] border-t border-[var(--color-hairline-soft)] leading-relaxed">
+              <div className="p-4 md:p-5 pt-3 md:pt-4 text-xs md:text-sm text-[var(--color-body)] border-t border-[var(--color-hairline-soft)] leading-relaxed">
                 {item.answer}
               </div>
             )}

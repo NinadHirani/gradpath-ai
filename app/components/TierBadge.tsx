@@ -51,7 +51,7 @@ export function TierBadge({ tier, showUpgrade = true, size = 'sm' }: TierBadgePr
         <button
           onClick={() => initiateCheckout({ planId: 'premium_monthly' })}
           disabled={isLoading}
-          className="text-[10px] font-medium text-[var(--accent-blue)] hover:underline disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+          className="text-[10px] font-medium text-[var(--accent-blue)] hover:underline disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1 py-1 px-1.5 min-h-[32px] cursor-pointer"
         >
           {isLoading ? <Loader2 size={10} className="animate-spin" /> : 'Upgrade'}
         </button>

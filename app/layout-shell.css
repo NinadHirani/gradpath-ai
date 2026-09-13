@@ -507,6 +507,28 @@ html, body {
   }
 }
 
+@media (max-width: 380px) {
+  .topbar {
+    padding-left: 52px !important;
+    padding-right: 6px !important;
+    gap: 4px !important;
+  }
+  .topbar-left {
+    gap: 4px !important;
+  }
+  .topbar-right {
+    gap: 4px !important;
+  }
+  .topbar-btn {
+    padding: 4px 6px !important;
+    font-size: 10px !important;
+  }
+  .mode-btn {
+    padding: 3px 5px !important;
+    font-size: 9.5px !important;
+  }
+}
+
 /* ============================================================================
    TOPBAR
    ============================================================================ */
@@ -878,8 +900,10 @@ html, body {
 }
 
 .composer-icon-btn {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
   border-radius: 50%;
   background: var(--color-surface-strong);
   border: none;
@@ -968,8 +992,10 @@ html, body {
 }
 
 .composer-send-btn {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
   border-radius: 50%;
   background: var(--color-primary);
   border: none;
@@ -1010,7 +1036,7 @@ html, body {
 }
 
 .home-chat-panel > .composer-shell:last-child {
-  padding-bottom: 20px;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
 }
 
 

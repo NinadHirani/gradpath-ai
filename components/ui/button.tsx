@@ -8,22 +8,22 @@ export interface ButtonProps
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ({ className, variant = 'default', size = 'default', ...props }, ref) => {
-        const baseStyles = "inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ring-offset-background"
+        const baseStyles = "inline-flex items-center justify-center rounded-xl text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98]"
 
         const variants = {
-            default: "bg-blue-600 text-white hover:bg-blue-700",
-            destructive: "bg-red-600 text-white hover:bg-red-700",
-            outline: "border border-gray-300 bg-transparent hover:bg-gray-100 text-gray-900",
-            secondary: "bg-gray-200 text-gray-900 hover:bg-gray-300",
-            ghost: "hover:bg-gray-100 text-gray-900",
-            link: "underline-offset-4 hover:underline text-blue-600",
+            default: "bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-active)] shadow-sm",
+            destructive: "bg-[var(--color-error)] text-white hover:opacity-90 shadow-sm",
+            outline: "border border-[var(--color-hairline)] bg-transparent hover:bg-[var(--color-surface-strong)] text-[var(--color-ink)] hover:border-[var(--color-hairline-strong)]",
+            secondary: "bg-[var(--color-surface-strong)] text-[var(--color-ink)] hover:bg-[var(--color-hairline)] border border-[var(--color-hairline)]",
+            ghost: "hover:bg-[var(--color-surface-strong)] text-[var(--color-body)] hover:text-[var(--color-ink)]",
+            link: "underline-offset-4 hover:underline text-[var(--color-primary)]",
         }
 
         const sizes = {
-            default: "h-10 py-2 px-4",
-            sm: "h-9 px-3 rounded-md",
-            lg: "h-11 px-8 rounded-md",
-            icon: "h-10 w-10",
+            default: "min-h-[44px] py-2.5 px-5 text-sm",
+            sm: "min-h-[36px] py-1.5 px-3 text-xs rounded-lg",
+            lg: "min-h-[48px] py-3 px-8 text-base",
+            icon: "h-11 w-11 min-h-[44px] min-w-[44px] p-0 flex items-center justify-center rounded-lg",
         }
 
         const combinedClassName = `${baseStyles} ${variants[variant]} ${sizes[size]} ${className || ""}`

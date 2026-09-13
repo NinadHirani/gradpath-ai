@@ -1444,6 +1444,12 @@ body {
   animation: fade-in-up 0.4s ease-out;
 }
 
+@media (min-width: 1024px) {
+  .message {
+    max-width: 70%;
+  }
+}
+
 .user-message {
   align-self: flex-end;
   flex-direction: row-reverse;
@@ -3904,10 +3910,27 @@ body {
 
   .about-feature-card {
     padding: 1.25rem 1rem;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
   }
 
   .about-hero {
     padding: 2.5rem 0 1.5rem;
+  }
+
+  .about-hero-actions {
+    flex-direction: column;
+    width: 100%;
+    gap: 0.75rem;
+  }
+
+  .about-cta-primary,
+  .about-cta-secondary {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+    min-height: 44px;
   }
 }
 

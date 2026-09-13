@@ -15,18 +15,18 @@ export const ErrorCard: React.FC<ErrorCardProps> = ({
   className = "",
 }) => {
   return (
-    <div className={`p-6 rounded-xl border border-red-200 bg-red-50 flex flex-col items-center text-center gap-4 ${className}`}>
-      <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
-        <AlertCircle className="w-6 h-6 text-red-600" />
+    <div className={`p-6 rounded-xl border border-[rgba(239,68,68,0.25)] bg-[rgba(239,68,68,0.06)] flex flex-col items-center text-center gap-4 ${className}`}>
+      <div className="w-12 h-12 rounded-full bg-[rgba(239,68,68,0.12)] flex items-center justify-center text-[var(--color-error)]">
+        <AlertCircle className="w-6 h-6 text-[var(--color-error)]" />
       </div>
       <div>
-        <h3 className="text-lg font-semibold text-red-900">Something went wrong</h3>
-        <p className="text-sm text-red-700 mt-1">{message}</p>
+        <h3 className="text-lg font-semibold text-[var(--color-ink)]">Something went wrong</h3>
+        <p className="text-sm text-[var(--color-body)] mt-1">{message}</p>
       </div>
       {onRetry && (
         <button
           onClick={onRetry}
-          className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
+          className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 bg-[var(--color-error)] text-white rounded-xl hover:opacity-90 transition-all text-sm font-medium cursor-pointer shadow-sm active:scale-[0.98]"
         >
           <RefreshCw className="w-4 h-4" />
           Try Again
