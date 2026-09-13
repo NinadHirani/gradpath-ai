@@ -23,7 +23,7 @@ function SubscribeSuccessContent() {
 
   if (!subscriptionId) {
     return (
-      <div className="flex min-h-screen items-center justify-center px-4">
+      <div className="flex w-full flex-1 min-h-full flex-col items-center justify-center px-4 py-8">
         <div className="text-center">
           <p className="text-[var(--text-secondary)]">Subscription details were not found.</p>
           <Link href="/pricing" className="mt-4 inline-block font-medium text-[var(--accent-blue)]">
@@ -35,8 +35,8 @@ function SubscribeSuccessContent() {
   }
 
   return (
-    <div className="min-h-screen px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-md rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-8 shadow-[var(--shadow-lg)]">
+    <div className="w-full flex-1 min-h-full flex flex-col items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
+      <div className="mx-auto max-w-md w-full rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-6 sm:p-8 shadow-[var(--shadow-lg)]">
         <div className="text-center mb-6">
           <CheckCircle2 className="mx-auto mb-4 h-16 w-16 text-[var(--accent-green)]" />
           <h1 className="text-3xl font-bold text-[var(--text-primary)]">Payment Successful!</h1>

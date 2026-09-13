@@ -500,9 +500,8 @@ export default function CareerPage() {
   const activeColor = getColor(isSimulatingActive ? simulatedPercentage : basePercentage);
 
   return (
-    <main className="main-content" style={{ minHeight: "100vh" }}>
+    <div className="w-full flex-1 min-h-full flex flex-col">
       <style>{`
-        * { box-sizing: border-box; margin: 0; padding: 0; }
         button:focus { outline: none; }
         ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: var(--color-hairline-strong); border-radius: 4px; }
         .scrollbar-none::-webkit-scrollbar { display: none; }
@@ -1226,6 +1225,6 @@ export default function CareerPage() {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

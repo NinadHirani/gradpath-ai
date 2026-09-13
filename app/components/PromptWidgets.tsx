@@ -51,7 +51,7 @@ export function PromptBlock({ prompt, topic, onUse }: PromptWidgetProps) {
                 color: 'rgba(255,255,255,0.9)',
                 fontStyle: 'italic'
             }}>
-                "{prompt}"
+                &ldquo;{prompt}&rdquo;
             </div>
 
             <p style={{ marginTop: '0.75rem', marginBottom: 0, fontSize: '0.75rem', opacity: 0.6 }}>

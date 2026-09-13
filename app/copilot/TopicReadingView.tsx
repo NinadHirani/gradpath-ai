@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import type { RoadmapTopic, RoadmapUnit, TopicExpansion, WebResource, DifficultyLevel } from "@/lib/copilot-types";
 import { renderMathAndText } from "@/lib/copilot-math";
 import { DifficultyBadge } from "./copilot-shared-ui";
+import { HologramCompass3D } from "./components/HologramCompass3D";
+import "./copilot-3d.css";
 
 interface TopicReadingViewProps {
   topic: RoadmapTopic;
@@ -20,6 +22,8 @@ interface TopicReadingViewProps {
   onUpdateTime: (minutes: number) => void;
   onUpdateNotes: (notes: string) => void;
   onGenerateProject?: (topicName: string) => void;
+  onToggleCollapse?: () => void;
+  isLeftCollapsed?: boolean;
 }
 
 export function TopicReadingView(props: TopicReadingViewProps) {
@@ -38,6 +42,8 @@ export function TopicReadingView(props: TopicReadingViewProps) {
     onUpdateTime,
     onUpdateNotes,
     onGenerateProject,
+    onToggleCollapse,
+    isLeftCollapsed,
   } = props;
 
   const [activeTab, setActiveTab] = useState<"overview" | "resources" | "exam">("overview");
@@ -107,6 +113,15 @@ export function TopicReadingView(props: TopicReadingViewProps) {
             Topic {topicIndexInUnit} of {unit.topics.length}
           </span>
         </div>
+        {onToggleCollapse && (
+          <button
+            className="copilot-rv-fs-btn"
+            onClick={onToggleCollapse}
+            title={isLeftCollapsed ? "Show sidebar" : "Fullscreen reading"}
+          >
+            {isLeftCollapsed ? "⤡" : "⤢"}
+          </button>
+        )}
       </div>
 
       {/* Main Reading View Body */}
@@ -128,16 +143,23 @@ export function TopicReadingView(props: TopicReadingViewProps) {
 
         {!isLoading && !hasFailed && expansion && (
           <>
-            {/* Header Title & Metadata */}
-            <div className="copilot-rv-header">
-              <h1 className="copilot-rv-title">{topic.name}</h1>
-              <div className="copilot-rv-meta">
-                <span className="copilot-rv-meta-chip">{unit.title}</span>
-                <span className="copilot-rv-meta-sep">&middot;</span>
-                <DifficultyBadge level={topic.difficulty} />
-                <span className="copilot-rv-meta-sep">&middot;</span>
-                <span className="copilot-rv-meta-chip">&#x23F1; ~{topic.estimatedMinutes} min</span>
+            {/* Header Title & 3D Hologram Compass */}
+            <div className="copilot-rv-header flex items-center justify-between gap-4">
+              <div className="flex-1 min-w-0">
+                <h1 className="copilot-rv-title">{topic.name}</h1>
+                <div className="copilot-rv-meta">
+                  <span className="copilot-rv-meta-chip">{unit.title}</span>
+                  <span className="copilot-rv-meta-sep">&middot;</span>
+                  <DifficultyBadge level={topic.difficulty} />
+                  <span className="copilot-rv-meta-sep">&middot;</span>
+                  <span className="copilot-rv-meta-chip">&#x23F1; ~{topic.estimatedMinutes} min</span>
+                </div>
               </div>
+              <HologramCompass3D
+                difficulty={topic.difficulty}
+                isCompleted={topic.status === "completed"}
+                celebrating={celebrating}
+              />
             </div>
 
             {/* Tab Navigation */}

@@ -1070,11 +1070,11 @@ export async function callGroqJSON(
         console.log(`[Copilot] Requesting ${provider} model: ${model} (Correction Active: ${isCorrectionActive})`);
         
         let url = "";
-        let headers: Record<string, string> = { "Content-Type": "application/json" };
+        const headers: Record<string, string> = { "Content-Type": "application/json" };
         const safeSystemPrompt = activeSystemPrompt.toLowerCase().includes("json")
           ? activeSystemPrompt
           : `${activeSystemPrompt}\nReturn your response as a valid JSON object.`;
-        let bodyPayload: any = {
+        const bodyPayload: any = {
           model,
           messages: [
             { role: "system", content: safeSystemPrompt },

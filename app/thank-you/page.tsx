@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 
 export default function ThankYouPage() {
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[var(--color-canvas)]">
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-10 md:py-16 w-full">
+    <div className="w-full flex-1 min-h-full flex flex-col justify-between bg-[var(--color-canvas)]">
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 md:py-12 w-full flex-1 flex flex-col justify-center">
         <Breadcrumbs items={[{ label: "Thank You" }]} />
 
         <div className="bg-[var(--color-surface-card)] border border-[var(--color-hairline)] rounded-2xl p-8 md:p-12 shadow-sm text-center my-8 space-y-6">

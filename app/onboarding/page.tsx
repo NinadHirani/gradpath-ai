@@ -104,7 +104,7 @@ export default function OnboardingPage() {
   }
 
   async function handleContinue() {
-    let updatedVal = inputValue.trim();
+    const updatedVal = inputValue.trim();
     
     // Validation
     if (step.type === "text" && !updatedVal && step.id !== "semester") {

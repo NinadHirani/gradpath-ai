@@ -78,11 +78,11 @@ export default function StudyPathSetupPage() {
   };
 
   return (
-    <main className="container-premium section-spacing">
-      <div className="mx-auto max-w-2xl">
+    <div className="w-full flex-1 min-h-full flex flex-col container-premium section-spacing">
+      <div className="mx-auto max-w-2xl w-full">
         <div className="mb-8">
           <h1 className="text-3xl font-bold">New Study Plan</h1>
-          <p className="text-[var(--text-secondary)]">Let's build a path to your next big exam.</p>
+          <p className="text-[var(--text-secondary)]">Let&apos;s build a path to your next big exam.</p>
         </div>
 
         <div className="rounded-[16px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-8 shadow-sm">
@@ -201,6 +201,6 @@ export default function StudyPathSetupPage() {
           )}
         </div>
       </div>
-    </main>
+    </div>
   );
 }

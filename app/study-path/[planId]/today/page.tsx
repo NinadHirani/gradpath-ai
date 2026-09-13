@@ -102,12 +102,12 @@ export default function DailySessionPage() {
     }
   };
 
-  if (loading) return <div className="p-12 text-center text-[var(--text-secondary)]">Loading today's session...</div>;
+  if (loading) return <div className="p-12 text-center text-[var(--text-secondary)]">Loading today&apos;s session...</div>;
   if (tasks.length === 0) return <div className="p-12 text-center text-[var(--text-secondary)]">No tasks scheduled for today!</div>;
 
   return (
-    <main className="container-premium section-spacing">
-      <div className="mx-auto max-w-4xl space-y-8">
+    <div className="w-full flex-1 min-h-full flex flex-col container-premium section-spacing">
+      <div className="mx-auto max-w-4xl w-full space-y-8">
         {/* Progress Header */}
         <div className="flex items-center justify-between">
           <button 
@@ -168,7 +168,7 @@ export default function DailySessionPage() {
                 </div>
                 <div className="space-y-2">
                   <h3 className="text-3xl font-bold">Daily Goal Reached!</h3>
-                  <p className="text-[var(--text-secondary)]">You've completed all tasks for today. Your readiness score is increasing! 🔥</p>
+                  <p className="text-[var(--text-secondary)]">You&apos;ve completed all tasks for today. Your readiness score is increasing! 🔥</p>
                 </div>
                 <button 
                   onClick={() => router.push(`/study-path/${planId}`)}
@@ -247,6 +247,6 @@ export default function DailySessionPage() {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

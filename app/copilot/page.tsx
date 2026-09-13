@@ -13,9 +13,14 @@ import { getTopicState } from "@/lib/copilot-progress";
 import { CopilotSearchView } from "./CopilotSearchView";
 import { RoadmapMap } from "./RoadmapMap";
 import { TopicReadingView } from "./TopicReadingView";
+import { SpatialWaypoint3D } from "./components/SpatialWaypoint3D";
+import { ProgressDashboard } from "./ProgressDashboard";
+import { Compass, Map, Search, BarChart3, Sparkles } from "lucide-react";
+import "./copilot-3d.css";
 
 export default function CopilotPage() {
   const [activeReadingTopicId, setActiveReadingTopicId] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<"3d" | "road" | "dashboard" | "search">("3d");
 
   // Split-panel layout state
   const [leftPanelWidth, setLeftPanelWidth] = useState(290);     // px
@@ -408,6 +413,25 @@ export default function CopilotPage() {
     return null;
   }, [activeReadingTopicId, state.roadmap]);
 
+  const completedTopicsSet = useMemo(() => {
+    if (!state.roadmap) return new Set<string>();
+    return new Set(
+      state.roadmap.units
+        .flatMap((u) => u.topics)
+        .filter((t) => t.status === "completed")
+        .map((t) => t.id)
+    );
+  }, [state.roadmap]);
+
+  const firstIncompleteTopic = useMemo(() => {
+    if (!state.roadmap) return null;
+    return (
+      allTopicsList.find((item) => item.topic.status !== "completed")?.topic ||
+      allTopicsList[0]?.topic ||
+      null
+    );
+  }, [state.roadmap, allTopicsList]);
+
   // ── Drag/resize handlers ──
   const handleResizeStart = useCallback((e: React.MouseEvent) => {
     dragState.current = { dragging: true, startX: e.clientX, startWidth: leftPanelWidth };
@@ -490,7 +514,7 @@ export default function CopilotPage() {
           ) : state.roadmap ? (
             <>
               <div className="copilot-split-subject-row">
-                <div className="copilot-split-subject-name">
+                <div className="copilot-split-subject-name truncate">
                   {state.roadmap.subject}
                 </div>
                 <div className="copilot-split-pct">
@@ -516,7 +540,7 @@ export default function CopilotPage() {
                 </div>
                 <span className="copilot-split-prog-label">
                   {state.roadmap.units.flatMap((u) => u.topics).filter((t) => t.status === "completed").length}
-                  /{state.roadmap.units.flatMap((u) => u.topics).length} topics
+                  /{state.roadmap.units.flatMap((u) => u.topics).length}
                 </span>
               </div>
             </>
@@ -534,6 +558,7 @@ export default function CopilotPage() {
                 mode="trail"
                 activeUnitId={openUnitId}
                 onBack={() => setOpenUnitId(null)}
+                hideTopBar={true}
               />
             ) : (
               /* Snake Road */
@@ -542,6 +567,7 @@ export default function CopilotPage() {
                 onOpenTopic={(topic) => setActiveReadingTopicId(topic.id)}
                 mode="road"
                 onUnitClick={(unitId) => setOpenUnitId(unitId)}
+                hideTopBar={true}
               />
             )
           )}
@@ -550,7 +576,7 @@ export default function CopilotPage() {
             <div className="copilot-split-empty">
               <div className="copilot-split-empty-icon">🗺</div>
               <div className="copilot-split-empty-text">
-                Search a subject to generate your roadmap
+                Search a subject or pick a 3D satellite to generate your roadmap
               </div>
             </div>
           )}
@@ -578,11 +604,20 @@ export default function CopilotPage() {
         {/* Bottom tabs */}
         <div className="copilot-split-tabs">
           {[
-            { label: "Road Map", icon: "🗺", tab: "road" },
-            { label: "Study",    icon: "📖", tab: "study" },
-            { label: "Progress", icon: "📊", tab: "progress" },
+            { label: "3D Orbit",  icon: <Compass className="w-3 h-3" />,  tab: "3d" },
+            { label: "Road Map",  icon: <Map className="w-3 h-3" />,      tab: "road" },
+            { label: "Stats",     icon: <BarChart3 className="w-3 h-3" />, tab: "dashboard" },
+            { label: "Search",    icon: <Search className="w-3 h-3" />,   tab: "search" },
           ].map(({ label, icon, tab }) => (
-            <div key={tab} className={`copilot-split-tab ${!openUnitId && tab === "road" ? "active" : ""}`}>
+            <div
+              key={tab}
+              className={`copilot-split-tab ${viewMode === tab && !activeReadingTopic ? "active" : ""}`}
+              onClick={() => {
+                setViewMode(tab as any);
+                setActiveReadingTopicId(null);
+                if (tab === "3d" || tab === "road") setOpenUnitId(null);
+              }}
+            >
               <span>{icon}</span>
               {label}
             </div>
@@ -611,77 +646,15 @@ export default function CopilotPage() {
       {/* ── RIGHT PANEL ── */}
       <div className="copilot-split-right">
 
-        {/* Expand pill — shown only when left is collapsed */}
-        {isLeftCollapsed && (
+        {/* Expand pill — shown only when left is collapsed and reading view is NOT open */}
+        {isLeftCollapsed && !activeReadingTopic && (
           <button className="copilot-split-expand-btn" onClick={expandLeft} title="Expand sidebar">
             &#8250;
           </button>
         )}
 
-        {/* Reading view strip — shown when a topic is open */}
-        {activeReadingTopic && state.roadmap && (
-          <div className="copilot-rv-strip">
-            <button className="copilot-rv-back" onClick={() => setActiveReadingTopicId(null)}>
-              &#8592; Road
-            </button>
-            <div className="copilot-rv-breadcrumb">
-              <span>
-                {state.roadmap.units.find((u) => u.id === activeReadingTopic.unitId)?.title}
-              </span>
-              <span className="copilot-rv-sep">/</span>
-              <span className="copilot-rv-crumb-current">{activeReadingTopic.name}</span>
-            </div>
-            <div className="copilot-rv-unitprog">
-              <div className="copilot-rv-progtrack">
-                <div
-                  className="copilot-rv-progfill"
-                  style={{
-                    width: `${(() => {
-                      const unit = state.roadmap!.units.find((u) => u.id === activeReadingTopic.unitId)!;
-                      const sorted = [...unit.topics].sort((a, b) => a.recommendedOrder - b.recommendedOrder);
-                      const idx = sorted.findIndex((t) => t.id === activeReadingTopic.id);
-                      return ((idx + 1) / sorted.length) * 100;
-                    })()}%`,
-                  }}
-                />
-              </div>
-              <span className="copilot-rv-proglabel">
-                Topic{" "}
-                {(() => {
-                  const unit = state.roadmap!.units.find((u) => u.id === activeReadingTopic.unitId)!;
-                  const sorted = [...unit.topics].sort((a, b) => a.recommendedOrder - b.recommendedOrder);
-                  return sorted.findIndex((t) => t.id === activeReadingTopic.id) + 1;
-                })()}{" "}
-                of{" "}
-                {state.roadmap!.units.find((u) => u.id === activeReadingTopic.unitId)!.topics.length}
-              </span>
-            </div>
-            {/* Fullscreen toggle */}
-            <button
-              className="copilot-rv-fs-btn"
-              onClick={isLeftCollapsed ? expandLeft : collapseLeft}
-              title={isLeftCollapsed ? "Show sidebar" : "Fullscreen reading"}
-            >
-              {isLeftCollapsed ? "⤡" : "⤢"}
-            </button>
-          </div>
-        )}
-
-        {/* Home / Search (no active topic) */}
-        {!activeReadingTopic && (
-          <div className="copilot-split-home">
-            <CopilotSearchView
-              pipeline={state}
-              onSearchSubmit={handleSearchSubmit}
-              onSelectSavedSubject={(subj) => {
-                loadSubjectRoadmap(subj);
-              }}
-            />
-          </div>
-        )}
-
-        {/* Reading view (topic open) */}
-        {state.roadmap && state.step === "done" && activeTopicInfo && (
+        {/* ── Active Topic Reading View (clean header without duplicate outer strip) ── */}
+        {activeReadingTopic && state.roadmap && state.step === "done" && activeTopicInfo && (
           <TopicReadingView
             topic={activeTopicInfo.topic}
             unit={activeTopicInfo.unit}
@@ -711,7 +684,120 @@ export default function CopilotPage() {
             onUpdateNotes={(notes) =>
               handleUpdateTopicNotes(activeTopicInfo.topic.id, notes)
             }
+            onToggleCollapse={isLeftCollapsed ? expandLeft : collapseLeft}
+            isLeftCollapsed={isLeftCollapsed}
           />
+        )}
+
+        {/* ── Main View Modes when NOT reading a topic ── */}
+        {!activeReadingTopic && (
+          <>
+            {/* View Mode Top Header Bar when a roadmap is loaded */}
+            {state.roadmap && state.step === "done" && viewMode !== "search" && (
+              <div className="px-5 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)]/60 backdrop-blur-md flex items-center justify-between flex-wrap gap-3 shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-2.5 h-2.5 rounded-full bg-[#8251ee] shadow-[0_0_8px_#8251ee]" />
+                  <span className="font-bold text-sm text-[var(--text-primary)] truncate">
+                    {state.roadmap.subject}
+                  </span>
+                  <span className="text-xs text-[var(--text-muted)] hidden sm:inline">
+                    • {state.roadmap.units.length} Units • ~{state.roadmap.totalEstimatedHours || 0}h Study Path
+                  </span>
+                </div>
+
+                {/* View Mode Switcher Pills */}
+                <div className="copilot-view-switch">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("3d")}
+                    className={`copilot-view-switch-btn ${viewMode === "3d" ? "active" : ""}`}
+                  >
+                    <Compass className="w-3.5 h-3.5 text-[#a855f7]" />
+                    <span>3D Waypoint Orbit</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("road")}
+                    className={`copilot-view-switch-btn ${viewMode === "road" ? "active" : ""}`}
+                  >
+                    <Map className="w-3.5 h-3.5" />
+                    <span>2D Road</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("dashboard")}
+                    className={`copilot-view-switch-btn ${viewMode === "dashboard" ? "active" : ""}`}
+                  >
+                    <BarChart3 className="w-3.5 h-3.5" />
+                    <span>Progress HUD</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("search")}
+                    className="copilot-view-switch-btn"
+                  >
+                    <Search className="w-3.5 h-3.5" />
+                    <span>New Search</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Mode 1: 3D Spatial Waypoint Journey */}
+            {state.roadmap && state.step === "done" && viewMode === "3d" && (
+              <div className="flex-1 p-4 sm:p-6 flex flex-col min-h-0 overflow-hidden">
+                <SpatialWaypoint3D
+                  roadmap={state.roadmap}
+                  onOpenTopic={(topic) => setActiveReadingTopicId(topic.id)}
+                  onUnitClick={(unitId) => setOpenUnitId(unitId)}
+                  activeTopicId={activeReadingTopicId}
+                />
+              </div>
+            )}
+
+            {/* Mode 2: 2D Full Road View */}
+            {state.roadmap && state.step === "done" && viewMode === "road" && (
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+                <div className="max-w-md mx-auto">
+                  <RoadmapMap
+                    roadmap={state.roadmap}
+                    onOpenTopic={(topic) => setActiveReadingTopicId(topic.id)}
+                    mode="road"
+                    onUnitClick={(unitId) => setOpenUnitId(unitId)}
+                    hideTopBar={false}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Mode 3: Progress Dashboard */}
+            {state.roadmap && state.step === "done" && viewMode === "dashboard" && (
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+                <ProgressDashboard
+                  roadmap={state.roadmap}
+                  completedTopics={completedTopicsSet}
+                  onSelectTopic={(topic) => setActiveReadingTopicId(topic.id)}
+                  onGoToReading={() => {
+                    if (firstIncompleteTopic) setActiveReadingTopicId(firstIncompleteTopic.id);
+                  }}
+                />
+              </div>
+            )}
+
+            {/* Mode 4 or Default: Search / Discovery View */}
+            {((!state.roadmap || state.step !== "done") || viewMode === "search") && (
+              <div className="copilot-split-home">
+                <CopilotSearchView
+                  pipeline={state}
+                  onSearchSubmit={handleSearchSubmit}
+                  onSelectSavedSubject={(subj) => {
+                    loadSubjectRoadmap(subj);
+                    setViewMode("3d");
+                  }}
+                />
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

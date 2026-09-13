@@ -120,7 +120,7 @@ export default function Home() {
   };
 
   return (
-    <main className="flex flex-col flex-1 min-h-0 overflow-hidden p-0 m-0 bg-transparent">
+    <div className="flex flex-col flex-1 min-h-0 h-full w-full overflow-hidden p-0 m-0 bg-transparent">
       <style dangerouslySetInnerHTML={{ __html: `
         .gradpath-main {
           overflow-y: hidden !important;
@@ -224,6 +224,6 @@ export default function Home() {
           </Suspense>
         </ErrorBoundary>
       </div>
-    </main>
+    </div>
   );
 }

@@ -14,9 +14,10 @@ interface RoadmapMapProps {
   // trail mode only
   activeUnitId?: string;
   onBack?: () => void;
+  hideTopBar?: boolean;
 }
 
-export function RoadmapMap({ roadmap, onOpenTopic, mode, onUnitClick, activeUnitId, onBack }: RoadmapMapProps) {
+export function RoadmapMap({ roadmap, onOpenTopic, mode, onUnitClick, activeUnitId, onBack, hideTopBar = false }: RoadmapMapProps) {
   const allTopics = useMemo(() => roadmap.units.flatMap((u) => u.topics), [roadmap]);
 
   if (mode === "trail" && activeUnitId) {
@@ -25,31 +26,33 @@ export function RoadmapMap({ roadmap, onOpenTopic, mode, onUnitClick, activeUnit
   }
 
   // Road mode — snake path, glass cards, checkpoint nodes
-  const checkpointX = (i: number) => (i % 2 === 0 ? 80 : 320);
-  const checkpointY = (i: number) => 60 + i * 200;
-  const svgHeight = 60 + roadmap.units.length * 200;
+  const checkpointX = (i: number) => (i % 2 === 0 ? 55 : 225);
+  const checkpointY = (i: number) => 50 + i * 180;
+  const svgHeight = 50 + roadmap.units.length * 180;
 
   const completedCount = allTopics.filter((t) => t.status === "completed").length;
   const pct = allTopics.length > 0 ? Math.round((completedCount / allTopics.length) * 100) : 0;
 
   return (
-    <div className="copilot-map-root py-6">
-      {/* Top bar */}
-      <div className="copilot-map-topbar">
-        <div className="copilot-map-subject">
-          <div className="copilot-map-subject-title">{roadmap.subject}</div>
-          <div className="copilot-map-subject-sub">
-            {roadmap.units.length} units &middot; {roadmap.totalEstimatedHours || 0}h total
+    <div className="copilot-map-root py-4">
+      {/* Top bar (only if not hidden) */}
+      {!hideTopBar && (
+        <div className="copilot-map-topbar">
+          <div className="copilot-map-subject">
+            <div className="copilot-map-subject-title">{roadmap.subject}</div>
+            <div className="copilot-map-subject-sub">
+              {roadmap.units.length} units &middot; {roadmap.totalEstimatedHours || 0}h total
+            </div>
           </div>
+          <div className="copilot-map-pct">{pct}%</div>
         </div>
-        <div className="copilot-map-pct">{pct}%</div>
-      </div>
+      )}
 
       {/* Road SVG + Glass cards together */}
       <div className="copilot-map-stage" style={{ height: svgHeight }}>
         <svg
           width="100%"
-          viewBox={`0 0 400 ${svgHeight}`}
+          viewBox={`0 0 280 ${svgHeight}`}
           className="copilot-map-svg"
           role="img"
           aria-label={`Study roadmap for ${roadmap.subject}`}
@@ -84,16 +87,16 @@ export function RoadmapMap({ roadmap, onOpenTopic, mode, onUnitClick, activeUnit
           ))}
         </svg>
 
-        {/* Glass label cards — positioned absolutely beside each checkpoint */}
+        {/* Glass label cards — positioned beside each checkpoint without horizontal overflow */}
         {roadmap.units.map((unit, i) => {
           const cx = checkpointX(i);
           const cy = checkpointY(i);
           const unitState = getUnitState(unit, allTopics, roadmap);
           const completedTopics = unit.topics.filter((t) => t.status === "completed").length;
 
-          const cardOnRight = cx < 200;
-          const cardLeft = cardOnRight ? "calc(50% + 40px)" : undefined;
-          const cardRight = cardOnRight ? undefined : "calc(50% + 40px)";
+          const cardOnRight = cx < 140;
+          const cardLeft = cardOnRight ? "88px" : "10px";
+          const cardRight = cardOnRight ? "10px" : "88px";
           const topPct = (cy / svgHeight) * 100;
 
           return (
@@ -107,14 +110,14 @@ export function RoadmapMap({ roadmap, onOpenTopic, mode, onUnitClick, activeUnit
                 top: `calc(${topPct}% - 26px)`,
                 left: cardLeft,
                 right: cardRight,
-                width: 170,
+                maxWidth: 180,
               }}
               onClick={() =>
                 unitState !== "locked" && onUnitClick?.(unit.id)
               }
             >
               <div className="copilot-map-card-num">Unit {unit.unitNumber}</div>
-              <div className="copilot-map-card-name">{unit.title}</div>
+              <div className="copilot-map-card-name" style={{ wordBreak: "break-word" }}>{unit.title}</div>
               <div className="copilot-map-card-meta">
                 {unitState === "completed" &&
                   `Completed · ${unit.topics.length}/${unit.topics.length}`}

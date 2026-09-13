@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Send, Paperclip, Zap } from "lucide-react";
+import { Send, Paperclip, Zap, BookOpen, Globe, ChevronDown } from "lucide-react";
 import { RoadmapTree } from "./CopilotWidgets";
 import { PromptBlock } from "./PromptWidgets";
 import type { RoadmapTopic, TopicExpansion } from "@/lib/copilot-types";
@@ -280,7 +280,35 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
   const searchParams = useSearchParams();
   const initialSessionId = searchParams?.get("session") || null;
 
-  const content = modeContent[activeMode];
+  const [currentMode, setCurrentMode] = useState<ChatMode>(activeMode || "study");
+  const [showModeMenu, setShowModeMenu] = useState(false);
+  const modeDropdownRef = useRef<HTMLDivElement>(null);
+
+  const content = modeContent[currentMode] || modeContent.study;
+
+  useEffect(() => {
+    if (activeMode) {
+      setCurrentMode(activeMode);
+    }
+  }, [activeMode]);
+
+  const handleSelectMode = (newMode: ChatMode) => {
+    setCurrentMode(newMode);
+    setShowModeMenu(false);
+    localStorage.setItem("chat_mode", newMode);
+    window.dispatchEvent(new CustomEvent("chat_mode_change", { detail: newMode }));
+  };
+
+  useEffect(() => {
+    if (!showModeMenu) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (modeDropdownRef.current && !modeDropdownRef.current.contains(e.target as Node)) {
+        setShowModeMenu(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [showModeMenu]);
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "welcome",
@@ -528,7 +556,7 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: isELI5 ? `ELI5: ${messageText.replace(/eli5/i, "").trim()}` : messageText,
-          mode: activeMode,
+          mode: currentMode,
           useRag: true,
           sessionId: sessionId || undefined
         }),
@@ -617,6 +645,17 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
+      const val = inputValue.trim().toLowerCase();
+      if (val === "/study") {
+        handleSelectMode("study");
+        setInputValue("");
+        return;
+      }
+      if (val === "/deep" || val === "/deepexplore") {
+        handleSelectMode("deepExplore");
+        setInputValue("");
+        return;
+      }
       handleSendMessage();
     }
   };
@@ -832,6 +871,55 @@ export default function ChatPanel({ activeMode, documents = [], onRequestUpload,
               <span>{documents.filter(d => d.status === "ready").length}</span>
             </button>
           )}
+
+          {/* Mode Selector in type bar */}
+          <div className="composer-mode-wrapper" ref={modeDropdownRef}>
+            <button
+              type="button"
+              className={`composer-mode-btn ${currentMode === "deepExplore" ? "deep-mode" : "study-mode"}`}
+              onClick={() => setShowModeMenu(!showModeMenu)}
+              title={`Current Mode: ${currentMode === "deepExplore" ? "DeepExplore (Academic Research)" : "Study Mode (Concept Breakdown)"}. Click to switch.`}
+            >
+              {currentMode === "deepExplore" ? <Globe size={13} /> : <BookOpen size={13} />}
+              <span className="hidden sm:inline">
+                {currentMode === "deepExplore" ? "DeepExplore" : "Study Mode"}
+              </span>
+              <ChevronDown size={11} className={`composer-mode-chevron ${showModeMenu ? "rotate-180" : ""}`} />
+            </button>
+
+            {showModeMenu && (
+              <div className="composer-mode-menu">
+                <button
+                  type="button"
+                  className={`composer-mode-option ${currentMode === "study" ? "active" : ""}`}
+                  onClick={() => handleSelectMode("study")}
+                >
+                  <div className="composer-mode-opt-icon study">
+                    <BookOpen size={14} />
+                  </div>
+                  <div className="composer-mode-meta">
+                    <span className="composer-mode-opt-title">Study Mode</span>
+                    <span className="composer-mode-opt-desc">Fast intuition & syllabus breakdowns</span>
+                  </div>
+                  {currentMode === "study" && <span className="composer-mode-check">✓</span>}
+                </button>
+                <button
+                  type="button"
+                  className={`composer-mode-option ${currentMode === "deepExplore" ? "active" : ""}`}
+                  onClick={() => handleSelectMode("deepExplore")}
+                >
+                  <div className="composer-mode-opt-icon deep">
+                    <Globe size={14} />
+                  </div>
+                  <div className="composer-mode-meta">
+                    <span className="composer-mode-opt-title">DeepExplore</span>
+                    <span className="composer-mode-opt-desc">Academic research & deep analysis</span>
+                  </div>
+                  {currentMode === "deepExplore" && <span className="composer-mode-check">✓</span>}
+                </button>
+              </div>
+            )}
+          </div>
 
           <input
             type="text"

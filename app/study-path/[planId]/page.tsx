@@ -23,11 +23,11 @@ export default async function StudyPathPage({ params }: { params: Promise<{ plan
   }
 
   return (
-    <main className="container-premium section-spacing">
-      <div className="mx-auto max-w-5xl space-y-8">
+    <div className="w-full flex-1 min-h-full flex flex-col container-premium section-spacing">
+      <div className="mx-auto max-w-5xl w-full space-y-8">
         <StudyPathHeader plan={plan} />
         <ViewTabs plan={plan} />
       </div>
-    </main>
+    </div>
   );
 }

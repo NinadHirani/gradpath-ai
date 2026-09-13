@@ -1,11 +1,18 @@
 /* ── Onboarding Page Shell ── */
 .onboarding-page {
+  width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
+  flex: 1;
   background: var(--color-canvas);
   display: flex;
   flex-direction: column;
   font-family: var(--font-sans), system-ui, sans-serif;
   color: var(--color-ink);
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* ── Topbar ── */

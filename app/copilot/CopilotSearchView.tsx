@@ -1,7 +1,8 @@
-"use client";
-
 import React, { useState, useEffect } from "react";
 import type { CopilotPipelineState } from "@/lib/copilot-types";
+import { KnowledgeUniverse3D } from "./components/KnowledgeUniverse3D";
+import { Sparkles, Search, Compass, Layers, BookOpen, Clock, ArrowRight } from "lucide-react";
+import "./copilot-3d.css";
 
 interface ActiveRoadmapItem {
   subject: string;
@@ -175,6 +176,7 @@ export function CopilotSearchView({
   const [activeTab, setActiveTab] = useState<DisciplineTab>("all");
   const [savedSubjects, setSavedSubjects] = useState<ActiveRoadmapItem[]>([]);
   const [loadingSaved, setLoadingSaved] = useState(false);
+  const [showUniverse3D, setShowUniverse3D] = useState(true);
 
   useEffect(() => {
     async function loadSaved() {
@@ -226,35 +228,50 @@ export function CopilotSearchView({
     onSearchSubmit(card.name);
   };
 
+  const handle3DSelect = (subjectName: string) => {
+    setQuery(subjectName);
+    setInputMode("course");
+    onSearchSubmit(subjectName);
+  };
+
   const displayedSubjects = DISCIPLINE_SUBJECTS[activeTab] || DISCIPLINE_SUBJECTS.all;
 
   return (
-    <div className="copilot-search-view-container max-w-4xl mx-auto py-10 px-4 sm:px-6">
+    <div className="copilot-search-view-container max-w-5xl mx-auto py-8 px-4 sm:px-6">
       
+      {/* ── Interactive 3D Knowledge Universe Hero ── */}
+      {showUniverse3D && (
+        <KnowledgeUniverse3D onSelectSubject={handle3DSelect} />
+      )}
+
       {/* ── Editorial Header ── */}
-      <div className="text-center mb-9">
-        <h1 className="copilot-search-hero-title mb-3">
+      <div className="text-center mb-7">
+        <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#8251ee]/10 border border-[#8251ee]/30 rounded-full text-xs font-semibold text-[#a855f7] mb-3">
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>Spatial AI Curriculum Compass</span>
+        </div>
+        <h1 className="copilot-search-hero-title mb-2 text-3xl sm:text-4xl font-extrabold tracking-tight">
           Academic Copilot
         </h1>
         <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl mx-auto leading-relaxed mb-6">
-          Turns any university syllabus, course curriculum, or custom topic into a week-by-week study path — units, topic deep dives, and an exam-ready schedule.
+          Transforms any university syllabus, course curriculum, or exam outline into an interactive week-by-week study path with topic deep dives and 3D progress tracking.
         </p>
 
         {/* ── 3-Step Milestone Stepper ── */}
         <div className="copilot-stepper-wrap">
           <div className="copilot-stepper-item active">
             <span className="copilot-stepper-num">1</span>
-            <span>Search a subject</span>
+            <span>Search or Click 3D Orb</span>
           </div>
           <div className="copilot-stepper-line" />
           <div className="copilot-stepper-item">
             <span className="copilot-stepper-num">2</span>
-            <span>Get your roadmap</span>
+            <span>Get 3D / 2D Roadmap</span>
           </div>
           <div className="copilot-stepper-line" />
           <div className="copilot-stepper-item">
             <span className="copilot-stepper-num">3</span>
-            <span>Work through it, topic by topic</span>
+            <span>Master Topic by Topic</span>
           </div>
         </div>
       </div>
@@ -281,33 +298,41 @@ export function CopilotSearchView({
             </button>
           </div>
 
-          <span className="text-xs text-[var(--text-muted)] font-medium">
-            Global Curricula • Multi-University
-          </span>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setShowUniverse3D(!showUniverse3D)}
+              className="text-xs text-[#a855f7] hover:underline font-medium flex items-center gap-1 cursor-pointer"
+            >
+              <Compass className="w-3.5 h-3.5" />
+              <span>{showUniverse3D ? "Hide 3D Galaxy" : "Show 3D Galaxy"}</span>
+            </button>
+            <span className="text-xs text-[var(--text-muted)] font-medium hidden sm:inline">
+              Global Curricula • Multi-University
+            </span>
+          </div>
         </div>
 
         {/* Mode 1: Single Line Course Search */}
         {inputMode === "course" ? (
           <form onSubmit={handleStandardSubmit} className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[var(--text-muted)]">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
+              <div className="copilot-search-icon-pos">
+                <Search className="w-4 h-4" />
               </div>
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Theory of Computation, Semester 6"
+                placeholder="e.g. Data Structures & Algorithms, Semester 4"
                 disabled={isSearching}
-                className="w-full pl-11 pr-4 py-3.5 bg-[var(--bg-input)] border border-[var(--border-default)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-primary)] focus:ring-1 focus:ring-[var(--accent-primary)] transition-all text-sm font-normal"
+                className="copilot-search-input-glass"
               />
             </div>
             <button
               type="submit"
               disabled={isSearching || !query.trim()}
-              className="px-6 py-3.5 bg-[#8251ee] hover:bg-[#7342df] active:scale-[0.99] disabled:opacity-50 text-white font-medium text-sm rounded-xl transition-all shadow-md flex items-center justify-center min-w-[150px] shrink-0"
+              className="px-6 py-3.5 bg-[#8251ee] hover:bg-[#7342df] active:scale-[0.99] disabled:opacity-50 text-white font-semibold text-sm rounded-xl transition-all shadow-md flex items-center justify-center min-w-[160px] shrink-0 cursor-pointer"
             >
               {isSearching ? (
                 <span className="flex items-center space-x-2">
@@ -318,7 +343,10 @@ export function CopilotSearchView({
                   <span>Generating...</span>
                 </span>
               ) : (
-                <span>Generate roadmap</span>
+                <span className="flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4" />
+                  <span>Generate Roadmap</span>
+                </span>
               )}
             </button>
           </form>
@@ -451,7 +479,7 @@ export function CopilotSearchView({
               key={item.id}
               onClick={() => handleCardClick(item)}
               disabled={isSearching}
-              className="copilot-subject-card bg-[var(--bg-secondary)] border border-[var(--border-subtle)] rounded-xl p-3.5 text-left flex flex-col justify-between min-h-[92px] group cursor-pointer"
+              className="copilot-subject-card copilot-3d-card-interactive bg-[var(--bg-secondary)] border border-[var(--border-subtle)] rounded-xl p-3.5 text-left flex flex-col justify-between min-h-[92px] group cursor-pointer"
             >
               <div className="flex items-center justify-between w-full mb-2">
                 <div className="copilot-subject-badge-icon">
@@ -494,7 +522,7 @@ export function CopilotSearchView({
                 <button
                   key={item.subject}
                   onClick={() => onSelectSavedSubject(item.subject)}
-                  className="copilot-continue-card p-4 bg-[var(--bg-secondary)] border border-[var(--border-subtle)] rounded-xl text-left flex items-center justify-between group cursor-pointer"
+                  className="copilot-continue-card copilot-3d-card-interactive p-4 bg-[var(--bg-secondary)] border border-[var(--border-subtle)] rounded-xl text-left flex items-center justify-between group cursor-pointer"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     {/* SVG Radial Meter */}

@@ -3,7 +3,12 @@
    ============================================================================ */
 
 .studioRoot {
-  min-height: 100vh;
+  width: 100%;
+  min-height: 100%;
+  min-height: 100dvh;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   background: #08090e;
   background-image: 
     radial-gradient(at 0% 0%, rgba(130, 81, 238, 0.12) 0px, transparent 50%),
@@ -11,7 +16,7 @@
     linear-gradient(180deg, #090a10 0%, #06070a 100%);
   color: #e2e8f0;
   font-family: var(--font-sans, Inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  padding: 1.5rem 1rem 3rem;
+  padding: 1.25rem 1rem 2.5rem;
   position: relative;
   box-sizing: border-box;
   overflow-x: hidden;
@@ -31,7 +36,11 @@
 
 .studioContainer {
   max-width: 1400px;
+  width: 100%;
   margin: 0 auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 /* ── Top Header Bar ────────────────────────────────────────────────────────── */

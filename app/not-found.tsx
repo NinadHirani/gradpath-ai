@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--color-canvas)] px-4 text-center py-20">
+    <div className="w-full flex-1 min-h-full flex flex-col items-center justify-center bg-[var(--color-canvas)] px-4 text-center py-12">
       <div className="max-w-md w-full bg-[var(--color-surface-card)] border border-[var(--color-hairline)] rounded-2xl p-8 sm:p-10 shadow-xl space-y-6">
         <div className="flex justify-center">
           <Image

@@ -91,8 +91,8 @@ function CheckoutContent() {
   };
 
   return (
-    <div className="min-h-screen px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-md rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-8 shadow-[var(--shadow-lg)]">
+    <div className="w-full flex-1 min-h-full flex flex-col items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
+      <div className="mx-auto max-w-md w-full rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-6 sm:p-8 shadow-[var(--shadow-lg)]">
         <h1 className="mb-2 text-3xl font-bold text-[var(--text-primary)]">Checkout</h1>
         <p className="mb-8 text-[var(--text-secondary)]">Complete your Premium subscription</p>
 

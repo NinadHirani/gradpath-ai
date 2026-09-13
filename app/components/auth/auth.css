@@ -100,14 +100,20 @@
 /* ── Page Layout ────────────────────────────────────────── */
 .auth-page {
   background: var(--auth-bg-page);
-  min-height: calc(100vh - 48px); /* fits inside sidebar shell, below TopBar */
-  min-height: calc(100dvh - 48px);
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 3.5rem 1rem 2.5rem;
+  box-sizing: border-box;
   font-family: var(--auth-font-sans);
+  -webkit-overflow-scrolling: touch;
 }
 
 /* ── Background Academic Doodles ────────────────────────── */

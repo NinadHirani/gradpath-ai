@@ -106,7 +106,7 @@ const COMPARISON = [
 
 export default function AboutPageClient() {
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[var(--color-canvas)]">
+    <div className="w-full flex-1 min-h-full flex flex-col justify-between bg-[var(--color-canvas)]">
       <main className="page-container-grid w-full">
         <Breadcrumbs items={[{ label: "About Us" }]} />
 
@@ -204,7 +204,7 @@ export default function AboutPageClient() {
           </div>
 
           <div className="standard-card overflow-x-auto p-0">
-            <table className="w-full text-left border-collapse text-xs sm:text-sm">
+            <table className="w-full min-w-[540px] text-left border-collapse text-xs sm:text-sm">
               <thead>
                 <tr className="border-b border-[var(--color-hairline)] bg-[var(--color-surface-strong)]">
                   <th className="p-4 font-semibold text-[var(--color-ink)] w-1/3">Capability</th>

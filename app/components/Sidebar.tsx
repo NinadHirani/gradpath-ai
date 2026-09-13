@@ -3,12 +3,13 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!isSupabaseConfigured ? false : true);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const [resourcesOpen, setResourcesOpen] = useState(false);
@@ -16,10 +17,7 @@ export default function Sidebar() {
   const supabase = getSupabaseClient();
 
   useEffect(() => {
-    if (!isSupabaseConfigured) {
-      setLoading(false);
-      return;
-    }
+    if (!isSupabaseConfigured) return;
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
       setLoading(false);
@@ -103,6 +101,7 @@ export default function Sidebar() {
 
         {/* ── Primary nav ── */}
         <nav className="sidebar-nav">
+          <div className="sidebar-section-label">Core Tools</div>
           {navItems.map((item) => (
             <SidebarItem
               key={item.href}
@@ -110,12 +109,12 @@ export default function Sidebar() {
               active={isItemActive(item.href)}
               onClick={() => {
                 setMobileOpen(false);
-                setResourcesOpen(false);
               }}
             />
           ))}
 
-          {/* ── Resources flyout / accordion item ── */}
+          {/* ── Resources & Company ── */}
+          <div className="sidebar-section-label" style={{ marginTop: "12px" }}>Resources & Company</div>
           <div className="resources-item-wrapper">
             <button
               type="button"
@@ -124,42 +123,22 @@ export default function Sidebar() {
               aria-expanded={resourcesOpen}
             >
               <i className="ti ti-books sidebar-icon" aria-hidden="true" />
-              <span className="sidebar-label">Resources</span>
+              <span className="sidebar-label">Resources & Info</span>
               <i className={`ti ti-chevron-right resources-chevron ${resourcesOpen ? "open" : ""}`} aria-hidden="true" />
             </button>
 
-            {/* Desktop Floating Flyout */}
-            <div className={`resources-flyout ${resourcesOpen ? "is-open" : ""}`}>
-              <div className="resources-flyout-header">Resources & Info</div>
+            {/* Desktop & Mobile Inline Accordion Submenu */}
+            <div className={`resources-accordion-list ${resourcesOpen ? "open" : ""}`}>
               {resourceItems.map((res) => (
                 <Link
                   key={res.href}
                   href={res.href}
-                  className={`resources-flyout-item ${isItemActive(res.href) ? "active" : ""}`}
+                  className={`resources-accordion-item ${isItemActive(res.href) ? "active" : ""}`}
                   onClick={() => {
                     setMobileOpen(false);
-                    setResourcesOpen(false);
                   }}
                 >
-                  <i className={`ti ti-${res.icon}`} aria-hidden="true" />
-                  <span>{res.label}</span>
-                </Link>
-              ))}
-            </div>
-
-            {/* Mobile Inline Submenu */}
-            <div className={`resources-mobile-menu ${resourcesOpen ? "open" : ""}`}>
-              {resourceItems.map((res) => (
-                <Link
-                  key={res.href}
-                  href={res.href}
-                  className={`resources-mobile-item ${isItemActive(res.href) ? "active" : ""}`}
-                  onClick={() => {
-                    setMobileOpen(false);
-                    setResourcesOpen(false);
-                  }}
-                >
-                  <i className={`ti ti-${res.icon}`} aria-hidden="true" />
+                  <i className={`ti ti-${res.icon}`} aria-hidden="true" style={{ fontSize: "14px" }} />
                   <span>{res.label}</span>
                 </Link>
               ))}
@@ -167,8 +146,12 @@ export default function Sidebar() {
           </div>
         </nav>
 
-        {/* ── Profile slot ── */}
+        {/* ── Profile & Theme slot ── */}
         <div className="sidebar-bottom">
+          <div style={{ padding: "4px 14px 8px 14px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <span style={{ fontSize: "11px", fontWeight: 600, color: "var(--color-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Theme</span>
+            <ThemeToggle />
+          </div>
           <div className="sidebar-profile-container">
             <div className="sidebar-profile-details">
               <div className="sidebar-avatar">

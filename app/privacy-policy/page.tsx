@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-[var(--color-canvas)]">
+    <div className="w-full flex-1 min-h-full flex flex-col justify-between bg-[var(--color-canvas)]">
       <main className="page-container-content w-full">
         <Breadcrumbs items={[{ label: "Privacy Policy" }]} />
 

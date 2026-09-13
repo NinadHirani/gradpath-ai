@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";
+import RightChatSidebar from "./RightChatSidebar";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -11,7 +12,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const isStandalone = pathname.startsWith("/onboarding") || pathname.startsWith("/auth");
 
   if (isStandalone) {
-    return <>{children}</>;
+    return <div className="gradpath-standalone-shell">{children}</div>;
   }
 
   return (
@@ -21,6 +22,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <TopBar />
         {children}
       </main>
+      <RightChatSidebar />
     </div>
   );
 }

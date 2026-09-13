@@ -41,15 +41,15 @@ export default async function SharePlanPage({ params }: { params: Promise<{ plan
   const completedTopics = plan.topics?.filter((t: any) => t.status === 'completed').length || 0;
 
   return (
-    <main className="container-premium section-spacing">
-      <div className="mx-auto max-w-2xl text-center space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <div className="w-full flex-1 min-h-full flex flex-col container-premium section-spacing">
+      <div className="mx-auto max-w-2xl w-full text-center space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
         <div className="space-y-4">
           <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[rgba(16,163,249,0.1)] text-3xl">
              🔥
           </div>
           <h1 className="text-4xl font-bold">My Study Progress</h1>
           <p className="text-[var(--text-secondary)] text-lg">
-            I'm preparing for <span className="text-[var(--text-primary)] font-bold">{plan.exam_name}</span> using GradePath AI.
+            I&apos;m preparing for <span className="text-[var(--text-primary)] font-bold">{plan.exam_name}</span> using GradePath AI.
           </p>
         </div>
 
@@ -87,6 +87,6 @@ export default async function SharePlanPage({ params }: { params: Promise<{ plan
           </p>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

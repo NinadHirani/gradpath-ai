@@ -13,10 +13,9 @@ interface CheckResult {
 
 export default function AuthDebugPage() {
   const [checks, setChecks] = useState<CheckResult[]>([]);
-  const [running, setRunning] = useState(false);
+  const [running, setRunning] = useState(true);
 
   const runChecks = async () => {
-    setRunning(true);
     const results: CheckResult[] = [];
 
     // 1. Check Supabase URL
@@ -92,7 +91,10 @@ export default function AuthDebugPage() {
   };
 
   useEffect(() => {
-    runChecks();
+    const timer = setTimeout(() => {
+      runChecks();
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const handleTestGoogle = async () => {
