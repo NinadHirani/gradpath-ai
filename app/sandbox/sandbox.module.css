@@ -10,10 +10,11 @@
     radial-gradient(at 100% 100%, rgba(56, 189, 248, 0.08) 0px, transparent 50%),
     linear-gradient(180deg, #090a10 0%, #06070a 100%);
   color: #e2e8f0;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans, Inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   padding: 24px 28px 48px;
   position: relative;
   box-sizing: border-box;
+  overflow-x: hidden;
 }
 
 .studioContainer {
@@ -61,6 +62,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .headerTitleGroup p {
@@ -132,7 +134,7 @@
 /* ── Main Two-Column Studio Layout ─────────────────────────────────────────── */
 .studioLayout {
   display: grid;
-  grid-template-columns: minmax(480px, 1.25fr) minmax(400px, 1fr);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   gap: 24px;
   align-items: start;
 }
@@ -140,6 +142,9 @@
 @media (max-width: 1024px) {
   .studioLayout {
     grid-template-columns: 1fr;
+  }
+  .consolePanel {
+    position: static;
   }
 }
 
@@ -392,28 +397,31 @@
 
 .segmentedPills {
   display: flex;
-  gap: 6px;
+  gap: 4px;
   background: rgba(6, 8, 14, 0.7);
   border: 1px solid rgba(255, 255, 255, 0.06);
   padding: 4px;
   border-radius: 8px;
   flex-wrap: wrap;
+  overflow: hidden;
 }
 
 .segmentedBtn {
-  flex: 1;
-  min-width: 70px;
-  padding: 7px 10px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 7px 8px;
   background: transparent;
   border: none;
   border-radius: 6px;
-  font-size: 0.75rem;
+  font-size: 0.73rem;
   font-weight: 600;
   color: #94a3b8;
   cursor: pointer;
   transition: all 0.15s ease;
   text-align: center;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .segmentedBtn:hover {
@@ -866,4 +874,265 @@
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+/* ============================================================================
+   Mobile & Tablet Responsive Overrides
+   ============================================================================ */
+
+@media (max-width: 768px) {
+  .studioRoot {
+    padding: 16px 14px 40px;
+  }
+
+  .topBar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+  }
+
+  .headerLeft {
+    gap: 12px;
+  }
+
+  .terminalIconWrapper {
+    width: 38px;
+    height: 38px;
+  }
+
+  .headerTitleGroup h1 {
+    font-size: 1.1rem;
+    gap: 8px;
+  }
+
+  .headerTitleGroup p {
+    font-size: 0.75rem;
+  }
+
+  .terminalTag {
+    font-size: 0.62rem;
+    padding: 3px 8px;
+  }
+
+  .studioLayout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .panelCard {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .sectionHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+
+  .topicInput {
+    padding: 10px 12px;
+    font-size: 0.85rem;
+  }
+
+  .customInstructionsInput {
+    padding: 8px 12px;
+    font-size: 0.78rem;
+    margin-bottom: 10px;
+  }
+
+  .presetChipsRow {
+    gap: 6px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .presetChipsRow::-webkit-scrollbar {
+    display: none;
+  }
+
+  .presetChip {
+    flex-shrink: 0;
+  }
+
+  .modeGrid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .modeCard {
+    padding: 10px 12px;
+  }
+
+  .modeName {
+    font-size: 0.76rem;
+  }
+
+  .modeHint {
+    font-size: 0.66rem;
+  }
+
+  .controlsGrid {
+    gap: 14px;
+  }
+
+  .controlRowLabel {
+    font-size: 0.68rem;
+  }
+
+  .segmentedPills {
+    gap: 3px;
+    padding: 3px;
+  }
+
+  .segmentedBtn {
+    padding: 6px 6px;
+    font-size: 0.68rem;
+  }
+
+  .guardrailChips {
+    gap: 6px;
+  }
+
+  .guardrailChip {
+    padding: 5px 10px;
+    font-size: 0.7rem;
+  }
+
+  .buildBtn {
+    padding: 13px 16px;
+    font-size: 0.85rem;
+    border-radius: 10px;
+  }
+
+  /* Console Panel */
+  .consolePanel {
+    position: static;
+  }
+
+  .consoleCard {
+    border-radius: 12px;
+  }
+
+  .consoleHeader {
+    padding: 10px 14px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .consoleMetrics {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .metricBadge {
+    font-size: 0.62rem;
+    padding: 2px 6px;
+  }
+
+  .canvasBody {
+    padding: 14px;
+    min-height: 160px;
+  }
+
+  .promptTextContent {
+    font-size: 0.78rem;
+    padding: 12px;
+  }
+
+  .livePreviewBanner {
+    font-size: 0.62rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .consoleActionBar {
+    padding: 10px 14px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .actionButtonGroup {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .actionBtn {
+    padding: 6px 10px;
+    font-size: 0.72rem;
+  }
+
+  .launchStudyAiBtn {
+    width: 100%;
+    justify-content: center;
+    padding: 10px 16px;
+    font-size: 0.78rem;
+  }
+
+  /* Library */
+  .libraryPanel {
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .savedList {
+    max-height: 200px;
+  }
+}
+
+@media (max-width: 420px) {
+  .studioRoot {
+    padding: 12px 10px 32px;
+  }
+
+  .headerTitleGroup h1 {
+    font-size: 0.95rem;
+  }
+
+  .terminalTag {
+    font-size: 0.58rem;
+  }
+
+  .modeGrid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .modeCard {
+    padding: 9px 10px;
+  }
+
+  .segmentedBtn {
+    font-size: 0.64rem;
+    padding: 5px 4px;
+  }
+
+  .panelCard {
+    padding: 14px;
+  }
+
+  .consoleTitle {
+    font-size: 0.65rem;
+  }
+
+  .promptTextContent {
+    font-size: 0.74rem;
+    line-height: 1.55;
+    padding: 10px;
+  }
+
+  .promptEditTextarea {
+    font-size: 0.76rem;
+    min-height: 160px;
+    padding: 10px;
+  }
 }
