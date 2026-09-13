@@ -57,7 +57,7 @@ function getGoogleSearchCX(): string | null {
 export async function searchWeb(query: string, maxResults = 10): Promise<SearchResult[]> {
   const googleKey = getGoogleSearchKey();
   const googleCX = getGoogleSearchCX();
-  if (googleKey) {
+  if (googleKey && googleCX) {
     try {
       return await searchWithGoogle(query, googleKey, googleCX, maxResults);
     } catch (e) {
@@ -225,12 +225,16 @@ function parseQueryParts(query: string): {
     if (/sem(ester)?\s*\d+/i.test(lower) || /\d+\s*(st|nd|rd|th)\s*sem/i.test(lower)) {
       semester = part;
     } else if (
-      /university|univ\.|institute|iit|nit|mu|sppu|vtu|aktu|jntu|rgpv|btu|anna|calicut|kerala|makaut|cusat|wbut/i.test(lower)
+      /\b(university|univ\.?|institute|iit|nit|mu|sppu|vtu|aktu|jntu|rgpv|btu|anna|calicut|kerala|makaut|cusat|wbut|gtu|du|bhu|pu)\b/i.test(lower)
     ) {
       university = part;
     } else {
       // Likely the subject name — expand common abbreviations
-      subject = expandSubjectAbbreviation(part);
+      if (!subject) {
+        subject = expandSubjectAbbreviation(part);
+      } else if (!university) {
+        university = part;
+      }
     }
   }
 
@@ -972,25 +976,58 @@ export async function callGroqJSON(
     }
   };
 
-  // 1) Try Groq — multiple models in priority order
-  const groqModels = [
+  const DEPRECATED_MODELS = new Set([
+    "llama-3.3-70b-versatile",
+    "llama-3.1-8b-instant",
+    "llama-3.2-90b-vision-preview",
+    "qwen/qwen3-32b",
+    "meta-llama/llama-4-scout-17b-16e-instruct",
+    "moonshotai/kimi-k2-instruct",
+    "meta-llama/llama-3.3-70b-instruct:free",
+    "google/gemma-3-27b-it:free",
+    "mistralai/mistral-small-3.1-24b-instruct:free",
+    "qwen/qwen3-32b:free",
+    "nousresearch/hermes-3-llama-3.1-405b:free",
+    "nvidia/nemotron-nano-9b-v2:free",
+    "qwen/qwen3-coder:free",
+  ]);
+
+  const VERIFIED_GROQ_MODELS = [
+    "qwen/qwen3.8-27b",
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+    "qwen/qwen3.6-27b",
+    "groq/compound",
+  ];
+
+  const VERIFIED_OPENROUTER_MODELS = [
+    "nvidia/nemotron-3-super-120b-a12b:free",
+    "nex-agi/nex-n2.5-pro:free",
+    "cohere/north-mini-code:free",
+    "liquid/lfm-2.5-2.6b:free",
+    "nex-agi/nex-n2.5-mini:free",
+  ];
+
+  // 1) Try Groq — multiple models in priority order with verified fallbacks always present
+  const configuredGroqModels = [
     GROQ_MODEL,
     ...(process.env.GROQ_FALLBACK_MODELS || "")
       .split(",")
       .map((m) => m.trim())
-      .filter(Boolean)
-      .filter((m) => m !== GROQ_MODEL),
-  ];
+      .filter(Boolean),
+    ...VERIFIED_GROQ_MODELS,
+  ].filter((m) => !DEPRECATED_MODELS.has(m));
 
-  const fallbackModels = (
-    process.env.OPENROUTER_MODELS ||
-    "nvidia/nemotron-3-super-120b-a12b:free,nex-agi/nex-n2.5-pro:free,cohere/north-mini-code:free,liquid/lfm-2.5-2.6b:free,nex-agi/nex-n2.5-mini:free"
-  )
-    .split(",")
-    .map((model) => model.trim())
-    .filter(Boolean)
-    // only keep free-tier models
-    .filter((m) => m.toLowerCase().includes(":free"));
+  const groqModels = Array.from(new Set(configuredGroqModels));
+
+  const configuredOpenRouterModels = [
+    ...(process.env.OPENROUTER_MODELS || "").split(",").map((m) => m.trim()).filter(Boolean),
+    ...VERIFIED_OPENROUTER_MODELS,
+  ]
+    .filter((m) => m.toLowerCase().includes(":free"))
+    .filter((m) => !DEPRECATED_MODELS.has(m));
+
+  const fallbackModels = Array.from(new Set(configuredOpenRouterModels));
 
   // Build the list of all models in priority order
   const executionQueue: Array<{ provider: "groq" | "openrouter"; model: string }> = [
@@ -1044,7 +1081,7 @@ export async function callGroqJSON(
             { role: "user", content: activeUserPrompt },
           ],
           temperature: options?.temperature !== undefined ? options.temperature : 0.1,
-          max_tokens: 16000,
+          max_tokens: 8000,
           response_format: { type: "json_object" },
         };
 
