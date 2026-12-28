@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
     // Live checkout is blocked until entitlement, refund and reconciliation tests pass.
     const keyId = process.env.RAZORPAY_KEY_ID;
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
-    if (!isTestCheckoutEnabled({
+    if (!process.env.GRADPATH_TEST_RAZORPAY_ACCOUNT_ID || !isTestCheckoutEnabled({
       mode: process.env.GRADPATH_CHECKOUT_MODE,
       keyId,
       keySecret,
@@ -55,6 +55,19 @@ export async function POST(req: NextRequest) {
     }
     if (profile.subscription_tier !== 'free') {
       return NextResponse.json({ error: 'You already have paid access.' }, { status: 409 });
+    }
+    // Repeat clicks reuse a pending test order. A database uniqueness constraint also
+    // prevents concurrent requests from returning two independently payable orders.
+    const { data: pending, error: pendingError } = await supabaseAdmin.from('payments')
+      .select('razorpay_order_id, amount, currency')
+      .eq('user_id', auth.userId).eq('status', 'created').eq('tier_purchased', offer.id)
+      .contains('metadata', { mode: 'test', offer_version: offer.version }).maybeSingle();
+    if (pendingError) return NextResponse.json({ error: 'Could not verify pending purchase.' }, { status: 503 });
+    if (pending) {
+      if (Number(pending.amount) !== offer.amountPaise / 100 || pending.currency !== offer.currency || !pending.razorpay_order_id) {
+        return NextResponse.json({ error: 'Pending purchase needs reconciliation.' }, { status: 409 });
+      }
+      return NextResponse.json({ orderId: pending.razorpay_order_id, amount: offer.amountPaise, currency: offer.currency, keyId });
     }
     const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
     const order = await razorpay.orders.create({

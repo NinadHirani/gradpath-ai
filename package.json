@@ -10,7 +10,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:payments": "node --test scripts/payment-catalog-check.mjs",
+    "test:payments": "node --test scripts/payment-catalog-check.mjs scripts/payment-events-check.mjs",
     "eval:retrieval": "tsx research/eval/run-eval.ts",
     "eval:retrieval:dump-chunks": "tsx research/eval/run-eval.ts --dump-chunks",
     "eval:draft-questions": "tsx research/eval/generate-draft-questions.ts"

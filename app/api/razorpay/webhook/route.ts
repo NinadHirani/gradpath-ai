@@ -1,146 +1,59 @@
 import { NextRequest, NextResponse } from 'next/server';
-import crypto from 'crypto';
+import Razorpay from 'razorpay';
 import { supabaseAdmin } from '@/lib/supabase';
+import { isTestCheckoutEnabled } from '@/lib/payment-catalog';
+import { verifyPaymentSignature, parsePaymentEvent, validatePaymentState } from '@/lib/payment-events';
 
-/**
- * Verify Razorpay webhook signature
- */
-function verifyWebhookSignature(body: string, signature: string): boolean {
-  const secret = process.env.RAZORPAY_WEBHOOK_SECRET || process.env.RAZORPAY_KEY_SECRET;
-  if (!secret) {
-    throw new Error('Razorpay Webhook secret not configured');
-  }
-
-  const hash = crypto.createHmac('sha256', secret).update(body).digest('hex');
-  return hash === signature;
-}
-
+export const runtime = 'nodejs';
 export async function POST(req: NextRequest) {
+  const keyId = process.env.RAZORPAY_KEY_ID;
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  const account = process.env.GRADPATH_TEST_RAZORPAY_ACCOUNT_ID;
+  if (!keyId || !keySecret || !webhookSecret || !account || !supabaseAdmin || !isTestCheckoutEnabled({
+    mode: process.env.GRADPATH_CHECKOUT_MODE, keyId, keySecret, webhookSecret,
+    databaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    stagingDatabaseUrl: process.env.GRADPATH_TEST_SUPABASE_URL,
+  })) return NextResponse.json({ error: 'Test webhook disabled' }, { status: 503 });
   try {
-    const body = await req.text();
-    const signature = req.headers.get('x-razorpay-signature');
-
-    if (!signature) {
-      return NextResponse.json(
-        { error: 'Missing signature' },
-        { status: 400 }
-      );
+    // Bound memory even when a request omits Content-Length.
+    const stream = req.body?.getReader();
+    if (!stream) return NextResponse.json({ error: 'Missing body' }, { status: 400 });
+    const chunks: Uint8Array[] = [];
+    let length = 0;
+    while (true) {
+      const { done, value } = await stream.read();
+      if (done) break;
+      length += value.byteLength;
+      if (length > 128 * 1024) {
+        await stream.cancel();
+        return NextResponse.json({ error: 'Body too large' }, { status: 413 });
+      }
+      chunks.push(value);
     }
-
-    const isValidSignature = verifyWebhookSignature(body, signature);
-    if (!isValidSignature) {
-      console.error('[Razorpay Webhook] Invalid signature');
-      return NextResponse.json(
-        { error: 'Invalid signature' },
-        { status: 401 }
-      );
+    const body = Buffer.concat(chunks);
+    if (!verifyPaymentSignature(body, req.headers.get('x-razorpay-signature'), webhookSecret)) {
+      return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
     }
-
-    const event = JSON.parse(body);
-    const eventType = event.event;
-
-    console.log(`[Razorpay Webhook] Event: ${eventType}`);
-
-    if (eventType === 'order.paid' || eventType === 'payment.captured') {
-      const paymentEntity = eventType === 'order.paid' 
-        ? event.payload.order.entity 
-        : event.payload.payment.entity;
-      
-      const orderId = eventType === 'order.paid' ? paymentEntity.id : paymentEntity.order_id;
-      const paymentId = eventType === 'payment.captured' ? paymentEntity.id : undefined;
-
-      // 1. Update the payment record
-      const { data: paymentData, error: paymentError } = await supabaseAdmin!
-        .from('payments')
-        .update({
-          status: 'success',
-          razorpay_payment_id: paymentId,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('razorpay_order_id', orderId)
-        .select()
-        .single();
-
-      if (paymentError || !paymentData) {
-        console.error('[Razorpay Webhook] Payment update error:', paymentError);
-        return NextResponse.json({ success: false }, { status: 500 });
-      }
-
-      // 2. Update user profile to 'pro' tier
-      const { error: userError } = await supabaseAdmin!
-        .from('user_profiles')
-        .update({
-          subscription_tier: 'pro', // Upgrading to Pro
-          updated_at: new Date().toISOString(),
-        })
-        .eq('user_id', paymentData.user_id);
-
-      if (userError) {
-        console.error('[Razorpay Webhook] User update error:', userError);
-        return NextResponse.json({ success: false }, { status: 500 });
-      }
-
-      console.log(`[Razorpay Webhook] Successfully upgraded user ${paymentData.user_id} to Pro`);
-    } else if (eventType === 'payment.failed') {
-      const paymentEntity = event.payload.payment.entity;
-      const orderId = paymentEntity.order_id;
-      
-      const { error: paymentError } = await supabaseAdmin!
-        .from('payments')
-        .update({
-          status: 'failed',
-          updated_at: new Date().toISOString(),
-        })
-        .eq('razorpay_order_id', orderId);
-
-      if (paymentError) {
-        console.error('[Razorpay Webhook] Payment failed update error:', paymentError);
-      } else {
-        console.log(`[Razorpay Webhook] Marked payment as failed for order ${orderId}`);
-      }
-    } else if (eventType === 'refund.processed') {
-      const refundEntity = event.payload.refund.entity;
-      const paymentId = refundEntity.payment_id;
-
-      // 1. Mark payment as refunded
-      const { data: paymentData, error: paymentError } = await supabaseAdmin!
-        .from('payments')
-        .update({
-          status: 'refunded',
-          updated_at: new Date().toISOString(),
-        })
-        .eq('razorpay_payment_id', paymentId)
-        .select('user_id')
-        .single();
-
-      if (paymentError || !paymentData) {
-        console.error('[Razorpay Webhook] Refund payment update error:', paymentError);
-        return NextResponse.json({ success: false }, { status: 500 });
-      }
-
-      // 2. Downgrade user back to free tier
-      const { error: userError } = await supabaseAdmin!
-        .from('user_profiles')
-        .update({
-          subscription_tier: 'free',
-          updated_at: new Date().toISOString(),
-        })
-        .eq('user_id', paymentData.user_id);
-        
-      if (userError) {
-        console.error('[Razorpay Webhook] Refund user downgrade error:', userError);
-        return NextResponse.json({ success: false }, { status: 500 });
-      }
-      
-      console.log(`[Razorpay Webhook] Refund processed and user ${paymentData.user_id} downgraded to free`);
+    let event;
+    try {
+      event = parsePaymentEvent(JSON.parse(body.toString('utf8')), account, req.headers.get('x-razorpay-event-id'));
+    } catch {
+      return NextResponse.json({ error: 'Invalid event' }, { status: 400 });
     }
-
+    // Failed/authorized events never create grants or overwrite a capture.
+    if (!event) return NextResponse.json({ success: true, ignored: true });
+    const provider = new Razorpay({ key_id: keyId, key_secret: keySecret });
+    const state = validatePaymentState(await provider.payments.fetch(event.paymentId), event.paymentId);
+    const { error } = await supabaseAdmin.rpc('gradpath_apply_test_payment', {
+      p_event_id: event.eventId, p_order_id: state.orderId, p_payment_id: state.paymentId,
+      p_amount_paise: state.amountPaise, p_refunded_paise: state.refundedPaise,
+    });
+    if (error) throw new Error('Payment reconciliation failed');
     return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error('[Razorpay Webhook] Error:', error);
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
+  } catch {
+    // Do not log provider payloads, contact info, or database error contents.
+    console.error('[Razorpay webhook] Test payment processing failed');
+    return NextResponse.json({ error: 'Reconciliation required' }, { status: 503 });
   }
 }

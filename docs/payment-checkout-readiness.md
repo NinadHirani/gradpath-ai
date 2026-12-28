@@ -1,15 +1,17 @@
-# GradPath checkout baseline — draft, not for production
+# GradPath sandbox checkout — draft, not for production
 
-This branch introduces a single 30-day ₹99 offer and suspends new annual purchases. It does not migrate, cancel, or change existing purchases.
+The only new purchasable offer is a ₹99 prepaid 30-day pass. Existing purchases are not backfilled or cancelled. Annual and live checkout are disabled on this branch.
 
-**No live checkout. Do not register this branch as a webhook endpoint.** For isolated staging tests only, configure a separate Supabase project containing synthetic accounts, set `GRADPATH_TEST_SUPABASE_URL` to its exact URL (matching `NEXT_PUBLIC_SUPABASE_URL`), set `GRADPATH_CHECKOUT_MODE=test`, `NEXT_PUBLIC_GRADPATH_TEST_CHECKOUT=true`, and configure test-only Razorpay keys and a staging webhook secret. The existing webhook is not yet safe for end-to-end testing; test order creation only. Never reuse a production database, production credentials or customer data. Leave these flags unset by default. Do not deploy this draft branch publicly.
+## Isolated test setup
 
-Run `npm run test:payments` on Node 22.18+ or 24. Run the existing test suite and production build before review.
+Apply `008_test_payment_fulfilment.sql` only to a disposable staging project with synthetic data and independently confirmed migration history. Set `GRADPATH_TEST_SUPABASE_URL` to the exact staging URL matching `NEXT_PUBLIC_SUPABASE_URL`, `GRADPATH_CHECKOUT_MODE=test`, `NEXT_PUBLIC_GRADPATH_TEST_CHECKOUT=true`, test-only Razorpay keys, an independent webhook secret and `GRADPATH_TEST_RAZORPAY_ACCOUNT_ID` to the verified test account. Never point these flags at production. Without these settings checkout and webhook fail closed.
 
-## Remaining release gates
+Subscribe the staging webhook to payment.captured, order.paid and refund.processed. It validates raw signatures and account identity, fetches current payment state using test credentials and applies it via a service-only transaction. A pending order is reused; a unique staging-only index blocks duplicate pending orders. A lost response or provider order created just before a database failure still requires reconciliation. Failed/authorized events do not grant access. A partial refund retains the term; a full refund revokes only its linked subscription. No customer charge, live webhook, or database migration has been performed in this development work.
 
-- Implement atomic, idempotent order capture and entitlement updates; align subscription lookup with the ledger and support 30-day expiry. Retain existing annual access and billing history.
-- Verify signature independently, check amount/currency/status/order ownership, reject duplicate delivery, handle failed attempts without overwriting a capture, and reconcile partial/full refunds and overlapping entitlements.
-- Test in isolated staging with test-provider events and real DB migrations; ensure sandbox payments and entitlements cannot enter production. Add durable rate limits, pending-order reuse, reconciliation, audit logging and operational alerts.
-- Review all checkout entry points, terms/refund policy and usage limits; confirm deployment branch.
-- No live keys, live orders, customer data changes or production deployment until review and approval.
+Run `npm run test:payments` (Node 22.18+ or 24). Apply the SQL fixture using a disposable PostgreSQL instance as described in its header. Run the full application build and tests and verify the actual staging schema before enabling a test provider endpoint.
+
+## Release gates still open
+
+- Real staging database test, existing user profile creation and updates, entitlement expiry/renewal, concurrency, migration upgrade and restore; inspect all role and quota-related policies. The current read helper may need additional work for renewal after expiration; do not accept paid orders until this is verified.
+- Provider test-mode events and refund reconciliation, orphaned order handling, durable rate limits, spending caps, receipts and operational status lookup. No live keys or real customer data.
+- Full Next.js build, existing tests, merchant onboarding, support and refund terms. Review all checkout entry points; no public deployment or live activation.
