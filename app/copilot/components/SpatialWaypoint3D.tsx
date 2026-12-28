@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import * as THREE from "three";
+import { createSceneClock } from "@/lib/scene-clock";
 import type { StudyRoadmap, RoadmapUnit, RoadmapTopic } from "@/lib/copilot-types";
 import { getUnitState } from "@/lib/copilot-progress";
 import { RotateCcw, Compass, ChevronRight, CheckCircle, Lock, Play, Pause, Maximize2 } from "lucide-react";
@@ -55,19 +56,7 @@ export function SpatialWaypoint3D({
     renderer: null as any,
     waypoints: [],
     splineCurve: null as any,
-    clock: (() => {
-      const startTime = performance.now();
-      let lastTime = performance.now();
-      return {
-        getDelta: () => {
-          const now = performance.now();
-          const diff = Math.min((now - lastTime) * 0.001, 0.1);
-          lastTime = now;
-          return diff;
-        },
-        getElapsedTime: () => (performance.now() - startTime) * 0.001,
-      };
-    })(),
+    clock: { getDelta: () => 0, getElapsedTime: () => 0 },
     animationFrameId: 0,
     isDragging: false,
     prevMousePos: { x: 0, y: 0 },
@@ -292,6 +281,7 @@ export function SpatialWaypoint3D({
       renderer,
       waypoints,
       splineCurve,
+      clock: createSceneClock(),
     };
 
     // ── 7. Animation Loop ──

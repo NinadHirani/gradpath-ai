@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import * as THREE from "three";
+import { createSceneClock } from "@/lib/scene-clock";
 import { Sparkles, RotateCcw, Play, Pause, Eye } from "lucide-react";
 
 interface SubjectNodeData {
@@ -59,19 +60,7 @@ export function KnowledgeUniverse3D({ onSelectSubject }: KnowledgeUniverse3DProp
     satellites: [],
     starPoints: null as any,
     animationFrameId: 0,
-    clock: (() => {
-      const startTime = performance.now();
-      let lastTime = performance.now();
-      return {
-        getDelta: () => {
-          const now = performance.now();
-          const diff = Math.min((now - lastTime) * 0.001, 0.1);
-          lastTime = now;
-          return diff;
-        },
-        getElapsedTime: () => (performance.now() - startTime) * 0.001,
-      };
-    })(),
+    clock: { getDelta: () => 0, getElapsedTime: () => 0 },
     isDragging: false,
     prevMousePos: { x: 0, y: 0 },
     rotationVelocity: { x: 0, y: 0 },
@@ -229,6 +218,7 @@ export function KnowledgeUniverse3D({ onSelectSubject }: KnowledgeUniverse3DProp
       nucleus,
       satellites,
       starPoints,
+      clock: createSceneClock(),
     };
 
     // ── 7. Animation Loop ──

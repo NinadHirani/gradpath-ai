@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";
@@ -22,7 +23,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <TopBar />
         {children}
       </main>
-      <RightChatSidebar />
+      <Suspense fallback={null}>
+        <RightChatSidebar />
+      </Suspense>
     </div>
   );
 }
