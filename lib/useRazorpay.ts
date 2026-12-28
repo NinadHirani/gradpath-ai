@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import { waitForCheckoutStatus } from './payment-status';
 
 export interface CheckoutOptions {
   planId?: 'premium_monthly' | 'premium_annual';
@@ -58,13 +59,18 @@ export function useRazorpay() {
           name: 'AI Academic Strategist',
           description: 'GradPath Pro pass (test only)',
           image: '/logo.png', // Fallback, update if you have a real logo path
-          handler: function (response: any) {
-            // Checkout callback is not proof of fulfilment; refresh server state.
-            if (onSuccess) {
-              onSuccess();
+          handler: async function () {
+            const status = await waitForCheckoutStatus(data.orderId);
+            if (status === 'active') {
+              if (onSuccess) onSuccess();
+              else router.refresh();
             } else {
-              // Default behavior: refresh the page to update the tier
               router.refresh();
+              const message = status === 'pending'
+                ? 'Your order is awaiting server confirmation. Do not pay again; check your account later.'
+                : 'This order is not active. Check your account before trying again.';
+              if (onError) onError(message);
+              else alert(message);
             }
           },
           prefill: {

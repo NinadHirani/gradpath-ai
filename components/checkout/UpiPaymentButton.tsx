@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { waitForCheckoutStatus } from '@/lib/payment-status';
 
 // Type definitions for Razorpay checkout options
 interface RazorpayOptions {
@@ -93,8 +94,12 @@ export function UpiPaymentButton({ planId, label = 'Upgrade via UPI', userEmail,
         order_id: data.orderId,
         // The handler is called when payment succeeds on the frontend
         // However, our source of truth is the webhook + Supabase Realtime!
-        handler: function (response: any) {
+        handler: async function () {
           toast.info('Checkout submitted. Waiting for server confirmation...');
+          const status = await waitForCheckoutStatus(data.orderId);
+          if (status === 'active') toast.success('Test purchase confirmed.');
+          else if (status === 'pending') toast.info('Awaiting confirmation. Do not pay again; check your account later.');
+          else toast.info('This order is not active. Check your account before trying again.');
         },
         prefill: {
           email: userEmail || '',

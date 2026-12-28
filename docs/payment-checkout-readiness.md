@@ -10,8 +10,10 @@ Subscribe the staging webhook to payment.captured, order.paid and refund.process
 
 Run `npm run test:payments` (Node 22.18+ or 24). Apply the SQL fixture using a disposable PostgreSQL instance as described in its header. Run the full application build and tests and verify the actual staging schema before enabling a test provider endpoint.
 
+The test-only GET order-status route requires an authenticated owner and confirms only an active linked grant. Both checkout UIs poll for server confirmation; timeout or loss of connectivity is pending, not success or an instruction to pay again. End-to-end two-account isolation and resuming a pending order still require staging tests.
+
 ## Release gates still open
 
 - Real staging database test, existing user profile creation and updates, entitlement expiry/renewal, concurrency, migration upgrade and restore; inspect all role and quota-related policies. The current read helper may need additional work for renewal after expiration; do not accept paid orders until this is verified.
-- Provider test-mode events and refund reconciliation, orphaned order handling, durable rate limits, spending caps, receipts and operational status lookup. No live keys or real customer data.
+- Provider test-mode events and refund reconciliation, orphaned order handling, durable rate limits, spending caps, receipts and operational reconciliation. No live keys or real customer data.
 - Full Next.js build, existing tests, merchant onboarding, support and refund terms. Review all checkout entry points; no public deployment or live activation.
