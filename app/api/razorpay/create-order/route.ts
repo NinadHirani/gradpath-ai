@@ -1,98 +1,89 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { randomUUID } from 'node:crypto';
 import Razorpay from 'razorpay';
 import { resolveRequestUserId } from '@/lib/request-auth';
 import { supabaseAdmin } from '@/lib/supabase';
+import { getPurchasableOffer, isTestCheckoutEnabled, makeOrderReceipt } from '@/lib/payment-catalog';
+import { createRateLimiter } from '@/lib/rate-limiter';
 
-// Standardized pricing for one-time passes
-const PRICING = {
-  premium_monthly: 9900, // INR 99.00
-  premium_annual: 99900, // INR 999.00
-};
+const limiter = createRateLimiter({ maxRequests: 3, windowMs: 60_000 });
 
 export async function POST(req: NextRequest) {
   try {
-    const auth = await resolveRequestUserId(req);
+    // Live checkout is blocked until entitlement, refund and reconciliation tests pass.
+    const keyId = process.env.RAZORPAY_KEY_ID;
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    if (!isTestCheckoutEnabled({
+      mode: process.env.GRADPATH_CHECKOUT_MODE,
+      keyId,
+      keySecret,
+      webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET,
+      databaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      stagingDatabaseUrl: process.env.GRADPATH_TEST_SUPABASE_URL,
+    }) || !keyId || !keySecret || !supabaseAdmin) {
+      return NextResponse.json({ error: 'Checkout is not available.' }, { status: 503 });
+    }
+    const auth = await resolveRequestUserId(req, { allowAnonymousInDev: false });
     if (!auth.ok) return auth.response;
 
-    const { plan_id } = await req.json();
-
-    const { data: profile } = await supabaseAdmin!
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: 'Invalid request body' }, { status: 400 });
+    }
+    const offer = getPurchasableOffer(
+      body && typeof body === 'object' && 'plan_id' in body ? body.plan_id : undefined
+    );
+    if (!offer) {
+      return NextResponse.json({ error: 'Plan is not available for purchase.' }, { status: 400 });
+    }
+    const rate = limiter.check(auth.userId);
+    if (!rate.allowed) {
+      return NextResponse.json({ error: 'Too many checkout attempts. Try again later.' }, {
+        status: 429, headers: { 'Retry-After': String(rate.retryAfterSecs) },
+      });
+    }
+    const { data: profile, error: profileError } = await supabaseAdmin
       .from('user_profiles')
       .select('subscription_tier')
       .eq('user_id', auth.userId)
       .single();
 
-    if (profile?.subscription_tier === 'pro') {
-      return NextResponse.json(
-        { error: 'You are already a Pro member.' },
-        { status: 400 }
-      );
+    if (profileError || !profile) {
+      return NextResponse.json({ error: 'Could not verify your account.' }, { status: 409 });
     }
-
-    if (!['premium_monthly', 'premium_annual'].includes(plan_id)) {
-      return NextResponse.json(
-        { error: 'Invalid plan_id' },
-        { status: 400 }
-      );
+    if (profile.subscription_tier !== 'free') {
+      return NextResponse.json({ error: 'You already have paid access.' }, { status: 409 });
     }
-
-    const amount = PRICING[plan_id as keyof typeof PRICING];
-
-    // Initialize Razorpay
-    const razorpay = new Razorpay({
-      key_id: process.env.RAZORPAY_KEY_ID || '',
-      key_secret: process.env.RAZORPAY_KEY_SECRET || '',
-    });
-
-    // Create an order
+    const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
     const order = await razorpay.orders.create({
-      amount,
-      currency: 'INR',
-      receipt: `receipt_${auth.userId}_${Date.now()}`,
-      notes: {
-        userId: auth.userId,
-        planId: plan_id,
-      },
+      amount: offer.amountPaise,
+      currency: offer.currency,
+      receipt: makeOrderReceipt(randomUUID()),
+      notes: { userId: auth.userId, planId: offer.id, offerVersion: String(offer.version) },
     });
-
-    if (!order || !order.id) {
-      throw new Error('Failed to create Razorpay order');
+    if (!order?.id || Number(order.amount) !== offer.amountPaise || order.currency !== offer.currency) {
+      throw new Error('Unexpected provider order');
     }
-
-    // Insert pending payment into DB
-    const { error: insertError } = await supabaseAdmin!
-      .from('payments')
-      .insert({
-        user_id: auth.userId,
-        razorpay_order_id: order.id,
-        amount: amount / 100, // Store in rupees
-        currency: 'INR',
-        status: 'created',
-        tier_purchased: plan_id,
-      });
-
+    const { error: insertError } = await supabaseAdmin.from('payments').insert({
+      user_id: auth.userId,
+      razorpay_order_id: order.id,
+      amount: offer.amountPaise / 100,
+      currency: offer.currency,
+      status: 'created',
+      tier_purchased: offer.id,
+      metadata: { mode: 'test', offer_version: offer.version, duration_days: offer.durationDays },
+    });
     if (insertError) {
-      console.error('[/api/razorpay/create-order] Insert error:', insertError);
-      return NextResponse.json(
-        { error: 'Failed to create payment record' },
-        { status: 500 }
-      );
+      console.error('[/api/razorpay/create-order] Could not persist order');
+      return NextResponse.json({ error: 'Failed to create payment record' }, { status: 500 });
     }
-
-    return NextResponse.json(
-      {
-        orderId: order.id,
-        amount: order.amount,
-        currency: order.currency,
-        keyId: process.env.RAZORPAY_KEY_ID,
-      },
-      { status: 201 }
-    );
-  } catch (error) {
-    console.error('[/api/razorpay/create-order] Error:', error);
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Internal server error' },
-      { status: 500 }
-    );
+    return NextResponse.json({
+      orderId: order.id, amount: offer.amountPaise, currency: offer.currency, keyId,
+    }, { status: 201 });
+  } catch {
+    console.error('[/api/razorpay/create-order] Order creation failed');
+    return NextResponse.json({ error: 'Could not create order.' }, { status: 500 });
   }
 }

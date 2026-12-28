@@ -89,12 +89,12 @@ export function UpiPaymentButton({ planId, label = 'Upgrade via UPI', userEmail,
         amount: data.amount,
         currency: data.currency,
         name: 'AI Academic Strategist',
-        description: 'Upgrade to Pro Tier',
+        description: 'GradPath Pro pass (test only)',
         order_id: data.orderId,
         // The handler is called when payment succeeds on the frontend
         // However, our source of truth is the webhook + Supabase Realtime!
         handler: function (response: any) {
-          toast.success('Payment authorized. Waiting for confirmation...');
+          toast.info('Checkout submitted. Waiting for server confirmation...');
         },
         prefill: {
           email: userEmail || '',

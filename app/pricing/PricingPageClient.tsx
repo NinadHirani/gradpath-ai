@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import PricingCard from "@/components/pricing/PricingCard";
-import BillingToggle from "@/components/pricing/BillingToggle";
+import { MONTHLY_PASS, formatOfferPrice } from "@/lib/payment-catalog";
 import { useRazorpay } from "@/lib/useRazorpay";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
 import ResponseTimePromise from "@/app/components/ResponseTimePromise";
@@ -12,7 +12,7 @@ import SiteFooter from "@/app/components/SiteFooter";
 import "./pricing.css";
 
 export default function PricingPageClient() {
-  const [annual, setAnnual] = useState(false);
+  const testCheckout = process.env.NEXT_PUBLIC_GRADPATH_TEST_CHECKOUT === "true";
   const { initiateCheckout, isLoading } = useRazorpay();
 
   const plans = [
@@ -35,12 +35,14 @@ export default function PricingPageClient() {
     {
       name: "Pro",
       subtitle: "For serious learners",
-      price: { monthly: 99, annual: 75 },
-      priceNote: annual ? "billed annually" : "billed monthly",
-      originalPrice: annual ? 99 : null,
+      price: null,
+      priceDisplay: formatOfferPrice(MONTHLY_PASS.amountPaise),
+      priceNote: `One payment · ${MONTHLY_PASS.durationDays} days · No auto-renewal`,
       featured: true,
       badge: "Most popular",
-      cta: { label: "Upgrade to Pro", variant: "primary" as const },
+      cta: testCheckout
+        ? { label: "Test checkout", variant: "primary" as const }
+        : { label: "Checkout coming soon", variant: "ghost" as const },
       sectionLabel: "Daily limits",
       features: [
         { text: "Unlimited chat messages", included: true },
@@ -54,9 +56,9 @@ export default function PricingPageClient() {
   ];
 
   const handleCtaClick = (planName: string) => {
-    if (planName === "Pro") {
+    if (planName === "Pro" && testCheckout) {
       initiateCheckout({
-        planId: annual ? "premium_annual" : "premium_monthly",
+        planId: MONTHLY_PASS.id,
       });
     }
   };
@@ -78,14 +80,16 @@ export default function PricingPageClient() {
           </div>
         </div>
 
-        <BillingToggle annual={annual} onToggle={() => setAnnual(!annual)} />
+        <p className="text-center text-sm text-[var(--color-muted)] mb-4" role="status">
+          {testCheckout ? "Sandbox only. No real charges." : "New paid purchases are temporarily unavailable."}
+        </p>
 
         <div className="pricing-grid">
           {plans.map((plan) => (
             <PricingCard
               key={plan.name}
               plan={plan}
-              annual={annual}
+              annual={false}
               onCtaClick={() => handleCtaClick(plan.name)}
               isLoading={plan.name === "Pro" ? isLoading : false}
             />
@@ -110,20 +114,20 @@ export default function PricingPageClient() {
           <div className="pricing-faq-list">
             {[
               {
-                q: "Can I cancel my subscription anytime?",
-                a: "Yes, you can cancel your Premium subscription anytime. No questions asked.",
+                q: "Will the Pro pass auto-renew?",
+                a: "No. The planned 30-day pass is a single payment. Existing subscriptions are unaffected.",
               },
               {
                 q: "What happens if I downgrade?",
-                a: "Your remaining balance will be credited to your Free tier. Daily limits reset the next day.",
+                a: "Your account remains available on the Free plan when your paid access ends.",
               },
               {
                 q: "Do you offer refunds?",
                 a: "If you're not satisfied within 7 days, we offer a full refund. No hassle.",
               },
               {
-                q: "Is there a student discount?",
-                a: "Yes! Show your college ID and get 30% off annually. Contact: support@gradpath.ai",
+                q: "Can I buy an annual plan?",
+                a: "New annual purchases are temporarily unavailable. Existing purchases are unaffected.",
               },
             ].map((faq, i) => (
               <div key={i} className="pricing-faq-item">

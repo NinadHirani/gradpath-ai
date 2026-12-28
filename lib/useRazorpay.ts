@@ -56,10 +56,10 @@ export function useRazorpay() {
           key: data.keyId, // Key provided securely by our API
           order_id: data.orderId, // API returns orderId for one-time payments
           name: 'AI Academic Strategist',
-          description: 'Premium Subscription',
+          description: 'GradPath Pro pass (test only)',
           image: '/logo.png', // Fallback, update if you have a real logo path
           handler: function (response: any) {
-            // Payment successful
+            // Checkout callback is not proof of fulfilment; refresh server state.
             if (onSuccess) {
               onSuccess();
             } else {
@@ -78,7 +78,7 @@ export function useRazorpay() {
         const rzp = new (window as any).Razorpay(options);
 
         rzp.on('payment.failed', function (response: any) {
-          console.error('[Razorpay] Payment Failed', response.error);
+          console.error('[Razorpay] Payment failed');
           if (onError) {
             onError(response.error.description);
           }
