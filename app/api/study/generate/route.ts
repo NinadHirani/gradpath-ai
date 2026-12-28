@@ -1,3 +1,4 @@
+import { reserveFeatureAttempt } from "@/lib/feature-quota";
 import { NextRequest, NextResponse } from 'next/server';
 import { groqKeyManager } from '@/lib/groq-key-manager';
 import { GROQ_MODEL } from '@/lib/config';
@@ -9,7 +10,7 @@ import { createRateLimiter } from '@/lib/rate-limiter';
 const limiter = createRateLimiter({ maxRequests: 5, windowMs: 5 * 60 * 1000 });
 
 export async function POST(req: NextRequest) {
-    const auth = await resolveRequestUserId(req, { allowAnonymous: false });
+    const auth = await resolveRequestUserId(req, { allowAnonymous: false, allowAnonymousInDev: false });
     if (!auth.ok) return auth.response;
 
     const rl = limiter.check(auth.userId);
@@ -23,10 +24,18 @@ export async function POST(req: NextRequest) {
     try {
         const { documentId, type, topic } = await req.json();
 
-        if (!documentId || !type) {
+        if (typeof documentId !== 'string' || !['flashcards','quiz'].includes(type) || (topic !== undefined && typeof topic !== 'string')) {
             return NextResponse.json({ error: 'Missing documentId or type' }, { status: 400 });
         }
 
+        if (!supabaseAdmin) return NextResponse.json({ error: 'Study service unavailable' }, { status: 503 });
+        const { data: owned, error: ownerError } = await supabaseAdmin.from('documents').select('id').eq('id', documentId).eq('user_id', auth.userId).maybeSingle();
+        if (ownerError) return NextResponse.json({ error: 'Could not verify document' }, { status: 503 });
+        if (!owned) return NextResponse.json({ error: 'Document not found' }, { status: 404 });
+        const apiKey = groqKeyManager.getCurrentKey();
+        if (!apiKey) return NextResponse.json({ error: 'GROQ API key not configured' }, { status: 500 });
+        const blocked = await reserveFeatureAttempt(auth.userId, 'topic_notes_generated');
+        if (blocked) return blocked;
         let contextText = '';
 
         // If topic is provided, try to search for relevant chunks
@@ -89,10 +98,6 @@ Format: { "quiz": [{ "question": "...", "options": ["A", "B", "C", "D"], "correc
         const userPrompt = `Context Text:\n${contextText.slice(0, 8000)}\n\nGenerate the ${type}:`;
 
         // Call Groq API
-        const apiKey = groqKeyManager.getCurrentKey();
-        if (!apiKey) {
-            return NextResponse.json({ error: 'GROQ API key not configured' }, { status: 500 });
-        }
 
         try {
             const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {

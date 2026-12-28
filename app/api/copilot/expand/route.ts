@@ -1,3 +1,4 @@
+import { reserveFeatureAttempt } from "@/lib/feature-quota";
 /**
  * API: /api/copilot/expand
  * Expands a single topic with deep explanations and real web resources.
@@ -21,7 +22,7 @@ function debugLog(...args: unknown[]) {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await resolveRequestUserId(req);
+  const auth = await resolveRequestUserId(req, { allowAnonymousInDev: false });
   if (!auth.ok) return auth.response;
   const userId = auth.userId;
 
@@ -53,6 +54,9 @@ export async function POST(req: NextRequest) {
       debugLog(`[Copilot/Expand] Cache hit for topic: "${topic.name}" (${subject})`);
       return NextResponse.json({ success: true, expansion: cached, meta: { cached: true } });
     }
+
+    const blocked = await reserveFeatureAttempt(userId, 'topic_notes_generated');
+    if (blocked) return blocked;
 
     debugLog(`[Copilot/Expand] Cache miss, expanding topic: "${topic.name}" (${subject})`);
     const startTime = Date.now();

@@ -1,3 +1,4 @@
+import { reserveFeatureAttempt } from "@/lib/feature-quota";
 /**
  * API: /api/copilot/search
  * Runs the full pipeline: web search + LLM knowledge → syllabus → roadmap
@@ -40,7 +41,7 @@ function debugLog(...args: unknown[]) {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await resolveRequestUserId(req);
+  const auth = await resolveRequestUserId(req, { allowAnonymousInDev: false });
   if (!auth.ok) return auth.response;
   const userId = auth.userId;
 
@@ -60,7 +61,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const query = body.query?.trim();
+    const query = typeof body?.query === 'string' ? body.query.trim() : '';
 
     if (!query) {
       return NextResponse.json(
@@ -68,6 +69,9 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+
+    const blocked = await reserveFeatureAttempt(userId, 'roadmaps_generated');
+    if (blocked) return blocked;
 
     debugLog(`[Copilot/Search] Pipeline started for: "${query}"`);
     const startTime = Date.now();

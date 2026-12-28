@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import PricingCard from "@/components/pricing/PricingCard";
 import { MONTHLY_PASS, formatOfferPrice } from "@/lib/payment-catalog";
+import { DAILY_LIMITS, SANDBOX_LIMITS } from "@/lib/quota-policy";
 import { useRazorpay } from "@/lib/useRazorpay";
 import Breadcrumbs from "@/app/components/Breadcrumbs";
 import ResponseTimePromise from "@/app/components/ResponseTimePromise";
@@ -24,12 +25,12 @@ export default function PricingPageClient() {
       cta: { label: "Current plan", variant: "ghost" as const },
       sectionLabel: "Daily limits",
       features: [
-        { text: "5 chat messages/day", included: true },
-        { text: "2 document uploads/day", included: true },
-        { text: "1 roadmap generation/day", included: true },
+        { text: `${DAILY_LIMITS.chat_messages} chat attempts/day`, included: true },
+        { text: `${DAILY_LIMITS.documents_uploaded} document attempts/day`, included: true },
+        { text: `${DAILY_LIMITS.roadmaps_generated} roadmap attempt/day`, included: true },
         { text: "Basic SRS reviews", included: true },
-        { text: "No career simulator", included: false },
-        { text: "No PYQ Hub access", included: false },
+        { text: `${DAILY_LIMITS.study_plans_generated} study plan attempt/day`, included: true },
+        { text: `${DAILY_LIMITS.topic_notes_generated} study resource attempts/day`, included: true },
       ],
     },
     {
@@ -45,12 +46,12 @@ export default function PricingPageClient() {
         : { label: "Checkout coming soon", variant: "ghost" as const },
       sectionLabel: "Daily limits",
       features: [
-        { text: "Unlimited chat messages", included: true },
-        { text: "20 document uploads/day", included: true },
-        { text: "10 roadmap generations/day", included: true },
+        { text: `${SANDBOX_LIMITS.chat_messages} chat attempts/day`, included: true },
+        { text: `${SANDBOX_LIMITS.documents_uploaded} document attempts/day`, included: true },
+        { text: `${SANDBOX_LIMITS.roadmaps_generated} roadmap attempts/day`, included: true },
         { text: "Full SRS + spaced repetition", included: true },
-        { text: "Career simulator access", included: true },
-        { text: "PYQ Hub (all subjects included)", included: true },
+        { text: `${SANDBOX_LIMITS.study_plans_generated} study plan attempts/day`, included: true },
+        { text: `${SANDBOX_LIMITS.topic_notes_generated} study resource attempts/day`, included: true },
       ],
     },
   ];
@@ -73,7 +74,7 @@ export default function PricingPageClient() {
             Simple, Transparent Academic Plans
           </h1>
           <p className="pricing-subtitle text-[var(--color-body)] max-w-md mx-auto">
-            Choose the plan that fits your semester exam preparation
+            Test-mode budgets reset at midnight UTC. Valid generation attempts count even if the provider later fails. Live checkout is not available.
           </p>
           <div className="pt-2 flex justify-center">
             <ResponseTimePromise />

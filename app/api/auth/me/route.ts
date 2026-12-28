@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveRequestUserId } from '@/lib/request-auth';
 import { getUserSubscription } from '@/lib/subscription-system';
-import { getUserCredits, DAILY_LIMITS } from '@/lib/credits-system';
+import { featureQuota } from '@/lib/feature-quota';
+import type { QuotaDecision } from '@/lib/quota-policy';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
@@ -25,40 +26,14 @@ export async function GET(req: NextRequest) {
 
     const userId = auth.userId;
 
-    // Fetch subscription status
-    let subscription: { tier: string; status: string } = { tier: 'free', status: 'active' };
-    try {
-      subscription = await getUserSubscription(userId);
-    } catch (e) {
-      console.warn('[/api/auth/me] Failed to fetch subscription:', e);
-    }
-
-    // Fetch credits
-    let credits = null;
-    try {
-      const rawCredits = await getUserCredits(userId);
-      if (rawCredits) {
-        credits = {
-          chat: {
-            used: rawCredits.chat_messages_used,
-            limit: DAILY_LIMITS.chat_messages,
-            remaining: Math.max(0, DAILY_LIMITS.chat_messages - rawCredits.chat_messages_used),
-          },
-          documents: {
-            used: rawCredits.documents_uploaded,
-            limit: DAILY_LIMITS.documents_uploaded,
-            remaining: Math.max(0, DAILY_LIMITS.documents_uploaded - rawCredits.documents_uploaded),
-          },
-          roadmaps: {
-            used: rawCredits.roadmaps_generated,
-            limit: DAILY_LIMITS.roadmaps_generated,
-            remaining: Math.max(0, DAILY_LIMITS.roadmaps_generated - rawCredits.roadmaps_generated),
-          },
-        };
-      }
-    } catch (e) {
-      console.warn('[/api/auth/me] Failed to fetch credits:', e);
-    }
+    const subscription = await getUserSubscription(userId);
+    const [chat, documents, roadmaps] = await Promise.all([
+      featureQuota(userId, 'chat_messages', false), featureQuota(userId, 'documents_uploaded', false),
+      featureQuota(userId, 'roadmaps_generated', false),
+    ]);
+    const usage = (d: QuotaDecision) => ({ used: d.used, limit: d.limit, remaining: d.remaining });
+    const credits = chat.ok && documents.ok && roadmaps.ok && [chat.decision, documents.decision, roadmaps.decision].every(d => d.quotaPlan === subscription.quotaPlan && d.limit !== null)
+      ? { chat: usage(chat.decision), documents: usage(documents.decision), roadmaps: usage(roadmaps.decision) } : null;
 
     // Check if user is anonymous
     let isAnonymous = false;
@@ -91,7 +66,7 @@ export async function GET(req: NextRequest) {
       tier: isAnonymous ? 'free' : subscription.tier,
       subscriptionStatus: subscription.status,
       credits,
-      isUnlimited: !isAnonymous && subscription.tier !== 'free',
+      isUnlimited: !isAnonymous && subscription.quotaPlan === 'legacy',
       isAnonymous
     });
   } catch (error) {

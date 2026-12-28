@@ -1,3 +1,4 @@
+import { reserveFeatureAttempt } from "@/lib/feature-quota";
 /**
  * Document Upload API
  * Handles file uploads, text extraction, and embedding generation
@@ -165,29 +166,9 @@ async function updateDocumentStatus(
  */
 export async function POST(request: NextRequest): Promise<NextResponse> {
   const startTime = Date.now();
-  const auth = await resolveRequestUserId(request);
+  const auth = await resolveRequestUserId(request, { allowAnonymousInDev: false });
   if (!auth.ok) return auth.response;
   const userId = auth.userId;
-
-  // === CREDIT CHECK: enforce daily limits for free tier ===
-  try {
-    const { canUseFeature } = await import("@/lib/subscription-system");
-    const creditResult = await canUseFeature(userId, 'documents_uploaded');
-    if (!creditResult.allowed) {
-      debugLog(`[Upload] Credit check BLOCKED for user ${userId}: ${creditResult.reason}`);
-      return NextResponse.json(
-        {
-          error: creditResult.reason || 'Daily document upload limit reached. Upgrade to Premium for unlimited access.',
-          code: 'CREDIT_EXHAUSTED',
-          tier: creditResult.tier,
-        },
-        { status: 402 }
-      );
-    }
-    debugLog(`[Upload] Credit check OK for user ${userId} (tier: ${creditResult.tier})`);
-  } catch (creditError) {
-    console.warn('[Upload] Credit check failed, allowing request:', creditError);
-  }
 
   try {
     // Parse form data
@@ -201,10 +182,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       );
     }
 
-    const file = formData.get("file") as File | null;
+    const file = formData.get("file");
 
     // Validate file
-    if (!file) {
+    if (!(file instanceof File)) {
       return NextResponse.json(
         { error: "No file provided" },
         { status: 400 }
@@ -219,6 +200,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         { status: 400 }
       );
     }
+
+    const blocked = await reserveFeatureAttempt(userId, 'documents_uploaded');
+    if (blocked) return blocked;
 
     const fileType = file.type || "application/octet-stream";
     const fileName = file.name;
@@ -320,14 +304,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     // Update document status to ready
     await updateDocumentStatus(documentId, chunkCount);
-
-    // === CREDIT DEDUCTION ===
-    try {
-      const { deductCredit } = await import("@/lib/credits-system");
-      await deductCredit(userId, 'documents_uploaded');
-    } catch (creditError) {
-      console.error('[Upload] Credit deduction failed:', creditError);
-    }
 
     const processingTime = Date.now() - startTime;
     debugLog(`[Upload] Done! ${chunkCount} chunks in ${processingTime}ms`);

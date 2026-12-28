@@ -1,6 +1,7 @@
+import { reserveFeatureAttempt } from "@/lib/feature-quota";
 import { NextRequest, NextResponse } from "next/server";
 import { resolveRequestUserId } from "@/lib/request-auth";
-import { supabase } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabase";
 import { llmComplete } from "@/lib/llm-provider";
 import { createRateLimiter } from "@/lib/rate-limiter";
 
@@ -10,7 +11,7 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ topicId: string }> }
 ) {
-  const auth = await resolveRequestUserId(req);
+  const auth = await resolveRequestUserId(req, { allowAnonymousInDev: false });
   if (!auth.ok) return auth.response;
 
   const rl = limiter.check(auth.userId);
@@ -23,27 +24,21 @@ export async function GET(
 
   const { topicId } = await params;
 
-  // 1. Check cache
-  const { data: cached } = await supabase
-    .from('study_plan_topic_notes')
-    .select('*')
-    .eq('topic_id', topicId)
-    .maybeSingle();
+  // Authorize ownership before the cache or any provider work.
+  if (!supabaseAdmin) return NextResponse.json({ error: "Study notes service unavailable" }, { status: 503 });
+  const db = supabaseAdmin;
+  const { data: topic, error: topicError } = await db.from('study_plan_topics').select('name, plan_id').eq('id', topicId).maybeSingle();
+  if (topicError) return NextResponse.json({ error: "Could not verify topic" }, { status: 503 });
+  if (!topic) return NextResponse.json({ error: "Topic not found" }, { status: 404 });
+  const { data: plan, error: planError } = await db.from('study_plans').select('id').eq('id', topic.plan_id).eq('user_id', auth.userId).maybeSingle();
+  if (planError) return NextResponse.json({ error: "Could not verify plan" }, { status: 503 });
+  if (!plan) return NextResponse.json({ error: "Topic not found" }, { status: 404 });
 
-  if (cached) {
-    return NextResponse.json({ notes: cached.content });
-  }
-
-  // 2. Generate notes
-  const { data: topic } = await supabase
-    .from('study_plan_topics')
-    .select('name')
-    .eq('id', topicId)
-    .single();
-
-  if (!topic) {
-    return NextResponse.json({ error: "Topic not found" }, { status: 404 });
-  }
+  const { data: cached, error: cacheError } = await db.from('study_plan_topic_notes').select('content').eq('topic_id', topicId).maybeSingle();
+  if (cacheError) return NextResponse.json({ error: "Could not verify notes cache" }, { status: 503 });
+  if (cached) return NextResponse.json({ notes: cached.content });
+  const blocked = await reserveFeatureAttempt(auth.userId, 'topic_notes_generated');
+  if (blocked) return blocked;
 
   const prompt = `Generate detailed study notes for the academic topic: "${topic.name}".
 Include:
@@ -59,7 +54,7 @@ Use clear formatting and professional academic tone.`;
     const notes = await llmComplete(prompt, "You are an expert academic tutor specializing in high-quality study materials.");
 
     // 3. Cache and return
-    await supabase
+    await db
       .from('study_plan_topic_notes')
       .insert({ topic_id: topicId, content: notes });
 

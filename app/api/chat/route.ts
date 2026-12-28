@@ -10,8 +10,7 @@ import {
 } from "@/lib/central-intelligence";
 import { groqKeyManager } from "@/lib/groq-key-manager";
 import { getDueReviews, type SRSItem } from "@/lib/srs-engine";
-import { canUseFeature } from "@/lib/subscription-system";
-import { deductCredit } from "@/lib/credits-system";
+import { reserveFeatureAttempt } from "@/lib/feature-quota";
 
 interface ChatRequestBody {
   message: string;
@@ -144,7 +143,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     }
 
     const { message, mode, useRag, sessionId } = validatedBody;
-    const auth = await resolveRequestUserId(request, { allowAnonymous: false });
+    const auth = await resolveRequestUserId(request, { allowAnonymous: false, allowAnonymousInDev: false });
     if (!auth.ok) {
       return auth.response;
     }
@@ -158,26 +157,13 @@ export async function POST(request: NextRequest): Promise<Response> {
       );
     }
 
-    // === CREDIT CHECK ===
-    let userTier: string = 'free';
-    try {
-      const creditResult = await canUseFeature(userId, 'chat_messages');
-      userTier = creditResult.tier;
-      if (!creditResult.allowed) {
-        if (creditResult.reason !== 'Failed to fetch credits') {
-          return NextResponse.json(
-            {
-              error: creditResult.reason || 'Daily chat limit reached.',
-              code: 'CREDIT_EXHAUSTED',
-              tier: creditResult.tier,
-            },
-            { status: 402 }
-          );
-        }
-      }
-    } catch (creditError) {
-      console.warn('[Chat] Credit check failed:', creditError);
+    const config = getConfig();
+    if (!config.apiKey) {
+      return NextResponse.json({ error: "API key not configured" }, { status: 500 });
     }
+
+    const blocked = await reserveFeatureAttempt(userId, 'chat_messages');
+    if (blocked) return blocked;
 
     let currentSessionId = sessionId || undefined;
 
@@ -195,11 +181,6 @@ export async function POST(request: NextRequest): Promise<Response> {
       }
     } catch (e) {
       console.error("[Chat] Session error:", e);
-    }
-
-    const config = getConfig();
-    if (!config.apiKey) {
-      return NextResponse.json({ error: "API key not configured" }, { status: 500 });
     }
 
     // Spaced Repetition Logic
@@ -386,9 +367,6 @@ export async function POST(request: NextRequest): Promise<Response> {
         const assistantMessage = fullContent.trim();
         if (currentSessionId && assistantMessage) {
           await addMessage(currentSessionId, "assistant", assistantMessage);
-        }
-        if (userTier === 'free') {
-          await deductCredit(userId, 'chat_messages').catch(() => {});
         }
         try {
           const { extractAndUpdateProfile } = await import("@/lib/profile-updater-v2");

@@ -44,3 +44,19 @@ jobs:
         run: |
           docker cp supabase "$FIXTURE_CONTAINER:/tmp/gradpath-supabase"
           docker exec "$FIXTURE_CONTAINER" psql -X -U postgres -v ON_ERROR_STOP=1 -d gradpath_payment_fixture -f /tmp/gradpath-supabase/tests/payment_fulfilment_fixture.sql
+      - name: Verify concurrent reservations cannot exceed free cap
+        env:
+          FIXTURE_CONTAINER: ${{ job.services.db.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          pids=()
+          for i in $(seq 1 10); do
+            docker exec "$FIXTURE_CONTAINER" psql -X -U postgres -v ON_ERROR_STOP=1 -d gradpath_payment_fixture -qAt -c "SET ROLE service_role; SELECT public.gradpath_feature_quota('00000000-0000-4000-8000-000000000006','chat_messages',true)->>'allowed';" > "$tmp/$i" &
+            pids+=("$!")
+          done
+          for pid in "${pids[@]}"; do wait "$pid"; done
+          test "$(grep -hxc true "$tmp"/* | awk '{s+=$1}END{print s}')" = 5
+          test "$(grep -hxc false "$tmp"/* | awk '{s+=$1}END{print s}')" = 5
+          test "$(docker exec "$FIXTURE_CONTAINER" psql -X -U postgres -qAt -d gradpath_payment_fixture -c "SELECT chat_messages_used FROM public.user_credits WHERE user_id='00000000-0000-4000-8000-000000000006';")" = 5

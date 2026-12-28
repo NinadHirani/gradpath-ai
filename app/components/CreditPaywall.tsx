@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import { DAILY_LIMITS, SANDBOX_LIMITS } from '@/lib/quota-policy';
 import { useRazorpay } from '@/lib/useRazorpay';
 import { Loader2 } from 'lucide-react';
 
@@ -19,6 +19,7 @@ export function CreditPaywall({
   isOpen = true,
 }: CreditPaywallProps) {
   const { initiateCheckout, isLoading } = useRazorpay();
+  const testCheckout = process.env.NEXT_PUBLIC_GRADPATH_TEST_CHECKOUT === 'true';
 
   if (!isOpen) return null;
 
@@ -54,23 +55,23 @@ export function CreditPaywall({
 
         <p className="mb-8 text-center leading-relaxed text-[var(--text-secondary)]">
           {reason ||
-            `You've used your daily limit of ${featureName}. Upgrade to Premium for unlimited access.`}
+            `You've used your daily limit of ${featureName}. Daily allowances reset at midnight UTC.`}
         </p>
 
         <div className="mb-8 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-4">
-          <p className="mb-3 text-sm font-semibold text-[var(--text-primary)]">Your Free Tier Limits:</p>
+          <p className="mb-3 text-sm font-semibold text-[var(--text-primary)]">Free daily attempt limits:</p>
           <ul className="space-y-2 text-sm text-[var(--text-secondary)]">
             <li className="flex items-center">
               <span className="mr-2 text-[var(--accent-blue)]">•</span>
-              5 chat messages/day
+              {DAILY_LIMITS.chat_messages} chat attempts/day
             </li>
             <li className="flex items-center">
               <span className="mr-2 text-[var(--accent-blue)]">•</span>
-              2 document uploads/day
+              {DAILY_LIMITS.documents_uploaded} document attempts/day
             </li>
             <li className="flex items-center">
               <span className="mr-2 text-[var(--accent-blue)]">•</span>
-              1 roadmap/day
+              {DAILY_LIMITS.roadmaps_generated} roadmap attempt/day
             </li>
           </ul>
         </div>
@@ -78,7 +79,7 @@ export function CreditPaywall({
         <div className="space-y-3">
           <button
             onClick={() => initiateCheckout({ planId: 'premium_monthly' })}
-            disabled={isLoading}
+            disabled={isLoading || !testCheckout}
             className="w-full rounded-[6px] bg-[var(--accent-blue)] py-3 font-semibold text-white transition-colors duration-200 hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {isLoading ? (
@@ -87,7 +88,7 @@ export function CreditPaywall({
                 <span>Redirecting to Checkout...</span>
               </>
             ) : (
-              'Upgrade to Premium'
+              testCheckout ? 'Test checkout' : 'Checkout coming soon'
             )}
           </button>
           <button
@@ -99,7 +100,7 @@ export function CreditPaywall({
         </div>
 
         <p className="mt-6 text-center text-xs text-[var(--text-tertiary)]">
-          Premium: <span className="font-semibold">₹99/month</span> for unlimited everything
+          Test pass: {SANDBOX_LIMITS.chat_messages} chat attempts/day; live checkout not available.
         </p>
       </div>
     </div>

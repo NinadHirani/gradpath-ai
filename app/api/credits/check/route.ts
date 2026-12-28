@@ -1,40 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveRequestUserId } from '@/lib/request-auth';
-import { canUseFeature } from '@/lib/subscription-system';
-
+import { featureQuota } from '@/lib/feature-quota';
+import { isCreditType, QUOTA_UNAVAILABLE } from '@/lib/quota-policy';
 export async function POST(req: NextRequest) {
-  try {
-    const auth = await resolveRequestUserId(req);
-    if (!auth.ok) return auth.response;
-
-    const { featureType } = await req.json();
-
-    if (!featureType || !['chat_messages', 'documents_uploaded', 'roadmaps_generated'].includes(featureType)) {
-      return NextResponse.json(
-        { error: 'Invalid featureType. Must be one of: chat_messages, documents_uploaded, roadmaps_generated' },
-        { status: 400 }
-      );
-    }
-
-    const result = await canUseFeature(auth.userId, featureType);
-
-    if (!result.allowed) {
-      return NextResponse.json(
-        {
-          allowed: false,
-          reason: result.reason,
-          tier: result.tier,
-        },
-        { status: 402 }
-      );
-    }
-
-    return NextResponse.json({
-      allowed: true,
-      tier: result.tier,
-    });
-  } catch (error) {
-    console.error('[/api/credits/check] Error:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
-  }
+  const auth = await resolveRequestUserId(req, { allowAnonymousInDev: false });
+  if (!auth.ok) return auth.response;
+  const body = await req.json().catch(() => null);
+  if (!isCreditType(body?.featureType)) return NextResponse.json({ error: 'Invalid featureType' }, { status: 400 });
+  const result = await featureQuota(auth.userId, body.featureType, false);
+  if (!result.ok) return NextResponse.json({ allowed: false, reason: QUOTA_UNAVAILABLE }, { status: 503 });
+  return NextResponse.json({ ...result.decision, reason: result.decision.allowed ? undefined : 'Daily attempt limit reached' },
+    { status: result.decision.allowed ? 200 : 402 });
 }
