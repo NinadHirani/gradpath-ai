@@ -12,6 +12,8 @@ Run `npm run test:payments` (Node 22.18+ or 24). Apply the SQL fixture using a d
 
 The test-only GET order-status route requires an authenticated owner and confirms only an active linked grant. Both checkout UIs poll for server confirmation; timeout or loss of connectivity is pending, not success or an instruction to pay again. End-to-end two-account isolation and resuming a pending order still require staging tests.
 
+A branch-only GitHub Actions workflow also runs the payment unit suite and the SQL fixture in a disposable PostgreSQL 16 service with no production credentials, external provider calls, or deployment. Its result must be checked separately; the fixture is intentionally a simplified schema, not a migration-upgrade test against real data.
+
 ## Release gates still open
 
 - Real staging database test, existing user profile creation and updates, entitlement expiry/renewal, concurrency, migration upgrade and restore; inspect all role and quota-related policies. The current read helper may need additional work for renewal after expiration; do not accept paid orders until this is verified.
