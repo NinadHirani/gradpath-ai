@@ -50,12 +50,7 @@ export async function getUserSubscription(userId: string): Promise<UserSubscript
       .single();
 
     if (subError && subError.code === 'PGRST116') {
-      // No active subscription found - reset to free
-      await db
-        .from('user_profiles')
-        .update({ subscription_tier: 'free' })
-        .eq('user_id', userId);
-
+      // Read-only: a concurrent capture must not be overwritten by an older read.
       return { tier: 'free', status: 'expired' };
     }
 
@@ -65,12 +60,8 @@ export async function getUserSubscription(userId: string): Promise<UserSubscript
     }
 
     // Check if subscription has expired
-    if (subscription && new Date(subscription.expires_at) < new Date()) {
-      await db
-        .from('user_profiles')
-        .update({ subscription_tier: 'free' })
-        .eq('user_id', userId);
-
+    if (subscription && new Date(subscription.expires_at) <= new Date()) {
+      // The profile is a compatibility projection; expiry reads do not mutate it.
       return { tier: 'free', status: 'expired' };
     }
 

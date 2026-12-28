@@ -53,9 +53,12 @@ export async function POST(req: NextRequest) {
     if (profileError || !profile) {
       return NextResponse.json({ error: 'Could not verify your account.' }, { status: 409 });
     }
-    if (profile.subscription_tier !== 'free') {
-      return NextResponse.json({ error: 'You already have paid access.' }, { status: 409 });
-    }
+    // Profiles can retain an expired tier. Dated subscription rows determine whether a new pass is allowed.
+    const { data: active, error: activeError } = await supabaseAdmin.from('subscriptions')
+      .select('id').eq('user_id', auth.userId).eq('status', 'active')
+      .gt('expires_at', new Date().toISOString()).limit(1).maybeSingle();
+    if (activeError) return NextResponse.json({ error: 'Could not verify current access.' }, { status: 503 });
+    if (active) return NextResponse.json({ error: 'You already have paid access.' }, { status: 409 });
     // Repeat clicks reuse a pending test order. A database uniqueness constraint also
     // prevents concurrent requests from returning two independently payable orders.
     const { data: pending, error: pendingError } = await supabaseAdmin.from('payments')
@@ -69,28 +72,32 @@ export async function POST(req: NextRequest) {
       }
       return NextResponse.json({ orderId: pending.razorpay_order_id, amount: offer.amountPaise, currency: offer.currency, keyId });
     }
+    // Reserve first, under an account lock. If the provider or persistence times out,
+    // keep the reservation for reconciliation rather than create another provider order.
+    const receipt = makeOrderReceipt(randomUUID());
+    const { data: reservationId, error: reservationError } = await supabaseAdmin.rpc('gradpath_reserve_test_order', {
+      p_user_id: auth.userId, p_receipt: receipt,
+    });
+    if (reservationError || typeof reservationId !== 'string') {
+      return NextResponse.json({ error: 'Could not reserve purchase. Check pending purchases before trying again.' }, { status: 409 });
+    }
     const razorpay = new Razorpay({ key_id: keyId, key_secret: keySecret });
     const order = await razorpay.orders.create({
       amount: offer.amountPaise,
       currency: offer.currency,
-      receipt: makeOrderReceipt(randomUUID()),
+      receipt,
       notes: { userId: auth.userId, planId: offer.id, offerVersion: String(offer.version) },
     });
-    if (!order?.id || Number(order.amount) !== offer.amountPaise || order.currency !== offer.currency) {
+    if (!order?.id || Number(order.amount) !== offer.amountPaise || order.currency !== offer.currency || order.receipt !== receipt) {
       throw new Error('Unexpected provider order');
     }
-    const { error: insertError } = await supabaseAdmin.from('payments').insert({
-      user_id: auth.userId,
-      razorpay_order_id: order.id,
-      amount: offer.amountPaise / 100,
-      currency: offer.currency,
-      status: 'created',
-      tier_purchased: offer.id,
-      metadata: { mode: 'test', offer_version: offer.version, duration_days: offer.durationDays },
-    });
-    if (insertError) {
+    const { data: saved, error: insertError } = await supabaseAdmin.from('payments')
+      .update({ razorpay_order_id: order.id })
+      .eq('id', reservationId).eq('user_id', auth.userId).eq('status', 'created')
+      .is('razorpay_order_id', null).select('id').single();
+    if (insertError || !saved) {
       console.error('[/api/razorpay/create-order] Could not persist order');
-      return NextResponse.json({ error: 'Failed to create payment record' }, { status: 500 });
+      return NextResponse.json({ error: 'Order needs reconciliation. Do not start another payment.' }, { status: 500 });
     }
     return NextResponse.json({
       orderId: order.id, amount: offer.amountPaise, currency: offer.currency, keyId,

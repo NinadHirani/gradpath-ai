@@ -44,10 +44,43 @@ INSERT INTO public.payments(user_id, razorpay_order_id, amount, currency, status
 SELECT public.gradpath_apply_test_payment('evt_early_refund','order_fixture2','pay_fixture2',9900,9900);
 SELECT public.gradpath_apply_test_payment('evt_late_capture','order_fixture2','pay_fixture2',9900,0);
 DO $$ BEGIN IF (SELECT count(*) FROM public.subscriptions) <> 2 THEN RAISE EXCEPTION 'Refund-before-capture granted access'; END IF; END $$;
+-- A current grant prevents reservation. An expired known subscription allows manual renewal.
+DO $$ BEGIN
+  BEGIN
+    PERFORM public.gradpath_reserve_test_order('00000000-0000-4000-8000-000000000001','gp_00000000-0000-4000-8000-000000000001');
+    RAISE EXCEPTION 'Active account reserved another order' USING ERRCODE='P0002';
+  EXCEPTION WHEN raise_exception THEN NULL;
+  END;
+END $$;
+INSERT INTO public.user_profiles VALUES ('00000000-0000-4000-8000-000000000002','pro');
+INSERT INTO public.subscriptions(user_id,tier,status,billing_cycle,started_at,expires_at)
+ VALUES ('00000000-0000-4000-8000-000000000002','pro','active','monthly',now()-interval '31 days',now()-interval '1 day');
+DO $$
+DECLARE reservation uuid;
+BEGIN
+  reservation := public.gradpath_reserve_test_order('00000000-0000-4000-8000-000000000002','gp_00000000-0000-4000-8000-000000000002');
+  IF NOT EXISTS (SELECT 1 FROM public.payments WHERE id=reservation AND status='created' AND razorpay_order_id IS NULL
+    AND amount=99 AND metadata->>'receipt'='gp_00000000-0000-4000-8000-000000000002') THEN
+    RAISE EXCEPTION 'Reservation before provider contact failed';
+  END IF;
+  BEGIN
+    PERFORM public.gradpath_reserve_test_order('00000000-0000-4000-8000-000000000002','gp_00000000-0000-4000-8000-000000000003');
+    RAISE EXCEPTION 'Duplicate pending reservation' USING ERRCODE='P0002';
+  EXCEPTION WHEN unique_violation THEN NULL;
+  END;
+END $$;
+INSERT INTO public.user_profiles VALUES ('00000000-0000-4000-8000-000000000003','pro');
+DO $$ BEGIN
+  BEGIN
+    PERFORM public.gradpath_reserve_test_order('00000000-0000-4000-8000-000000000003','gp_00000000-0000-4000-8000-000000000004');
+    RAISE EXCEPTION 'Unreconciled legacy account reserved order' USING ERRCODE='P0002';
+  EXCEPTION WHEN raise_exception THEN NULL;
+  END;
+END $$;
 RESET ROLE;
 SET ROLE authenticated;
 DO $$ BEGIN
- IF has_function_privilege(current_user,'public.gradpath_apply_test_payment(text,text,text,integer,integer)','EXECUTE') THEN RAISE EXCEPTION 'RPC exposed'; END IF;
+ IF has_function_privilege(current_user,'public.gradpath_apply_test_payment(text,text,text,integer,integer)','EXECUTE') OR has_function_privilege(current_user,'public.gradpath_reserve_test_order(text,text)','EXECUTE') THEN RAISE EXCEPTION 'RPC exposed'; END IF;
  IF has_table_privilege(current_user,'public.subscriptions','INSERT') THEN RAISE EXCEPTION 'Subscriptions writable'; END IF;
  BEGIN
   UPDATE public.user_profiles SET subscription_tier='pro';

@@ -4,6 +4,8 @@ BEGIN;
 -- Abort if existing test orders need manual reconciliation; never silently delete.
 CREATE UNIQUE INDEX gradpath_one_pending_test_order ON public.payments(user_id)
  WHERE status = 'created' AND metadata->>'mode' = 'test' AND tier_purchased = 'premium_monthly';
+CREATE UNIQUE INDEX gradpath_test_receipt_unique ON public.payments ((metadata->>'receipt'))
+ WHERE metadata->>'mode' = 'test' AND metadata ? 'receipt';
 CREATE TABLE public.gradpath_test_payment_grants (
   payment_id uuid PRIMARY KEY REFERENCES public.payments(id) ON DELETE RESTRICT,
   subscription_id uuid UNIQUE REFERENCES public.subscriptions(id) ON DELETE RESTRICT,
@@ -44,6 +46,38 @@ END;
 $$;
 CREATE TRIGGER gradpath_protect_profile_tier BEFORE INSERT OR UPDATE ON public.user_profiles
 FOR EACH ROW EXECUTE FUNCTION public.gradpath_protect_profile_tier();
+
+
+-- Reserve locally before contacting the provider. A lost response is held for
+-- reconciliation, not retried with a different payable order.
+CREATE FUNCTION public.gradpath_reserve_test_order(p_user_id text, p_receipt text)
+RETURNS uuid LANGUAGE plpgsql SET search_path = '' AS $$
+DECLARE
+  profile_tier text;
+  reservation_id uuid;
+BEGIN
+  IF p_user_id IS NULL OR p_receipt IS NULL OR p_receipt !~ '^gp_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+    RAISE EXCEPTION 'Invalid reservation';
+  END IF;
+  SELECT subscription_tier INTO STRICT profile_tier
+    FROM public.user_profiles WHERE user_id = p_user_id FOR UPDATE;
+  IF EXISTS (SELECT 1 FROM public.subscriptions
+    WHERE user_id = p_user_id::uuid AND status = 'active' AND expires_at > now()) THEN
+    RAISE EXCEPTION 'Existing paid access';
+  END IF;
+  IF profile_tier IS DISTINCT FROM 'free' AND NOT EXISTS
+    (SELECT 1 FROM public.subscriptions WHERE user_id = p_user_id::uuid) THEN
+    RAISE EXCEPTION 'Account needs entitlement reconciliation';
+  END IF;
+  INSERT INTO public.payments(user_id, razorpay_order_id, amount, currency, status, tier_purchased, metadata)
+    VALUES (p_user_id, NULL, 99, 'INR', 'created', 'premium_monthly',
+      jsonb_build_object('mode','test','offer_version',1,'duration_days',30,'receipt',p_receipt))
+    RETURNING id INTO reservation_id;
+  RETURN reservation_id;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.gradpath_reserve_test_order(text,text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.gradpath_reserve_test_order(text,text) TO service_role;
 
 CREATE FUNCTION public.gradpath_apply_test_payment(
   p_event_id text, p_order_id text, p_payment_id text, p_amount_paise integer, p_refunded_paise integer
