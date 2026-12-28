@@ -1,0 +1,46 @@
+name: Application review (no deploy)
+on:
+  push:
+    branches:
+      - unknown-developer/gradpath-checkout-baseline
+permissions:
+  contents: read
+concurrency:
+  group: gradpath-application-review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      NEXT_TELEMETRY_DISABLED: '1'
+      GRADPATH_CHECKOUT_MODE: 'disabled'
+      NEXT_PUBLIC_GRADPATH_TEST_CHECKOUT: 'false'
+      SENTRY_AUTH_TOKEN: ''
+      RAZORPAY_KEY_ID: ''
+      RAZORPAY_KEY_SECRET: ''
+      RAZORPAY_WEBHOOK_SECRET: ''
+      SUPABASE_SERVICE_ROLE_KEY: ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned dependencies without lifecycle scripts
+        id: install
+        run: npm ci --ignore-scripts
+      - name: Existing unit tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm test
+      - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint
+      - name: TypeScript check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npx --no-install tsc --noEmit
+      - name: Production-shaped build without credentials
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run build
