@@ -1,3 +1,4 @@
+import { PYQ_MAX_QUESTIONS } from "./runtime-policy";
 import { randomUUID } from "crypto";
 import { processDocumentFile } from "@/lib/document-processor";
 import { ocrImageWithGroq } from "@/lib/pyq/ocr-service";
@@ -166,6 +167,7 @@ export async function extractQuestionsFromPaperHeuristic(
 
 export async function extractQuestionsFromPaper(paper: UploadedPaper): Promise<ExtractedQuestion[]> {
   const rawText = await extractRawText(paper);
+  if (rawText.length > 40000) throw new Error("This paper is too long for the test workflow. Split it into smaller sections.");
 
   const systemPrompt = `You are an expert exam parser. Your job is to extract individual questions from the raw text of a past exam paper.
 Extract each question with its:
@@ -182,21 +184,21 @@ ${rawText}
 Extract all individual questions.`;
 
   try {
-    const res = await llmCompleteJSON<ExtractedQuestionsJSON>(prompt, systemPrompt, { jsonMode: true });
+    const res = await llmCompleteJSON<ExtractedQuestionsJSON>(prompt, systemPrompt, { jsonMode: true, maxTokens: 2500 });
     const year = inferPaperYear(paper, rawText);
     const seasonLabel = inferSeasonLabel(paper, rawText, year);
 
     if (Array.isArray(res.questions) && res.questions.length > 0) {
-      return res.questions.map((q) => ({
+      return res.questions.filter(q => q && typeof q.questionText === "string" && q.questionText.trim().length > 0).map((q) => ({
         id: randomUUID(),
         paperId: paper.id,
         subject: paper.subject,
         paperYear: year,
         paperSeason: seasonLabel,
-        questionNumber: q.questionNumber || undefined,
-        questionText: q.questionText,
-        marks: q.marks || 5,
-        rawLine: `${q.questionNumber || ""} ${q.questionText} [${q.marks || 5} marks]`,
+        questionNumber: typeof q.questionNumber === "string" ? q.questionNumber.slice(0, 40) : undefined,
+        questionText: q.questionText.slice(0, 2000),
+        marks: typeof q.marks === "number" && Number.isFinite(q.marks) && q.marks > 0 && q.marks <= 100 ? Math.round(q.marks) : 5,
+        rawLine: q.questionText.slice(0, 2000),
       }));
     }
   } catch (error) {
@@ -210,7 +212,8 @@ export async function extractQuestionsFromPapers(papers: UploadedPaper[]): Promi
   const output: ExtractedQuestion[] = [];
   for (const paper of papers) {
     const questions = await extractQuestionsFromPaper(paper);
-    output.push(...questions);
+    if (output.length + questions.length > PYQ_MAX_QUESTIONS) throw new Error("Too many extracted questions for one test job. Split the papers into smaller sets.");
+    output.push(...questions.map(q => ({ ...q, questionText: q.questionText.slice(0, 2000), rawLine: q.rawLine.slice(0, 2200) })));
   }
   return output;
 }

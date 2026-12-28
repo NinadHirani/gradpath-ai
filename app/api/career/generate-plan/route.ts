@@ -1,3 +1,4 @@
+import { reserveFeatureAttempt } from "@/lib/feature-quota";
 import { NextRequest, NextResponse } from "next/server";
 import { resolveRequestUserId } from "@/lib/request-auth";
 import { createRateLimiter } from "@/lib/rate-limiter";
@@ -9,7 +10,7 @@ export const dynamic = 'force-dynamic';
 const limiter = createRateLimiter({ maxRequests: 15, windowMs: 60 * 1000 });
 
 export async function POST(req: NextRequest) {
-  const auth = await resolveRequestUserId(req);
+  const auth = await resolveRequestUserId(req, { allowAnonymousInDev: false });
   if (!auth.ok) return auth.response;
 
   const rl = limiter.check(auth.userId);
@@ -22,14 +23,17 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const targetRole = typeof body?.targetRole === "string" ? body.targetRole.trim() : "Software Engineer";
+    const targetRole = typeof body?.targetRole === "string" ? body.targetRole.trim().slice(0, 200) : "Software Engineer";
     const missingSkills: string[] = Array.isArray(body?.missingSkills)
-      ? body.missingSkills.filter((s: unknown): s is string => typeof s === "string")
+      ? body.missingSkills.filter((s: unknown): s is string => typeof s === "string").slice(0, 50).map((s: string) => s.slice(0, 150))
       : [];
     const matchedSkills: string[] = Array.isArray(body?.matchedSkills)
-      ? body.matchedSkills.filter((s: unknown): s is string => typeof s === "string")
+      ? body.matchedSkills.filter((s: unknown): s is string => typeof s === "string").slice(0, 50).map((s: string) => s.slice(0, 150))
       : [];
     const exportToStudyPath = Boolean(body?.exportToStudyPath);
+
+    const blocked = await reserveFeatureAttempt(auth.userId, "study_plans_generated");
+    if (blocked) return blocked;
 
     let planData: any = null;
 

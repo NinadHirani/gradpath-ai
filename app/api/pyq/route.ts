@@ -1,7 +1,12 @@
+import { resolveRequestUserId } from "@/lib/request-auth";
 import { NextRequest, NextResponse } from "next/server";
-import { getPyqRuntimeStore } from "@/lib/pyq/runtime-store";
+import { getExistingPyqRuntimeStore } from "@/lib/pyq/runtime-store";
+
+export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
+  const auth = await resolveRequestUserId(request, { allowAnonymousInDev: false });
+  if (!auth.ok) return auth.response;
   try {
     const { searchParams } = new URL(request.url);
     const jobId = searchParams.get("jobId") || "";
@@ -10,7 +15,8 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "jobId query parameter is required" }, { status: 400 });
     }
 
-    const store = getPyqRuntimeStore();
+    const store = getExistingPyqRuntimeStore(auth.userId);
+    if (!store) return NextResponse.json({ error: "Job not found or expired" }, { status: 404 });
     const job = store.getJob(jobId);
 
     if (!job) {
@@ -51,4 +57,14 @@ export async function POST() {
     },
     { status: 405 }
   );
+}
+
+export async function DELETE(request: NextRequest) {
+  const auth = await resolveRequestUserId(request, { allowAnonymousInDev: false });
+  if (!auth.ok) return auth.response;
+  const jobId = new URL(request.url).searchParams.get("jobId") || "";
+  if (!jobId) return NextResponse.json({ error: "jobId is required" }, { status: 400 });
+  const store = getExistingPyqRuntimeStore(auth.userId);
+  if (!store?.deleteJob(jobId)) return NextResponse.json({ error: "Job not found or expired" }, { status: 404 });
+  return NextResponse.json({ success: true });
 }

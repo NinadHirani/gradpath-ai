@@ -4,11 +4,15 @@ import { buildClusterAnalysis } from "@/lib/pyq/analysis-service";
 import type { QuestionCluster } from "@/lib/pyq/types";
 import { resolveRequestUserId } from "@/lib/request-auth";
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(request: NextRequest) {
   try {
-    const auth = await resolveRequestUserId(request, { allowAnonymous: true });
+    const auth = await resolveRequestUserId(request, { allowAnonymousInDev: false });
     if (!auth.ok) return auth.response;
 
+    // The legacy shared catalogue is not an owner-scoped upload store. Keep it off until source rights and privacy are verified.
+    if (process.env.GRADPATH_PUBLIC_PYQ_CATALOG_APPROVED !== "true") return NextResponse.json({ error: "Shared catalogue not enabled. Use your own past-paper analysis." }, { status: 503 });
     const { searchParams } = new URL(request.url);
     const subject = searchParams.get("subject")?.trim();
 

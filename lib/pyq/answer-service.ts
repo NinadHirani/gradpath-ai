@@ -78,6 +78,7 @@ async function generateSingleAnswer(cluster: QuestionCluster): Promise<Generated
       body: JSON.stringify({
         model: GROQ_MODEL,
         temperature: 0.2,
+        max_tokens: 1100,
         messages: [
           {
             role: "system",
@@ -102,7 +103,7 @@ async function generateSingleAnswer(cluster: QuestionCluster): Promise<Generated
       throw new Error("Model returned empty answer");
     }
 
-    answer = content.trim();
+    answer = content.trim().slice(0, 8000);
   } catch {
     answer = fallbackAnswer(cluster.canonicalQuestion, marks);
   }

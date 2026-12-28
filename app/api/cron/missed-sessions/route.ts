@@ -4,10 +4,10 @@ import { supabaseAdmin } from "@/lib/supabase";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  // Basic security check for Vercel Cron
-  // In production, use process.env.CRON_SECRET
+  const secret = process.env.CRON_SECRET;
+  if (!secret?.trim()) return NextResponse.json({ error: 'Cron not configured' }, { status: 503 });
   const authHeader = req.headers.get('authorization');
-  if (process.env.NODE_ENV === 'production' && authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (authHeader !== `Bearer ${secret}`) {
     return new Response('Unauthorized', { status: 401 });
   }
 
@@ -36,7 +36,8 @@ export async function GET(req: NextRequest) {
       const { error: updateError } = await supabaseAdmin
         .from('study_plan_tasks')
         .update({ status: 'rescheduled' })
-        .in('id', overdueTasks.map(t => t.id));
+        .in('id', overdueTasks.map(t => t.id))
+        .eq('status', 'pending');
 
       if (updateError) throw updateError;
 

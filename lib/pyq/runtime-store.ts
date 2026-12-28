@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import {
+import type {
   ClusterAnalysis,
   GeneratedAnswer,
   PipelineProgress,
@@ -9,16 +9,48 @@ import {
   QuestionCluster,
   ExtractedQuestion,
   UploadedPaper,
-} from "@/lib/pyq/types";
+} from "./types";
+import { PYQ_MAX_OWNER_BYTES, PYQ_MAX_JOBS_PER_OWNER, PYQ_MAX_OWNERS, PYQ_JOB_TTL_MS, validPyqUserId } from "./runtime-policy";
+
+export class PyqCapacityError extends Error {}
 
 class PyqRuntimeStore {
   private papers = new Map<string, UploadedPaper>();
   private jobs = new Map<string, PyqJob>();
 
-  addPapers(papers: UploadedPaper[]): void {
-    for (const paper of papers) {
-      this.papers.set(paper.id, paper);
+  constructor(private readonly clock: () => number) {}
+
+  pruneExpired(): void {
+    for (const [id, job] of this.jobs) {
+      if (this.clock() - Date.parse(job.createdAt) >= PYQ_JOB_TTL_MS) this.deleteJob(id);
     }
+  }
+
+  get size(): number { return this.jobs.size; }
+
+  canCreateJob(bytes: number): boolean {
+    this.pruneExpired();
+    const currentBytes = [...this.papers.values()].reduce((sum, paper) => sum + paper.size, 0);
+    return Number.isSafeInteger(bytes) && bytes > 0 && this.jobs.size < PYQ_MAX_JOBS_PER_OWNER
+      && currentBytes + bytes <= PYQ_MAX_OWNER_BYTES;
+  }
+
+  /** All papers are registered atomically with the new job, within the owner's store. */
+  createJobWithPapers(subject: string, papers: UploadedPaper[]): PyqJob {
+    const bytes = papers.reduce((sum, paper) => sum + paper.size, 0);
+    if (!this.canCreateJob(bytes) || new Set(papers.map(p => p.id)).size !== papers.length
+      || papers.some(p => this.papers.has(p.id))) throw new PyqCapacityError('Past-paper workspace is full. Delete an earlier job or wait for its expiry.');
+    const job = this.createJob(subject, papers.map(p => p.id));
+    for (const paper of papers) this.papers.set(paper.id, paper);
+    return job;
+  }
+
+  deleteJob(jobId: string): boolean {
+    const job = this.jobs.get(jobId);
+    if (!job) return false;
+    for (const id of job.paperIds) this.papers.delete(id);
+    this.jobs.delete(jobId);
+    return true;
   }
 
   getPapersByIds(ids: string[]): UploadedPaper[] {
@@ -31,8 +63,8 @@ class PyqRuntimeStore {
     return this.papers.get(id) || null;
   }
 
-  createJob(subject: string, paperIds: string[]): PyqJob {
-    const now = new Date().toISOString();
+  private createJob(subject: string, paperIds: string[]): PyqJob {
+    const now = new Date(this.clock()).toISOString();
     const job: PyqJob = {
       id: randomUUID(),
       subject,
@@ -54,6 +86,7 @@ class PyqRuntimeStore {
   }
 
   getJob(jobId: string): PyqJob | null {
+    this.pruneExpired();
     return this.jobs.get(jobId) || null;
   }
 
@@ -85,6 +118,7 @@ class PyqRuntimeStore {
     const updated: PyqJob = {
       ...existing,
       extractedQuestions,
+      clusters: [], analysis: null, generatedAnswers: [],
       updatedAt: new Date().toISOString(),
     };
 
@@ -101,6 +135,7 @@ class PyqRuntimeStore {
     const updated: PyqJob = {
       ...existing,
       clusters,
+      analysis: null, generatedAnswers: [],
       updatedAt: new Date().toISOString(),
     };
 
@@ -132,7 +167,7 @@ class PyqRuntimeStore {
 
     const updated: PyqJob = {
       ...existing,
-      generatedAnswers,
+      generatedAnswers: [...new Map([...existing.generatedAnswers, ...generatedAnswers].map(a => [a.clusterId, a])).values()],
       updatedAt: new Date().toISOString(),
     };
 
@@ -187,7 +222,7 @@ class PyqRuntimeStore {
       fileName: input.fileName,
       mimeType: input.mimeType,
       size: input.size,
-      uploadedAt: new Date().toISOString(),
+      uploadedAt: new Date(this.clock()).toISOString(),
       base64: input.base64,
       yearHint: yearMatch ? Number(yearMatch[1]) : undefined,
       seasonHint: seasonMatch ? seasonMatch[1] : undefined,
@@ -195,11 +230,35 @@ class PyqRuntimeStore {
   }
 }
 
-let runtimeStore: PyqRuntimeStore | null = null;
-
-export function getPyqRuntimeStore(): PyqRuntimeStore {
-  if (!runtimeStore) {
-    runtimeStore = new PyqRuntimeStore();
+/** One bounded registry per process. A job ID alone never grants access. */
+export function createPyqRuntimeRegistry(clock = Date.now) {
+  const owners = new Map<string, PyqRuntimeStore>();
+  function prune() {
+    for (const [id, store] of owners) {
+      store.pruneExpired();
+      if (store.size === 0) owners.delete(id);
+    }
   }
-  return runtimeStore;
+  return {
+    getExisting(userId: string) {
+      if (!validPyqUserId(userId)) return null;
+      prune();
+      return owners.get(userId) ?? null;
+    },
+    getOrCreate(userId: string) {
+      if (!validPyqUserId(userId)) throw new Error('Authenticated identity required');
+      prune();
+      const existing = owners.get(userId);
+      if (existing) return existing;
+      if (owners.size >= PYQ_MAX_OWNERS) throw new PyqCapacityError('Past-paper pilot is temporarily at capacity.');
+      const store = new PyqRuntimeStore(clock);
+      owners.set(userId, store);
+      return store;
+    },
+  };
 }
+type Registry = ReturnType<typeof createPyqRuntimeRegistry>;
+const processGlobal = globalThis as typeof globalThis & { __gradpathOwnerPyqRegistry?: Registry };
+const registry = processGlobal.__gradpathOwnerPyqRegistry ??= createPyqRuntimeRegistry();
+export function getPyqRuntimeStore(userId: string) { return registry.getOrCreate(userId); }
+export function getExistingPyqRuntimeStore(userId: string) { return registry.getExisting(userId); }

@@ -1,27 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
 import { clusterQuestions } from "@/lib/pyq/clustering-service";
-import { getPyqRuntimeStore } from "@/lib/pyq/runtime-store";
+import { getExistingPyqRuntimeStore } from "@/lib/pyq/runtime-store";
 import { resolveRequestUserId } from "@/lib/request-auth";
 
 export async function POST(request: NextRequest) {
-  const auth = await resolveRequestUserId(request, { allowAnonymous: false });
+  const auth = await resolveRequestUserId(request, { allowAnonymous: false, allowAnonymousInDev: false });
   if (!auth.ok) return auth.response;
 
   try {
     const body = await request.json();
     const jobId = typeof body?.jobId === "string" ? body.jobId : "";
     const threshold = typeof body?.threshold === "number" ? body.threshold : 0.68;
+    if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) return NextResponse.json({ error: "Invalid clustering threshold" }, { status: 400 });
 
     if (!jobId) {
       return NextResponse.json({ error: "jobId is required" }, { status: 400 });
     }
 
-    const store = getPyqRuntimeStore();
+    const store = getExistingPyqRuntimeStore(auth.userId);
+    if (!store) return NextResponse.json({ error: "Job not found or expired" }, { status: 404 });
     const job = store.getJob(jobId);
     if (!job) {
       return NextResponse.json({ error: "Job not found" }, { status: 404 });
     }
 
+    if (job.status === "running") return NextResponse.json({ error: "Job already running" }, { status: 409 });
     if (!job.extractedQuestions.length) {
       return NextResponse.json(
         { error: "No extracted questions found. Run /api/pyq/extract first." },

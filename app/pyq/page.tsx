@@ -113,7 +113,7 @@ export default function PyqPage() {
   /* ── Drag state ── */
   const [isDragOver, setIsDragOver] = useState(false);
 
-  const canUpload = useMemo(() => subject.trim().length > 0 && files.length > 0, [subject, files]);
+  const canUpload = useMemo(() => !jobId && subject.trim().length > 0 && files.length > 0 && files.length <= 5 && files.reduce((n, file) => n + file.size, 0) <= 4 * 1024 * 1024, [subject, files, jobId]);
 
   /* ── File management ── */
   const addFiles = useCallback((newFiles: FileList | File[]) => {
@@ -189,6 +189,7 @@ export default function PyqPage() {
   /* ── Generate answers for selected questions ── */
   async function generateAnswers() {
     if (!jobId || selectedIds.size === 0) return;
+    if (selectedIds.size > 5) { setError("Select up to 5 questions per batch."); return; }
 
     setIsLoading(true);
     setError(null);
@@ -204,12 +205,34 @@ export default function PyqPage() {
 
       setGeneratedAnswers(Array.isArray(data.generatedAnswers) ? data.generatedAnswers : []);
       setProgress(data.progress || null);
+      setSelectedIds(new Set());
       toast.success(`Generated ${data.generatedCount || 0} answers!`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Generation failed");
     } finally {
       setIsLoading(false);
     }
+  }
+
+  async function deleteCurrentJob() {
+    if (!jobId) return;
+    setIsLoading(true);
+    setError(null);
+    try {
+      const response = await fetch(`/api/pyq?jobId=${encodeURIComponent(jobId)}`, { method: "DELETE" });
+      if (!response.ok && response.status !== 404) throw new Error("Could not delete this past-paper job.");
+      setJobId("");
+      setUploadedPapers([]);
+      setExtractedQuestions([]);
+      setClusters([]);
+      setAnalysis(null);
+      setGeneratedAnswers([]);
+      setSelectedIds(new Set());
+      setProgress(null);
+      setFiles([]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not delete job");
+    } finally { setIsLoading(false); }
   }
 
   /* ── Export booklet ── */
@@ -277,19 +300,19 @@ export default function PyqPage() {
 
   /* ── Bulk actions ── */
   function selectAll() {
-    setSelectedIds(new Set(filteredClusters.map((c) => c.id)));
+    setSelectedIds(new Set(filteredClusters.slice(0, 5).map((c) => c.id)));
   }
   function deselectAll() {
     setSelectedIds(new Set());
   }
   function selectTopRepeated() {
-    setSelectedIds(new Set(filteredClusters.filter((c) => c.frequency >= 3).map((c) => c.id)));
+    setSelectedIds(new Set(filteredClusters.filter((c) => c.frequency >= 3).slice(0, 5).map((c) => c.id)));
   }
   function toggleSelection(id: string) {
     setSelectedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
-      else next.add(id);
+      else if (next.size < 5) next.add(id);
       return next;
     });
   }
@@ -319,7 +342,7 @@ export default function PyqPage() {
       <div className={styles.hero}>
         <h1 className={styles.heroTitle}>PYQ Hub</h1>
         <p className={styles.heroSubtitle}>
-          Upload past exam papers from any university, detect repeated questions, generate exam-ready answer booklets, and see pattern insights — all in one place.
+          Upload past exam papers you have permission to use, detect repeated questions and generate study booklets. Test jobs are account-scoped and temporary; they may expire after one hour or when the server restarts.
         </p>
       </div>
 
@@ -375,7 +398,7 @@ export default function PyqPage() {
             >
               <div className={styles.dropZoneIcon}>📄</div>
               <div className={styles.dropZoneText}>Drag &amp; drop exam papers here, or click to browse</div>
-              <div className={styles.dropZoneHint}>Supports PDF and image files</div>
+              <div className={styles.dropZoneHint}>PDF and image files · Up to 5 papers, 4 MiB total</div>
               <input
                 className={styles.dropZoneInput}
                 type="file"
@@ -385,6 +408,7 @@ export default function PyqPage() {
               />
             </div>
 
+            {jobId && <button type="button" className={styles.bulkBtn} disabled={isLoading} onClick={deleteCurrentJob}>Clear past-paper job</button>}
             {files.length > 0 && (
               <ul className={styles.fileList}>
                 {files.map((file, i) => (
@@ -486,8 +510,8 @@ export default function PyqPage() {
                 >
                   Sort: Marks
                 </button>
-                <button className={styles.bulkBtn} onClick={selectAll}>Select All</button>
-                <button className={styles.bulkBtn} onClick={selectTopRepeated}>Top Repeated (≥3×)</button>
+                <button className={styles.bulkBtn} onClick={selectAll}>Select first 5</button>
+                <button className={styles.bulkBtn} onClick={selectTopRepeated}>Top repeated (up to 5)</button>
                 <button className={styles.bulkBtn} onClick={deselectAll}>Deselect All</button>
               </div>
 

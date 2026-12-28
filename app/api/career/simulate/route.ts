@@ -1,3 +1,4 @@
+import { reserveFeatureAttempt } from "@/lib/feature-quota";
 import { NextRequest, NextResponse } from "next/server";
 import { resolveRequestUserId } from "@/lib/request-auth";
 import { createRateLimiter } from "@/lib/rate-limiter";
@@ -17,7 +18,7 @@ export const dynamic = 'force-dynamic';
 const limiter = createRateLimiter({ maxRequests: 25, windowMs: 60 * 1000 });
 
 export async function POST(request: NextRequest) {
-  const auth = await resolveRequestUserId(request);
+  const auth = await resolveRequestUserId(request, { allowAnonymousInDev: false });
   if (!auth.ok) return auth.response;
 
   const rl = limiter.check(auth.userId);
@@ -30,13 +31,16 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const targetRole = typeof body?.targetRole === "string" ? body.targetRole.trim() : "Frontend Engineer";
+    const targetRole = typeof body?.targetRole === "string" ? body.targetRole.trim().slice(0, 200) : "Frontend Engineer";
     const customKnownSkills: string[] = Array.isArray(body?.knownSkills)
-      ? body.knownSkills.filter((s: unknown): s is string => typeof s === "string")
+      ? body.knownSkills.filter((s: unknown): s is string => typeof s === "string").slice(0, 50).map((s: string) => s.slice(0, 150))
       : [];
     const simulatedSkills: string[] = Array.isArray(body?.simulatedSkills)
-      ? body.simulatedSkills.filter((s: unknown): s is string => typeof s === "string")
+      ? body.simulatedSkills.filter((s: unknown): s is string => typeof s === "string").slice(0, 50).map((s: string) => s.slice(0, 150))
       : [];
+
+    const blocked = await reserveFeatureAttempt(auth.userId, "roadmaps_generated");
+    if (blocked) return blocked;
 
     // 1. Fetch user academic profile context from Supabase or local fallback
     const dbClient = supabaseAdmin || supabase;
@@ -91,7 +95,7 @@ export async function POST(request: NextRequest) {
       ...weakTopics,
       ...uploadedDocTitles,
       ...customKnownSkills
-    ])).filter(Boolean);
+    ])).filter((s): s is string => typeof s === 'string' && !!s).slice(0, 80).map(s => s.slice(0, 150));
 
     // If student has no known skills at all yet, provide standard CS foundation signals
     const effectiveKnownSkills = combinedKnownSkills.length > 0
@@ -106,8 +110,8 @@ export async function POST(request: NextRequest) {
 A student is evaluating their academic and practical readiness for the target role: "${targetRole}".
 
 STUDENT ACADEMIC PROFILE:
-- University: ${university || "Engineering & Computer Science University"}
-- Semester / Stage: ${semester || "Junior / Senior"}
+- University: ${String(university || "Engineering & Computer Science University").slice(0, 200)}
+- Semester / Stage: ${String(semester || "Junior / Senior").slice(0, 50)}
 - Completed Coursework & Known Skills: ${effectiveKnownSkills.join(", ")}
 - Simulated Future Skills (skills they want to simulate acquiring): ${simulatedSkills.join(", ") || "None"}
 

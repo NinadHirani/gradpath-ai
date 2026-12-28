@@ -1,6 +1,7 @@
+import { resolveRequestUserId } from "@/lib/request-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
-import { getPyqRuntimeStore } from "@/lib/pyq/runtime-store";
+import { getExistingPyqRuntimeStore } from "@/lib/pyq/runtime-store";
 
 function wrapText(text: string, maxChars: number): string[] {
   const words = text.split(/\s+/).filter(Boolean);
@@ -22,6 +23,8 @@ function wrapText(text: string, maxChars: number): string[] {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await resolveRequestUserId(request, { allowAnonymousInDev: false });
+  if (!auth.ok) return auth.response;
   try {
     const body = await request.json();
     const jobId = typeof body?.jobId === "string" ? body.jobId : "";
@@ -30,7 +33,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "jobId is required" }, { status: 400 });
     }
 
-    const store = getPyqRuntimeStore();
+    const store = getExistingPyqRuntimeStore(auth.userId);
+    if (!store) return NextResponse.json({ error: "Job not found or expired" }, { status: 404 });
     const job = store.getJob(jobId);
     if (!job) {
       return NextResponse.json({ error: "Job not found" }, { status: 404 });
@@ -101,6 +105,7 @@ export async function POST(request: NextRequest) {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
+        "Cache-Control": "private, no-store",
         "Content-Disposition": `attachment; filename=pyq-answers-${Date.now()}.pdf`,
       },
     });

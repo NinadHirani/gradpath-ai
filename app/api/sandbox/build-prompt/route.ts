@@ -1,3 +1,4 @@
+import { reserveFeatureAttempt } from "@/lib/feature-quota";
 import { NextRequest, NextResponse } from "next/server";
 import { resolveRequestUserId } from "@/lib/request-auth";
 import { llmComplete } from "@/lib/llm-provider";
@@ -20,7 +21,7 @@ function checkRateLimit(userId: string): boolean {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await resolveRequestUserId(req, { allowAnonymous: false });
+  const auth = await resolveRequestUserId(req, { allowAnonymous: false, allowAnonymousInDev: false });
   if (!auth.ok) return auth.response;
 
   if (!checkRateLimit(auth.userId)) {
@@ -48,7 +49,7 @@ export async function POST(req: NextRequest) {
       customInstructions,
     } = body;
 
-    if (!topic?.trim()) {
+    if (typeof topic !== "string" || !topic.trim() || topic.length > 500 || (customInstructions !== undefined && (typeof customInstructions !== "string" || customInstructions.length > 2000))) {
       return NextResponse.json(
         { success: false, error: "Topic is required to build a prompt." },
         { status: 400 }
@@ -92,6 +93,9 @@ ${followUpCount > 0 ? `- Add ${followUpCount} follow-up question${followUpCount 
 
 Write the prompt now:`;
 
+    if (userMessage.length > 5000) return NextResponse.json({ success: false, error: "Prompt settings are too long" }, { status: 400 });
+    const blocked = await reserveFeatureAttempt(auth.userId, "topic_notes_generated");
+    if (blocked) return blocked;
     const prompt = await llmComplete(userMessage, systemPrompt, {
       temperature: 0.4,
       maxTokens: 400,
