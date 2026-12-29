@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   app:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       CI: 'true'
@@ -42,5 +42,21 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npx --no-install tsc --noEmit
       - name: Production-shaped build without credentials
+        id: build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run build
+
+      - name: Install isolated Chromium test runner
+        if: steps.build.outcome == 'success'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mobile-browser" --no-save --no-package-lock --ignore-scripts playwright@1.56.1
+          node "$RUNNER_TEMP/mobile-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Public mobile browser smoke (local server only)
+        if: steps.build.outcome == 'success'
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/mobile-browser/node_modules"
+          npm run start -- --hostname 127.0.0.1 --port 3100 > /tmp/gradpath-review-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:3100/pricing >/dev/null && break; sleep 1; done
+          node scripts/mobile-browser-smoke.mjs
